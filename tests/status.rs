@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use cervello::checks::status::{LIVE, outcomes, status, test_id};
+use cervello::checks::status::{LIVE, outcomes, status, test_id, test_ids};
 use cervello::checks::{live, live_cases};
 
 #[test]
@@ -14,6 +14,16 @@ fn test_ids_come_from_test_names() {
     assert_eq!(test_id("t1_16").as_deref(), Some("T1.16"));
     assert_eq!(test_id("the_repository_passes_its_own_checks"), None);
     assert_eq!(test_id("test_plain"), None);
+    assert_eq!(
+        test_ids("t1_5_t1_12_a_second_install"),
+        vec!["T1.5", "T1.12"]
+    );
+    assert_eq!(
+        test_ids("t1_8_f24_an_empty_quote_fails"),
+        vec!["T1.8", "F24"]
+    );
+    assert_eq!(test_ids("s1_the_sandbox_is_required"), vec!["S1"]);
+    assert_eq!(test_ids("f3dx_is_not_an_id"), Vec::<String>::new());
 }
 
 #[test]

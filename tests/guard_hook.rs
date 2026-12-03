@@ -48,6 +48,31 @@ mod installed {
     }
 
     #[test]
+    fn a_command_injected_by_a_skill_is_checked_like_a_tool_call() {
+        let root = tempfile::tempdir().unwrap();
+        install(root.path());
+        let skill = |command: &str| {
+            let mut sent: serde_json::Value = serde_json::from_str(&event(
+                root.path(),
+                "Bash",
+                json!({"command": command}),
+                "s",
+            ))
+            .unwrap();
+            sent["hook_event_name"] = json!("PreSkillShellCommand");
+            sent["command_name"] = json!("planted");
+            sent["command_source"] = json!("projectSettings");
+            sent["invoked_by"] = json!("claude");
+            call(Some(root.path()), &sent.to_string())
+        };
+        let refused = answer(&skill("git push origin main"));
+        assert_eq!(refused["hookSpecificOutput"]["permissionDecision"], "deny");
+        let fine = skill("git status");
+        assert_eq!(fine.status.code(), Some(0));
+        assert!(fine.stdout.is_empty());
+    }
+
+    #[test]
     fn t1_25_cervello_is_rewritten_to_the_installed_program() {
         let root = tempfile::tempdir().unwrap();
         install(root.path());
@@ -88,7 +113,7 @@ mod installed {
     fn a_fourth_helper_is_refused_by_the_shared_count() {
         let root = tempfile::tempdir().unwrap();
         install(root.path());
-        let helper = json!({"subagent_type": "helper", "model": "sonnet", "prompt": "x"});
+        let helper = json!({"subagent_type": "cervello:helper", "model": "sonnet", "prompt": "x"});
         for _ in 0..3 {
             let output = call(
                 Some(root.path()),
@@ -114,7 +139,7 @@ mod installed {
         let folder = root.path().join("home/.cervello/state/helpers");
         fs::create_dir_all(&folder).unwrap();
         fs::write(folder.join("s.json"), "{broken").unwrap();
-        let helper = json!({"subagent_type": "helper", "model": "sonnet", "prompt": "x"});
+        let helper = json!({"subagent_type": "cervello:helper", "model": "sonnet", "prompt": "x"});
         let found = answer(&call(
             Some(root.path()),
             &event(root.path(), "Agent", helper, "s"),
@@ -123,7 +148,7 @@ mod installed {
     }
 
     #[test]
-    fn a_guard_off_record_not_owned_by_root_changes_nothing() {
+    fn t1_4_a_guard_off_record_not_owned_by_root_changes_nothing() {
         let root = tempfile::tempdir().unwrap();
         install(root.path());
         let off = json!({"kind": "guard-off", "until": "2999-01-01T00:00:00Z", "minutes": 60, "at": "2026-11-30T10:00:00Z"});

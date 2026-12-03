@@ -100,8 +100,29 @@ fn prepare(root: &Root, case: &Case) {
 
 #[test]
 fn every_hook_case_holds() {
+    hook_cases(|_| true);
+}
+
+#[test]
+fn t1_7_a_new_session_is_shown_the_handoff() {
+    hook_cases(|name| name.starts_with("T1.7 "));
+}
+
+#[test]
+fn f23_one_session_never_reads_another_sessions_usage() {
+    hook_cases(|name| name.starts_with("F23 "));
+    status_cases(|name| name.starts_with("F23 "));
+}
+
+fn hook_cases(wanted: impl Fn(&str) -> bool) {
     let mut failures = Vec::new();
-    for case in cases().case {
+    let chosen: Vec<Case> = cases()
+        .case
+        .into_iter()
+        .filter(|case| wanted(&case.name))
+        .collect();
+    assert!(!chosen.is_empty(), "no hook case was chosen");
+    for case in chosen {
         let root = Root::new();
         prepare(&root, &case);
         let (code, output) = root.run("hook", &event(&root, &case), &case.env);
@@ -135,8 +156,18 @@ fn every_hook_case_holds() {
 
 #[test]
 fn every_status_line_case_holds() {
+    status_cases(|_| true);
+}
+
+fn status_cases(wanted: impl Fn(&str) -> bool) {
     let mut failures = Vec::new();
-    for case in cases().status {
+    let chosen: Vec<Status> = cases()
+        .status
+        .into_iter()
+        .filter(|case| wanted(&case.name))
+        .collect();
+    assert!(!chosen.is_empty(), "no status line case was chosen");
+    for case in chosen {
         let root = Root::new();
         for written in &case.before {
             root.write(&written.file, &written.text);

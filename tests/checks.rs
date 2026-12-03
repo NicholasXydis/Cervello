@@ -54,9 +54,24 @@ fn the_repository_passes_its_own_checks() {
 
 #[test]
 fn t1_9_every_structure_case_holds() {
+    structure_cases(|_| true);
+}
+
+#[test]
+fn f22_relative_imports_are_resolved_before_the_direction_check() {
+    structure_cases(|id| id == "F22");
+}
+
+fn structure_cases(wanted: impl Fn(&str) -> bool) {
     let cases: Structure = read(&fixtures("structure/cases.toml"));
     let mut failures = Vec::new();
-    for case in cases.case {
+    let chosen: Vec<_> = cases
+        .case
+        .into_iter()
+        .filter(|case| wanted(&case.id))
+        .collect();
+    assert!(!chosen.is_empty(), "no structure case was chosen");
+    for case in chosen {
         let tree = fixtures("structure").join(&case.tree);
         let found: Vec<String> = checks::by_name(&case.check, &tree, &fixture_limits())
             .iter()
@@ -159,7 +174,7 @@ struct QuoteCase {
 }
 
 #[test]
-fn t1_8_a_quote_is_found_only_at_its_cited_page_and_an_empty_quote_fails() {
+fn t1_8_f24_a_quote_is_found_only_at_its_cited_page_and_an_empty_quote_fails() {
     let text = fs::read_to_string(fixtures("sources/note.md")).unwrap();
     let cases: Quotes = read(&fixtures("sources/cases.toml"));
     for case in cases.case {

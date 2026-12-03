@@ -71,6 +71,11 @@ fn prepare(root: &Root, case: &Case) -> String {
         &policy,
     );
     root.write("{root}/bin/betterleaks", "#!/bin/sh\nexit 0\n");
+    fs::set_permissions(
+        root.path("{root}/bin/betterleaks"),
+        fs::Permissions::from_mode(0o755),
+    )
+    .unwrap();
     root.write("{home}/.cervello/secrets/github", "token");
     let mut versions = installed_versions();
     versions.extend(case.versions.clone());

@@ -7,7 +7,7 @@ use std::fs;
 use std::process::Command;
 
 use cervello::install::{rollback, tools};
-use install_support::{Setup, plain, refuse};
+use install_support::{Setup, agreed, plain, refuse};
 use serde_json::Value;
 
 fn settings(setup: &Setup) -> Value {
@@ -123,17 +123,14 @@ fn f03_a_failed_admin_step_leaves_the_old_release_live() {
 }
 
 #[test]
-fn t1_12_a_second_install_rolls_back_whole() {
+fn t1_5_t1_12_a_second_install_rolls_back_whole() {
     let setup = Setup::new();
     setup.install();
     let first = setup.current();
     setup.new_program("two");
     setup.install();
     assert_ne!(setup.current(), first);
-    assert_eq!(
-        rollback::run(&setup.layout(), true, &plain, &|_| {}).unwrap(),
-        0
-    );
+    assert_eq!(rollback::run(&setup.layout(), true, &agreed()).unwrap(), 0);
     assert_eq!(setup.current(), first);
     assert_eq!(setup.protected_version(), first);
 }
@@ -147,7 +144,7 @@ fn rollback_never_pairs_a_release_with_an_older_protected_layer() {
     let second = setup.current();
     setup.new_program("three");
     setup.install();
-    rollback::run(&setup.layout(), true, &plain, &|_| {}).unwrap();
+    rollback::run(&setup.layout(), true, &agreed()).unwrap();
     assert_eq!(setup.current(), second);
     assert_eq!(setup.protected_version(), second);
 }
@@ -162,7 +159,7 @@ fn f04_rollback_takes_away_skills_a_newer_release_added() {
     fs::create_dir_all(&extra).unwrap();
     fs::write(extra.join("SKILL.md"), "newer").unwrap();
     fs::write(extra.join(".cervello"), "newer\n").unwrap();
-    rollback::run(&setup.layout(), false, &plain, &|_| {}).unwrap();
+    rollback::run(&setup.layout(), false, &agreed()).unwrap();
     assert!(!extra.join("SKILL.md").exists());
     assert!(setup.home.join(".claude/skills/check/SKILL.md").exists());
 }
@@ -171,7 +168,7 @@ fn f04_rollback_takes_away_skills_a_newer_release_added() {
 fn the_change_list_shows_a_new_guard_program() {
     let setup = Setup::new();
     setup.install();
-    fs::write(&setup.guard, "#!/bin/sh\nexit 1\n").unwrap();
+    fs::write(&setup.guard, install_support::guard_text("true\n")).unwrap();
     setup.install();
     assert!(
         setup

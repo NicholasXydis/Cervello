@@ -159,7 +159,7 @@ fn blocks(kind: Option<Kind>) -> bool {
 }
 
 #[test]
-fn every_bypass_form_is_refused() {
+fn t1_44_every_bypass_form_is_refused() {
     let ctx = context();
     let all = forms();
     assert!(all.len() >= 300, "{} forms", all.len());

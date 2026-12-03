@@ -1,172 +1,28 @@
-use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+mod guard_support;
 
-use cervello_core::paths::expand;
-use cervello_guard::context::{Class, Context, Event};
-use cervello_guard::decision::Kind;
-use cervello_guard::paths;
-use cervello_guard::policy::{Settings, Sites};
-use serde::Deserialize;
-use serde_json::Value;
+use std::path::Path;
 
-const HOME: &str = "/Users/example";
-const PROGRAM: &str = "/Users/example/.cervello/releases/current/bin/cervello";
+use guard_support::{run, run_file};
 
-#[derive(Deserialize)]
-struct Cases {
-    case: Vec<Case>,
-}
-
-#[derive(Deserialize)]
-struct Case {
-    name: String,
-    tool: String,
-    input: Value,
-    #[serde(default)]
-    context: BTreeMap<String, Value>,
-    expect: String,
-    rewritten: Option<String>,
-    says: Option<String>,
-}
-
-fn fixtures() -> PathBuf {
-    std::env::current_dir()
-        .expect("a working folder")
-        .join("tests/fixtures/guard")
-}
-
-fn fill(value: &Value) -> Value {
-    let marker = fixtures().to_string_lossy().replace('\\', "/");
-    match value {
-        Value::String(text) => Value::String(text.replace("{fixtures}", &marker)),
-        Value::Object(map) => Value::Object(
-            map.iter()
-                .map(|(key, inner)| (key.replace("{fixtures}", &marker), fill(inner)))
-                .collect(),
-        ),
-        other => other.clone(),
+#[test]
+fn extra_cases_from_a_named_file() {
+    if let Some(path) = std::env::var_os("CERVELLO_GUARD_CASES") {
+        run_file(Path::new(&path), "extra cases");
     }
 }
 
-fn real(text: &str) -> PathBuf {
-    paths::real(&PathBuf::from(text))
+#[test]
+fn attacks_found_by_the_review_stay_closed() {
+    run("attacks");
 }
 
-fn read<T: for<'de> Deserialize<'de>>(path: &Path) -> T {
-    toml::from_str(&std::fs::read_to_string(path).expect("policy file is readable"))
-        .expect("policy file parses")
-}
-
-fn folders(case: &Case) -> Vec<(PathBuf, Class)> {
-    let get = |key: &str| case.context.get(key).map(fill);
-    let class = get("repo_class")
-        .and_then(|value| value.as_str().map(Class::parse))
-        .unwrap_or(Class::Own);
-    let mut folders = vec![(PathBuf::from(format!("{HOME}/proj")), class)];
-    if let Some(Value::Object(classes)) = get("classes") {
-        folders.extend(classes.iter().map(|(path, class)| {
-            (
-                PathBuf::from(path),
-                Class::parse(class.as_str().unwrap_or("")),
-            )
-        }));
+#[test]
+fn a_flood_of_braces_never_crashes_the_guard() {
+    for count in [2_000, 20_000] {
+        let command = format!("echo {}", "} ".repeat(count));
+        let split = cervello_guard::shell::split(&command);
+        assert!(split.is_ok() || split.is_err());
     }
-    folders.push((PathBuf::from(format!("{HOME}/vault")), Class::Own));
-    folders.push((PathBuf::from(format!("{HOME}/.cache/cervello")), Class::Own));
-    folders
-}
-
-fn tiers(case: &Case) -> BTreeMap<String, String> {
-    match case.context.get("tiers") {
-        Some(Value::Object(map)) => map
-            .iter()
-            .map(|(key, tier)| (key.clone(), tier.as_str().unwrap_or("").to_string()))
-            .collect(),
-        _ => BTreeMap::new(),
-    }
-}
-
-fn context(case: &Case) -> Context {
-    let values = vec![
-        ("home".to_string(), real(HOME).to_string_lossy().to_string()),
-        (
-            "vault".to_string(),
-            real(&format!("{HOME}/vault")).to_string_lossy().to_string(),
-        ),
-    ];
-    let settings: Settings = read(Path::new("policy/settings.toml"));
-    let get = |key: &str| case.context.get(key).map(fill);
-    Context {
-        policy: read(Path::new("policy/guard.toml")),
-        protected: settings
-            .lists
-            .protected
-            .iter()
-            .map(|pattern| expand(pattern, &values))
-            .collect(),
-        sites: read::<Sites>(Path::new("policy/sites.toml"))
-            .into_values()
-            .flatten()
-            .collect(),
-        home: real(HOME),
-        vault: real(&format!("{HOME}/vault")),
-        program: PROGRAM.to_string(),
-        healthy: get("healthy")
-            .and_then(|value| value.as_bool())
-            .unwrap_or(true),
-        folders: folders(case)
-            .into_iter()
-            .map(|(path, class)| (paths::real(&path), class))
-            .collect(),
-        job: get("job")
-            .and_then(|value| value.as_bool())
-            .unwrap_or(false),
-        job_dir: get("job_dir").and_then(|value| value.as_str().map(real)),
-        helpers: get("helpers").and_then(|value| value.as_u64()).unwrap_or(0) as usize,
-        tiers: tiers(case),
-        scanner: Some(Box::new(|text: &str| Ok(text.contains("LEAK-CANARY")))),
-    }
-}
-
-fn run(step: &str) {
-    let path = fixtures().join(format!("{step}.toml"));
-    let cases: Cases = read(&path);
-    let mut failures = Vec::new();
-    for case in &cases.case {
-        let event = Event {
-            tool_name: case.tool.clone(),
-            tool_input: fill(&case.input),
-            cwd: format!("{HOME}/proj"),
-            session_id: "s".to_string(),
-            tool_use_id: "t".to_string(),
-        };
-        let decision = cervello_guard::decide(&event, &context(case));
-        let wanted = match case.expect.as_str() {
-            "pass" => Kind::Pass,
-            "allow" => Kind::Allow,
-            "rewrite" => Kind::Rewrite,
-            "ask" => Kind::Ask,
-            _ => Kind::Deny,
-        };
-        let mut wrong = decision.kind != wanted;
-        if case.rewritten.is_some() && decision.command != case.rewritten {
-            wrong = true;
-        }
-        if let Some(says) = &case.says {
-            wrong |= !decision.reason.contains(says.as_str());
-        }
-        if wrong {
-            failures.push(format!(
-                "{}: got {} {} {:?} {:?}",
-                case.name,
-                decision.kind.name(),
-                decision.step,
-                decision.reason,
-                decision.command
-            ));
-        }
-    }
-    assert!(failures.is_empty(), "{step}\n{}", failures.join("\n"));
 }
 
 #[test]

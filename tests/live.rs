@@ -47,3 +47,26 @@ fn cases_that_need_sudo_report_not_run_without_it() {
         "not run, needs sudo"
     );
 }
+
+#[test]
+fn a_probe_entry_left_by_a_stopped_run_is_dropped_before_a_new_one() {
+    let text = "[repos.app]\npath = \"/a\"\n\n[repos.cervello-probe]\npath = \"/old\"\nclass = \"own\"\n\n[repos.web]\npath = \"/w\"\n";
+    let kept = cervello::checks::live::without(text, "cervello-probe");
+    assert_eq!(
+        kept,
+        "[repos.app]\npath = \"/a\"\n\n[repos.web]\npath = \"/w\"\n"
+    );
+    let twice = format!("{kept}\n[repos.cervello-probe]\npath = \"/new\"\n");
+    assert!(toml::from_str::<toml::Table>(&twice).is_ok());
+}
+
+#[test]
+fn the_live_folder_is_left_alone_unless_cervello_made_it() {
+    let home = tempfile::tempdir().unwrap();
+    let base = cervello::checks::live::folder(home.path()).unwrap();
+    assert_eq!(base, home.path().join(".cervello-live"));
+    std::fs::create_dir_all(base.join("keep")).unwrap();
+    let error = cervello::checks::live::folder(home.path()).unwrap_err();
+    assert!(error.contains("left alone"), "{error}");
+    assert!(base.join("keep").exists());
+}

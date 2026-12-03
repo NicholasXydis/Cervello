@@ -7,7 +7,51 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use cervello::install::init::{self, Options};
+use cervello::install::probe::Probe;
+use cervello::install::rollback::Asked;
 use cervello_core::models::Layout;
+use cervello_core::platform::System;
+
+pub struct Ready {
+    pub login: &'static str,
+    pub obsidian: bool,
+}
+
+impl Probe for Ready {
+    fn run(&self, program: &str, args: &[&str]) -> Option<(i32, String)> {
+        let answer = match (program, args.first().copied().unwrap_or_default()) {
+            ("claude", "--version") => "2.1.335 (Claude Code)".to_string(),
+            ("claude", "auth") => format!("{{\"authMethod\": \"{}\"}}", self.login),
+            ("id", _) => "staff admin".to_string(),
+            ("sw_vers", _) => "26.1".to_string(),
+            ("bwrap", _) => String::new(),
+            ("df", _) => "Filesystem 1024-blocks Used Available Capacity Mounted\n/dev/disk3 100 1 99999999 1% /\n".to_string(),
+            _ => return None,
+        };
+        Some((0, answer))
+    }
+
+    fn read(&self, _path: &Path) -> Option<String> {
+        Some("PRETTY_NAME=\"Ubuntu 24.04 LTS\"\n".to_string())
+    }
+
+    fn exists(&self, _path: &Path) -> bool {
+        self.obsidian
+    }
+
+    fn found(&self, program: &str) -> bool {
+        program != "obsidian" || self.obsidian
+    }
+}
+
+pub const READY: Ready = Ready {
+    login: "claude.ai",
+    obsidian: true,
+};
+
+pub fn no_act(program: &str, _args: &[&str]) -> Result<(), String> {
+    Err(format!("{program} does not run in tests"))
+}
 
 pub struct Setup {
     dir: tempfile::TempDir,
@@ -18,6 +62,13 @@ pub struct Setup {
     pub guard: PathBuf,
     pub program: PathBuf,
     pub said: RefCell<Vec<String>>,
+}
+
+pub fn guard_text(extra: &str) -> String {
+    let deny = r#"{"hookSpecificOutput":{"permissionDecision":"deny"}}"#;
+    format!(
+        "#!/bin/sh\ncase \"$(cat)\" in\n*commit*|*BrandNewTool*) echo '{deny}' ;;\nesac\n{extra}exit 0\n"
+    )
 }
 
 pub fn plain(script: &str) -> Result<(), String> {
@@ -65,7 +116,7 @@ impl Setup {
             dir,
         };
         script(&setup.scanner, "#!/bin/sh\nexit 0\n");
-        script(&setup.guard, "#!/bin/sh\nexit 2\n");
+        script(&setup.guard, &guard_text(""));
         script(&setup.program, "#!/bin/sh\necho one\n");
         setup
     }
@@ -89,6 +140,16 @@ impl Setup {
         ask: &dyn Fn(&str, &str) -> String,
         privileged: &dyn Fn(&str) -> Result<(), String>,
     ) -> Result<u8, String> {
+        self.run_full(ask, privileged, &READY, None)
+    }
+
+    pub fn run_full(
+        &self,
+        ask: &dyn Fn(&str, &str) -> String,
+        privileged: &dyn Fn(&str) -> Result<(), String>,
+        probe: &dyn Probe,
+        preset: Option<PathBuf>,
+    ) -> Result<u8, String> {
         let say = |text: &str| self.said.borrow_mut().push(text.to_string());
         let options = Options {
             home: self.home.clone(),
@@ -101,6 +162,11 @@ impl Setup {
             say: &say,
             privileged,
             fetch: &no_fetch,
+            probe,
+            system: System::current(),
+            preset,
+            act: &no_act,
+            apps: false,
         };
         init::run(&options)
     }
@@ -133,5 +199,13 @@ impl Setup {
             .unwrap_or_default()
             .trim()
             .to_string()
+    }
+}
+
+pub fn agreed() -> Asked<'static> {
+    Asked {
+        privileged: &plain,
+        say: &|_| {},
+        ask: &|_, _| "yes".to_string(),
     }
 }

@@ -196,6 +196,10 @@ fn every_hook_runs_its_program_directly_and_the_guard_blocks_on_failure() {
     let guard = &found["hooks"]["PreToolUse"][0]["hooks"][0];
     assert_eq!(guard["onFailure"], "block");
     assert!(guard["timeout"].as_u64().unwrap() <= 10);
+    let skill = &found["hooks"]["PreSkillShellCommand"][0];
+    assert_eq!(skill["matcher"], "Bash|PowerShell");
+    assert_eq!(&skill["hooks"][0], guard);
+    assert_eq!(found["requiredMinimumVersion"], "2.1.332");
 }
 
 #[test]

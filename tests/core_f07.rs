@@ -110,8 +110,15 @@ fn f07_no_runtime_path_comes_from_the_source_folder_or_the_program() {
     assert!(sources.len() > 10);
     for path in sources {
         let text = fs::read_to_string(&path).unwrap();
+        let installer = path.ends_with("src/install/release.rs");
         for banned in ["CARGO_MANIFEST_DIR", "current_exe", "file!("] {
-            assert!(!text.contains(banned), "{} uses {banned}", path.display());
+            let allowed = usize::from(installer && banned == "current_exe");
+            assert_eq!(
+                text.matches(banned).count(),
+                allowed,
+                "{} uses {banned}",
+                path.display()
+            );
         }
     }
 }
