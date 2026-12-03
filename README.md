@@ -4,7 +4,7 @@ Cervello is a program that sits next to Claude Code and turns it into a safe hub
 
 ## Status
 
-Cervello is not ready to install. Building has started. The safety core is being rewritten from an early Python slice into Rust one part at a time. The Rust core and the guard, which checks every action an agent tries before it runs, are written. The other parts still run in Python until their turn comes.
+Cervello is not ready to install. Building has started. The safety core is now written in Rust, including the guard, which checks every action an agent tries before it runs, the hooks, the health report, the installer and the checks. The full first run setup comes next.
 
 ## What it will give you
 
@@ -23,7 +23,7 @@ Cervello is not ready to install. Building has started. The safety core is being
 
 | Folder | What it holds |
 |---|---|
-| `src/` | The two programs, and the Python parts not yet rewritten |
+| `src/` | The cervello program and its library, with the hooks, checks, installer and server check |
 | `crates/` | The Rust libraries, the core and the guard |
 | `policy/` | The default settings |
 | `rules/`, `skills/`, `agents/` | The rules, skills and helper agents Cervello installs for every agent |
@@ -32,7 +32,7 @@ Cervello is not ready to install. Building has started. The safety core is being
 
 ## Working in this repository
 
-`just check` runs every repository check and all tests. It needs Python 3.11 or newer, Rust through rustup, which reads `rust-toolchain.toml`, and `just`, and it prints nothing when all is well.
+`just check` runs every repository check and all tests. It needs Rust through rustup, which reads `rust-toolchain.toml`, and `just`, and it prints nothing when all is well.
 
 ## Security
 
