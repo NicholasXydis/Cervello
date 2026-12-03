@@ -89,7 +89,9 @@ fn session(layout: &Layout, session: &str) -> (bool, usize) {
     let healthy = matches!(state.read::<Record>("health", session),
         Some(Record::Health { floor, sandbox, .. }) if floor == "ok" && sandbox == "ok");
     let helpers = match state.read::<Record>("helpers", session) {
-        Some(Record::Helpers { running, .. }) => running.len(),
+        Some(Record::Helpers {
+            pending, running, ..
+        }) => pending.len() + running.len(),
         _ => 0,
     };
     (healthy, helpers)

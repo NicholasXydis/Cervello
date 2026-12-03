@@ -28,19 +28,27 @@ pub fn reserve_helper(
     now: u64,
 ) -> Result<bool, String> {
     let state = State::new(layout.state());
+    if state.path("helpers", &event.session_id).exists()
+        && state.read::<Record>("helpers", &event.session_id).is_none()
+    {
+        return Ok(false);
+    }
     let mut granted = false;
     state
         .update::<Record, _>("helpers", &event.session_id, |previous| {
-            let mut running = match previous {
-                Some(Record::Helpers { running, .. }) => running,
-                _ => Vec::new(),
+            let (mut pending, running) = match previous {
+                Some(Record::Helpers {
+                    pending, running, ..
+                }) => (pending, running),
+                _ => (Vec::new(), Vec::new()),
             };
-            if running.len() < limit {
-                running.push(event.tool_use_id.clone());
+            if pending.len() + running.len() < limit {
+                pending.push(event.tool_use_id.clone());
                 granted = true;
             }
             Record::Helpers {
                 session: event.session_id.clone(),
+                pending,
                 running,
                 at: clock::stamp(now),
             }

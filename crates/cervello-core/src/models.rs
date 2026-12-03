@@ -156,6 +156,8 @@ pub enum Record {
     },
     Helpers {
         session: String,
+        #[serde(default)]
+        pending: Vec<String>,
         running: Vec<String>,
         at: String,
     },

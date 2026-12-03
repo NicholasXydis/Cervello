@@ -108,6 +108,21 @@ mod installed {
     }
 
     #[test]
+    fn a_broken_helper_record_refuses_new_helpers() {
+        let root = tempfile::tempdir().unwrap();
+        install(root.path());
+        let folder = root.path().join("home/.cervello/state/helpers");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("s.json"), "{broken").unwrap();
+        let helper = json!({"subagent_type": "helper", "model": "sonnet", "prompt": "x"});
+        let found = answer(&call(
+            Some(root.path()),
+            &event(root.path(), "Agent", helper, "s"),
+        ));
+        assert_eq!(found["hookSpecificOutput"]["permissionDecision"], "deny");
+    }
+
+    #[test]
     fn a_guard_off_record_not_owned_by_root_changes_nothing() {
         let root = tempfile::tempdir().unwrap();
         install(root.path());
