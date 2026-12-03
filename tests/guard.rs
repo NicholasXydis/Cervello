@@ -36,7 +36,7 @@ fn fixtures() -> PathBuf {
 }
 
 fn fill(value: &Value) -> Value {
-    let marker = fixtures().to_string_lossy().to_string();
+    let marker = fixtures().to_string_lossy().replace('\\', "/");
     match value {
         Value::String(text) => Value::String(text.replace("{fixtures}", &marker)),
         Value::Object(map) => Value::Object(

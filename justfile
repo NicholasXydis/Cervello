@@ -1,5 +1,5 @@
 set shell := ["/bin/sh", "-c"]
-export PATH := home_directory() / ".cargo/bin" + ":" + env_var("PATH")
+export PATH := env_var("HOME") / ".cargo/bin" + ":" + env_var("PATH")
 
 setup:
     @python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else "Python 3.11 or newer is needed")'
