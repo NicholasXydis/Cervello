@@ -8,9 +8,36 @@ url = "https://github.com/betterleaks/betterleaks/releases/download/v1.10.0/bett
 sha256 = "91eaea97709d3308c7712574a56260539c65fbd0672711537aa68d566ea630b3"
 
 [[tool]]
+name = "betterleaks"
+job = "secret scan at edit time and in CI"
+version = "1.10.0"
+phase = "1a"
+platform = "darwin-x64"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v1.10.0/betterleaks_1.10.0_darwin_x64.tar.gz"
+sha256 = "71b3f30602856e622008c248b1b47b2ba15b227f4a033e8bfdfa05a21ec7d531"
+
+[[tool]]
+name = "betterleaks"
+job = "secret scan at edit time and in CI"
+version = "1.10.0"
+phase = "1a"
+platform = "linux-arm64"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v1.10.0/betterleaks_1.10.0_linux_arm64.tar.gz"
+sha256 = "3d7585cbe4f947aef6e31662f65beb5b43b104381a691b6b81b157ebfbb0c02d"
+
+[[tool]]
+name = "betterleaks"
+job = "secret scan at edit time and in CI"
+version = "1.10.0"
+phase = "1a"
+platform = "linux-x64"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v1.10.0/betterleaks_1.10.0_linux_x64.tar.gz"
+sha256 = "9d9ad503cd5d80d18a939352266c3fcca52f10da9b83cd5cfe646989b13940fe"
+
+[[tool]]
 name = "claude-code"
 job = "the agent"
-version = "2.1.332"
+version = "2.1.335"
 phase = "1a"
 source = "installed"
 

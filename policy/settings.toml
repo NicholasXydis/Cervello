@@ -121,6 +121,7 @@ attribution = false
 allow_managed_hooks_only = true
 allow_managed_permission_rules_only = true
 cleanup_period_days = 30
+required_minimum_version = "2.1.332"
 
 [hooks]
 guard_timeout = 10

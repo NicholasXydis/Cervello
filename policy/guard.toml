@@ -31,14 +31,14 @@ remote = ["-v", "--verbose"]
 config = ["--get"]
 
 [blocked]
-tools = ["gh", "ssh", "scp", "sftp", "rsync", "sudo", "su", "doas", "security", "tailscale", "cloudflared", "osascript", "open", "shortcuts", "mail", "mailx", "sendmail", "rclone", "restic", "colab", "crontab", "at", "batch", "launchctl", "schtasks", "systemd-run", "claude", "codex", "opencode", "agy", "gemini", "t3", "happier", "aider", "goose", "wrangler", "vercel", "netlify", "firebase", "flyctl", "fly", "heroku", "railway", "twine", "aws", "gcloud", "az", "doctl", "fastlane", "ssh-agent", "ssh-add", "sandbox-exec", "git-credential-osxkeychain", "git-credential-manager", "git-credential-manager-core", "git-credential-store", "git-credential-cache", "git-credential-libsecret", "git-credential-wincred"]
+tools = ["gh", "ssh", "scp", "sftp", "rsync", "sudo", "su", "doas", "security", "tailscale", "cloudflared", "osascript", "open", "shortcuts", "mail", "mailx", "sendmail", "rclone", "restic", "colab", "crontab", "at", "batch", "launchctl", "schtasks", "systemd-run", "claude", "codex", "opencode", "agy", "gemini", "t3", "happier", "aider", "goose", "wrangler", "vercel", "netlify", "firebase", "flyctl", "fly", "heroku", "railway", "twine", "aws", "gcloud", "az", "doctl", "fastlane", "ssh-agent", "ssh-add", "sandbox-exec", "git-credential-osxkeychain", "git-credential-manager", "git-credential-manager-core", "git-credential-store", "git-credential-cache", "git-credential-libsecret", "git-credential-wincred", "pkexec", "runuser", "firejail", "unshare", "nsenter", "proot", "chroot", "bwrap", "op", "doppler", "aws-vault", "dotenvx", "dotenv", "vault", "bw", "glab", "hub", "sshpass", "mosh", "autossh", "telnet", "ftp", "nc", "ncat", "netcat", "socat"]
 pairs = [["npm", "publish"], ["pnpm", "publish"], ["yarn", "publish"], ["bun", "publish"], ["deno", "publish"], ["cargo", "publish"], ["uv", "publish"], ["poetry", "publish"], ["hatch", "publish"], ["gem", "push"], ["docker", "push"], ["podman", "push"], ["terraform", "apply"], ["terraform", "destroy"], ["tofu", "apply"], ["tofu", "destroy"], ["pulumi", "up"], ["pulumi", "destroy"], ["kubectl", "apply"], ["kubectl", "delete"], ["helm", "install"], ["helm", "upgrade"], ["eas", "submit"], ["eas", "update"], ["supabase", "deploy"]]
 stdin_shells = ["sh", "bash", "zsh", "dash", "ksh", "fish", "csh", "tcsh", "mksh", "yash", "busybox", "pwsh", "powershell", "source", "."]
 
 [cervello]
 verbs = ["doctor", "status", "test", "check", "today", "search", "note", "docs", "map", "space", "list", "ci", "server", "phone", "browsers", "compute"]
 owner = ["init", "upgrade", "rollback", "uninstall", "setup", "config", "where", "rules", "add", "update", "remove", "sync", "repo", "connect", "preset", "agent", "lessons", "jobs", "pause", "schedule", "ui", "pair", "review", "pass", "hub", "gemini", "inbox", "approve", "clean", "undo", "backup", "guard-off"]
-owner_flags = [["test", "--live"], ["test", "--bench"], ["phone", "--public"]]
+owner_flags = [["test", "--live"], ["test", "--bench"], ["phone", "--public"], ["doctor", "--fix"]]
 ask = ["compute"]
 excluded = ["ci", "server", "phone", "browsers", "compute"]
 plain_flags = ["--json", "--plain"]
@@ -81,7 +81,7 @@ values = ["read", "draft", "ask", "never"]
 
 [helpers]
 limit = 3
-allowed = [["helper", "sonnet"], ["checker", "fable"], ["Explore", "sonnet"], ["Plan", "sonnet"]]
+allowed = [["cervello:helper", "sonnet"], ["cervello:checker", "fable"], ["Explore", "sonnet"], ["Plan", "sonnet"]]
 
 [server]
 checks = ["uptime", "disk", "memory", "services", "logs"]

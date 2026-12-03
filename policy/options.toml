@@ -1,0 +1,108 @@
+[[option]]
+key = "lead"
+type = "text"
+model = true
+default = "default"
+explain = "The model that leads each session. default is the model Claude Code picks for your account"
+
+[[option]]
+key = "lead_effort"
+type = "choice"
+range = ["default", "low", "medium", "high", "xhigh"]
+default = "default"
+explain = "How hard the lead model thinks. default leaves it to Claude Code"
+
+[[option]]
+key = "helper"
+type = "text"
+model = true
+default = "sonnet"
+explain = "The model helpers run on"
+
+[[option]]
+key = "helper_effort"
+type = "choice"
+range = ["default", "low", "medium", "high", "xhigh"]
+default = "medium"
+explain = "How hard helpers think"
+
+[[option]]
+key = "checker"
+type = "text"
+model = true
+default = "fable"
+explain = "The model that checks work on request and rescues a stuck session"
+
+[[option]]
+key = "checker_steps"
+type = "number"
+range = [1, 200]
+default = 25
+explain = "The most steps the checker takes in one check"
+
+[[option]]
+key = "haiku"
+type = "choice"
+range = ["allowed", "never"]
+default = "allowed"
+safer = "higher"
+explain = "Whether any agent or helper may run on Haiku"
+
+[[option]]
+key = "writing_rules"
+type = "choice"
+range = ["none", "r10"]
+default = "none"
+explain = "Extra writing rules for prose, r10 is plain short sentences with no dashes, colons or semicolons"
+
+[[option]]
+key = "comments"
+type = "choice"
+range = ["none", "allowed", "required"]
+default = "allowed"
+explain = "Whether agents write code comments, for projects with no comment rule of their own"
+
+[[option]]
+key = "agent_commits"
+type = "switch"
+default = false
+safer = "lower"
+explain = "Whether agents may commit. The guard still refuses every agent commit in this version"
+
+[[option]]
+key = "languages"
+type = "list"
+default = ["en"]
+explain = "The languages you write in, by short code"
+
+[[option]]
+key = "editor"
+type = "text"
+default = ""
+explain = "Your code editor, asked by cervello setup"
+
+[[option]]
+key = "shell"
+type = "text"
+default = ""
+explain = "Your shell, asked by cervello setup"
+
+[[option]]
+key = "agents"
+type = "list"
+range = ["codex", "opencode", "gemini"]
+default = []
+safer = "lower"
+explain = "The add on agents you turn on. Each repository still lists the ones it allows"
+
+[[option]]
+key = "rtk"
+type = "switch"
+default = true
+explain = "Whether shell output goes through rtk-oss to save tokens, from phase 2"
+
+[[option]]
+key = "trims"
+type = "switch"
+default = true
+explain = "Whether long Grep and Glob output is trimmed to save tokens"

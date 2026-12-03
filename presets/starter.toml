@@ -1,0 +1,10 @@
+lead = "default"
+lead_effort = "default"
+helper = "sonnet"
+helper_effort = "medium"
+checker = "fable"
+haiku = "allowed"
+writing_rules = "none"
+agent_commits = false
+languages = ["en"]
+agents = []
