@@ -1,4 +1,5 @@
 mod helpers;
+mod learn;
 mod shell;
 mod start;
 mod status;
@@ -40,7 +41,10 @@ fn dispatch(event: &Value, layout: &Layout, now: u64) -> Result<String, String> 
     let session = text(event, "session_id");
     match text(event, "hook_event_name") {
         "SessionStart" => start::run(event, layout, now),
-        "UserPromptSubmit" => helpers::clear_pending(layout, session, now).map(|()| String::new()),
+        "UserPromptSubmit" => {
+            helpers::clear_pending(layout, session, now)?;
+            learn::run(event, layout, now)
+        }
         "PostToolUse" | "PostToolUseFailure" => after_tool(event, layout, now),
         "SubagentStart" | "SubagentStop" | "Stop" => {
             helpers::run(event, layout, now).map(|()| String::new())

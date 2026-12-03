@@ -50,12 +50,23 @@ fn greeting(event: &Value, layout: &Layout, now: u64) -> String {
     let mut lines = vec![format!("Cervello is on. Project {name}, class {class}.")];
     if class == "unknown" {
         lines.push(format!(
-            "This folder is not in the registry, so only file reads run here. To register it, the owner runs cervello repo \"{cwd}\" in their own terminal."
+            "This folder is not in the registry, so only file reads run here. To register it, the owner runs cervello repo add \"{cwd}\" --class own, or another class, in their own terminal."
         ));
     }
     if let Some(notes) = handoff(layout, &name) {
         lines.push("Handoff from the last session".to_string());
         lines.push(notes);
+    }
+    let rules = cervello_core::lessons::owner_rules(layout);
+    if !rules.is_empty() {
+        lines.push("Rules the owner set".to_string());
+        lines.extend(rules);
+    }
+    let scope = (class != "unknown").then_some(name.as_str());
+    let learned = cervello_core::lessons::loaded(layout, scope);
+    if !learned.is_empty() {
+        lines.push("Lessons the owner taught".to_string());
+        lines.extend(learned);
     }
     if let Some(warning) = resumed(event, now) {
         lines.push(warning);
@@ -73,7 +84,7 @@ fn release(layout: &Layout) -> String {
         .unwrap_or_else(|| "none".to_string())
 }
 
-fn project(layout: &Layout, cwd: &str, today: &str) -> (String, String) {
+pub(super) fn project(layout: &Layout, cwd: &str, today: &str) -> (String, String) {
     let here = real(&PathBuf::from(cwd));
     let fallback = || {
         let name = here
