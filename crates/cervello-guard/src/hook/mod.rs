@@ -1,5 +1,5 @@
 mod load;
-mod record;
+pub mod record;
 
 use std::io::Read;
 
@@ -12,14 +12,17 @@ use crate::decision::{Decision, Kind};
 pub fn answer(input: &str, layout: &Layout, now: u64) -> Result<String, String> {
     let event: Event = serde_json::from_str(input)
         .map_err(|error| format!("the hook event is not JSON, {error}"))?;
-    let ctx = load::context(layout, &event, now)?;
-    let mut decision = crate::decide(&event, &ctx);
     if record::guard_off(layout, now) {
-        if logged(&decision) {
-            record::log(layout, &event, &ctx, &decision, now, true)?;
+        if let Ok(ctx) = load::context(layout, &event, now) {
+            let decision = crate::decide(&event, &ctx);
+            if logged(&decision) {
+                record::log(layout, &event, &ctx, &decision, now, true)?;
+            }
         }
         return Ok(String::new());
     }
+    let ctx = load::context(layout, &event, now)?;
+    let mut decision = crate::decide(&event, &ctx);
     if decision.kind == Kind::Pass
         && event.tool_name == "Agent"
         && !record::reserve_helper(layout, &event, ctx.policy.helpers.limit, now)?

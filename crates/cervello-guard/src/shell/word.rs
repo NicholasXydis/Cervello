@@ -10,6 +10,14 @@ impl Lexer<'_> {
         };
         while let Some(char) = self.peek() {
             match char {
+                '(' if assignment(&word.text) && !word.quoted => self.array(&mut word)?,
+                '(' if !word.quoted && word.text.ends_with(['!', '@', '+', '?', '*']) => {
+                    self.glob_group(&mut word)?
+                }
+                '=' if word.text.is_empty() && self.peek_second() == Some('(') => {
+                    self.pos += 1;
+                    self.substitution(&mut word, 1)?;
+                }
                 ' ' | '\t' | '\r' | '\n' | ';' | '&' | '|' | '(' | ')' => break,
                 '<' | '>' if self.peek_second() == Some('(') => self.substitution(&mut word, 2)?,
                 '<' | '>' => break,
@@ -111,6 +119,16 @@ impl Lexer<'_> {
             self.substitution(word, 2)?;
         } else if rest.starts_with("${") {
             let end = find_brace(self.src, self.pos + 2)?;
+            let inner = &self.src[self.pos + 2..end];
+            let flags = inner
+                .strip_prefix('(')
+                .and_then(|rest| rest.split_once(')'))
+                .map(|(flags, _)| flags);
+            if flags.is_some_and(|flags| flags.contains('e')) {
+                return Err(ParseError::new(
+                    "a zsh expansion flag can run code. Write the value plainly",
+                ));
+            }
             self.current
                 .subs
                 .extend(collect_subs(&self.src[self.pos + 2..end - 1])?);
@@ -165,6 +183,58 @@ impl Lexer<'_> {
         self.current.subs.push(inner);
         word.text.push('_');
         word.dynamic = true;
+        self.pos = end;
+        Ok(())
+    }
+}
+
+fn assignment(text: &str) -> bool {
+    let Some(name) = text.strip_suffix('=') else {
+        return false;
+    };
+    let name = name.strip_suffix('+').unwrap_or(name);
+    let mut chars = name.chars();
+    chars
+        .next()
+        .is_some_and(|first| first.is_ascii_alphabetic() || first == '_')
+        && chars.all(|char| char.is_ascii_alphanumeric() || char == '_')
+}
+
+pub(super) fn runs_code(text: &str) -> bool {
+    let mut chars = text.chars().peekable();
+    let mut runs = text.contains('+');
+    while let Some(char) = chars.next() {
+        if char == 'e'
+            && chars
+                .peek()
+                .is_some_and(|next| !next.is_ascii_alphanumeric())
+        {
+            runs = true;
+        }
+    }
+    runs
+}
+
+impl Lexer<'_> {
+    fn glob_group(&mut self, word: &mut Word) -> Result<(), ParseError> {
+        let end = find_close(self.src, self.pos + 1)?;
+        if runs_code(&self.src[self.pos + 1..end - 1]) {
+            return Err(ParseError::new(
+                "a zsh glob qualifier can run code. Write the files plainly",
+            ));
+        }
+        word.text.push_str(&self.src[self.pos..end]);
+        word.dynamic = true;
+        self.pos = end;
+        Ok(())
+    }
+
+    fn array(&mut self, word: &mut Word) -> Result<(), ParseError> {
+        let end = find_close(self.src, self.pos + 1)?;
+        self.current
+            .subs
+            .extend(collect_subs(&self.src[self.pos + 1..end - 1])?);
+        word.text.push_str(&self.src[self.pos..end]);
         self.pos = end;
         Ok(())
     }

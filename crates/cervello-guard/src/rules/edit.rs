@@ -6,9 +6,15 @@ use crate::decision::Decision;
 use crate::{glob, paths};
 
 pub fn target(event: &Event) -> Option<&str> {
+    let (first, second) = if event.tool_name == "NotebookEdit" {
+        ("notebook_path", "file_path")
+    } else {
+        ("file_path", "notebook_path")
+    };
     event
-        .text("file_path")
-        .or_else(|| event.text("notebook_path"))
+        .text(first)
+        .filter(|path| !path.is_empty())
+        .or_else(|| event.text(second))
         .filter(|path| !path.is_empty())
 }
 

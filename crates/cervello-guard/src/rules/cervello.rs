@@ -41,6 +41,12 @@ fn placement(part: &Part, event: &Event) -> Option<Decision> {
         "run cervello by its name, not by a path, so the installed program runs"
     } else if part.assigns {
         "a variable in front of cervello is not allowed"
+    } else if part.dynamic_args
+        || part.argv[1..]
+            .iter()
+            .any(|arg| arg.contains(['$', '`', '*', '?', '[']))
+    {
+        "give cervello plain words only, with no variable, substitution or wildcard, so the guard sees the real verb and flags"
     } else if !part.top_level() {
         "run cervello as a plain command, not inside another command, so the guard can point it at the installed program"
     } else if event.tool_name == "Monitor" {

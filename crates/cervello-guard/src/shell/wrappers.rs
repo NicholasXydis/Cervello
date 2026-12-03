@@ -1,29 +1,8 @@
+use super::input::{from_input, source, trap};
+use super::known::{REFUSED, SHELL_VALUED, SHELLS, SIMPLE};
 use super::lex::{Raw, Word};
 use super::runners::{package_runner, powershell, runner};
 
-const SHELLS: [&str; 10] = [
-    "sh", "bash", "zsh", "dash", "ksh", "fish", "csh", "tcsh", "mksh", "yash",
-];
-const SHELL_VALUED: [&str; 4] = ["-o", "+o", "-O", "+O"];
-const XARGS_VALUED: [&str; 17] = [
-    "-I",
-    "-n",
-    "-P",
-    "-L",
-    "-s",
-    "-d",
-    "-E",
-    "-J",
-    "-R",
-    "-S",
-    "-a",
-    "--arg-file",
-    "--max-args",
-    "--max-procs",
-    "--max-chars",
-    "--delimiter",
-    "--process-slot-var",
-];
 pub(super) enum Step {
     At(usize),
     Nested(String),
@@ -95,25 +74,6 @@ pub(super) fn joined(words: &[Word], from: usize) -> String {
         .join(" ")
 }
 
-const SIMPLE: [(&str, &[&str], usize); 12] = [
-    ("nohup", &[], 0),
-    ("builtin", &[], 0),
-    ("rtk", &[], 0),
-    ("unbuffer", &[], 0),
-    ("time", &["-o", "-f", "--output", "--format"], 0),
-    ("exec", &["-a"], 0),
-    ("nice", &["-n", "--adjustment"], 0),
-    ("timeout", &["-s", "-k", "--signal", "--kill-after"], 1),
-    ("xargs", &XARGS_VALUED, 0),
-    (
-        "stdbuf",
-        &["-i", "-o", "-e", "--input", "--output", "--error"],
-        0,
-    ),
-    ("arch", &["-arch", "-e", "-d"], 0),
-    ("caffeinate", &["-t", "-w"], 0),
-];
-
 fn command(words: &[Word], after: usize) -> Option<Step> {
     let option = text_at(words, after);
     if option.starts_with('-') && (option.contains('v') || option.contains('V')) {
@@ -154,6 +114,15 @@ pub(super) fn wrapper(head: &str, words: &[Word], index: usize, raw: &Raw) -> Op
     if let Some((_, valued, extra)) = SIMPLE.iter().find(|(name, _, _)| *name == head) {
         return Some(Step::At(skip_options(words, after, valued) + extra));
     }
+    let only_options = words
+        .iter()
+        .skip(after)
+        .all(|word| word.text.starts_with('-'));
+    if REFUSED.contains(&head) && !only_options {
+        return Some(Step::Refuse(
+            "this program runs another command in a way the guard cannot check. Run the command directly",
+        ));
+    }
     match head {
         "env" => env(words, after),
         "command" => command(words, after),
@@ -165,7 +134,21 @@ pub(super) fn wrapper(head: &str, words: &[Word], index: usize, raw: &Raw) -> Op
             words,
             skip_options(words, after, &["-n", "--interval", "-q", "--equexit"]),
         ))),
-        "eval" => Some(Step::Nested(joined(words, after))),
+        "eval" => Some(Step::Nested(joined(
+            words,
+            if text_at(words, after) == "--" {
+                after + 1
+            } else {
+                after
+            },
+        ))),
+        "trap" => trap(words, after),
+        "emulate" => words
+            .iter()
+            .skip(after)
+            .position(|word| word.text == "-c")
+            .map(|at| Step::Nested(text_at(words, after + at + 1).to_string())),
+        "source" | "." => source(words, after, raw),
         "flock" => flock(words, after),
         "pwsh" | "powershell" => powershell(words, after),
         _ if SHELLS.contains(&head) => shell(words, after, raw),
@@ -214,6 +197,7 @@ fn env(words: &[Word], from: usize) -> Option<Step> {
             "-u" | "--unset" | "-P" => index += 2,
             "-" => index += 1,
             _ if text.starts_with('-') && text.len() > 1 => index += 1,
+            _ if odd_assignment(text) => index += 1,
             _ => return Some(Step::At(index)),
         }
     }
@@ -264,10 +248,27 @@ fn shell(words: &[Word], from: usize, raw: &Raw) -> Option<Step> {
         }
     }
     if wants_script {
-        return Some(Step::Nested(text_at(words, index).to_string()));
+        return match words.get(index) {
+            Some(word) => Some(Step::Nested(word.text.clone())),
+            None => Some(Step::Refuse(
+                "this shell's commands come from input, which the guard cannot check. Run the commands directly",
+            )),
+        };
+    }
+    if let Some(step) = from_input(words.get(index), raw) {
+        return Some(step);
     }
     if !raw.stdin.is_empty() && (index >= words.len() || reads_stdin) {
         return Some(Step::Nested(raw.stdin.join("\n")));
     }
     None
+}
+
+fn odd_assignment(text: &str) -> bool {
+    text.split_once('=').is_some_and(|(name, _)| {
+        name.is_empty()
+            || !name
+                .chars()
+                .all(|char| char.is_ascii_alphanumeric() || char == '_')
+    })
 }

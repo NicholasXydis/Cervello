@@ -1,5 +1,7 @@
 mod ansi;
 mod grammar;
+mod input;
+mod known;
 mod lex;
 mod runners;
 mod scan;
@@ -36,6 +38,7 @@ impl fmt::Display for ParseError {
 pub struct Part {
     pub argv: Vec<String>,
     pub dynamic_name: bool,
+    pub dynamic_args: bool,
     pub name_span: Option<(usize, usize)>,
     pub depth: usize,
     pub wrapped: bool,
@@ -130,13 +133,22 @@ fn exec_parts(part: &Part, depth: usize) -> Result<Vec<Part>, ParseError> {
     };
     let mut found = Vec::new();
     for (index, arg) in part.argv.iter().enumerate() {
-        if flags.contains(&arg.as_str()) {
-            let rest = &part.argv[index + 1..];
+        let attached = attached_exec(&name, arg);
+        if flags.contains(&arg.as_str()) || attached.is_some() {
+            let mut rest: Vec<String> = attached.into_iter().collect();
+            rest.extend(part.argv[index + 1..].iter().cloned());
             let end = rest
                 .iter()
                 .position(|item| item == ";" || item == "+")
                 .unwrap_or(rest.len());
-            let words: Vec<Word> = rest[..end].iter().map(|text| Word::plain(text)).collect();
+            let words: Vec<Word> = rest[..end]
+                .iter()
+                .map(|text| {
+                    let mut word = Word::plain(text);
+                    word.dynamic = text.contains(['$', '`']) || text == "_";
+                    word
+                })
+                .collect();
             let raw = Raw {
                 words,
                 ..Raw::default()
@@ -149,4 +161,16 @@ fn exec_parts(part: &Part, depth: usize) -> Result<Vec<Part>, ParseError> {
         }
     }
     Ok(found)
+}
+
+fn attached_exec(name: &str, arg: &str) -> Option<String> {
+    if name != "fd" && name != "fdfind" {
+        return None;
+    }
+    let value = arg
+        .strip_prefix("--exec=")
+        .or_else(|| arg.strip_prefix("--exec-batch="))
+        .or_else(|| arg.strip_prefix("-x").filter(|rest| !rest.is_empty()))
+        .or_else(|| arg.strip_prefix("-X").filter(|rest| !rest.is_empty()))?;
+    Some(value.to_string())
 }

@@ -48,10 +48,14 @@ impl Event {
     }
 
     pub fn flag(&self, key: &str) -> bool {
-        self.tool_input
-            .get(key)
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
+        match self.tool_input.get(key) {
+            Some(Value::Bool(value)) => *value,
+            Some(Value::String(text)) => {
+                matches!(text.trim().to_lowercase().as_str(), "true" | "1" | "yes")
+            }
+            Some(Value::Number(number)) => number.as_i64().is_some_and(|value| value != 0),
+            _ => false,
+        }
     }
 }
 

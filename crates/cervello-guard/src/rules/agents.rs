@@ -16,8 +16,16 @@ pub fn helper(event: &Event, ctx: &Context) -> Vec<Decision> {
         )];
     };
     let required = &pair[1];
-    let fits =
-        model.is_empty() || model == required || model.starts_with(&format!("claude-{required}"));
+    let versioned = model
+        .strip_prefix(&format!("claude-{required}-"))
+        .map(|rest| rest.strip_suffix("[1m]").unwrap_or(rest))
+        .is_some_and(|rest| {
+            !rest.is_empty()
+                && rest
+                    .chars()
+                    .all(|char| char.is_ascii_digit() || char == '-')
+        });
+    let fits = model.is_empty() || model == required || versioned;
     if !fits {
         return vec![Decision::deny(
             "G10",

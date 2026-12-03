@@ -1,11 +1,13 @@
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use super::{cervello, git, unknown, unknown_reason};
-use crate::context::{Class, Context, Event};
+use super::deps::{asks, installer};
+use super::folders::folders;
+use super::hidden::{hidden, sets_git_env};
+use super::{cervello, git};
+use crate::context::{Context, Event};
 use crate::decision::Decision;
 use crate::policy::GuardPolicy;
-use crate::shell::{self, Part, basename};
+use crate::shell::{self, Part};
 
 pub fn check(event: &Event, ctx: &Context, cwd: &Path) -> Vec<Decision> {
     let Some(command) = event.text("command") else {
@@ -35,8 +37,16 @@ pub fn check(event: &Event, ctx: &Context, cwd: &Path) -> Vec<Decision> {
         }
     };
     let policy = &ctx.policy;
+    let git_env = sets_git_env(&split.parts);
     for part in &split.parts {
-        found.extend(built(part));
+        if git_env && part.name() == "git" {
+            found.push(Decision::deny(
+                "G4",
+                "a GIT_ variable set in this command changes what git runs. Run git without it",
+            ));
+        }
+        found.extend(built(part, policy));
+        found.extend(hidden(part, policy));
         found.extend(piped_shell(part, policy));
         found.extend(blocked(part, policy));
         found.extend(git::check(part, policy));
@@ -57,11 +67,15 @@ fn piped_shell(part: &Part, policy: &GuardPolicy) -> Option<Decision> {
         .iter()
         .skip(1)
         .find(|arg| !arg.starts_with('-') && !arg.starts_with('+'));
-    if script.is_some_and(|script| script != "-")
-        || part
-            .fed
-            .iter()
-            .any(|feeder| policy.ask.fetchers.contains(feeder))
+    if script.is_some_and(|script| {
+        !matches!(
+            script.as_str(),
+            "-" | "/dev/stdin" | "/dev/fd/0" | "/proc/self/fd/0"
+        )
+    }) || part
+        .fed
+        .iter()
+        .any(|feeder| policy.ask.fetchers.contains(feeder))
     {
         return None;
     }
@@ -73,16 +87,49 @@ fn piped_shell(part: &Part, policy: &GuardPolicy) -> Option<Decision> {
     ))
 }
 
-fn package_name(name: &str) -> &str {
+pub(super) fn package_name(name: &str) -> &str {
     match name.rfind('@') {
         Some(at) if at > 0 => &name[..at],
         _ => name,
     }
 }
 
-fn built(part: &Part) -> Option<Decision> {
+pub(super) fn fetched(part: &Part, policy: &GuardPolicy) -> bool {
+    part.fed
+        .iter()
+        .any(|feeder| policy.ask.fetchers.contains(feeder))
+}
+
+fn built(part: &Part, policy: &GuardPolicy) -> Option<Decision> {
     let first = part.argv.first()?;
-    if part.dynamic_name && first != "[" && first != "[[" {
+    let shell = policy.blocked.stdin_shells.contains(&part.name());
+    let script = part
+        .argv
+        .iter()
+        .skip(1)
+        .find(|arg| !arg.starts_with('-') && !arg.starts_with('+'));
+    if shell && script.is_some_and(|script| script == "_") && !fetched(part, policy) {
+        return Some(Decision::deny(
+            "G8",
+            format!(
+                "{} would run commands built at run time, which the guard cannot check. Run the commands directly",
+                part.name()
+            ),
+        ));
+    }
+    if first == "_" && !part.dynamic_name && fetched(part, policy) {
+        return None;
+    }
+    if shell && script.is_none() && !part.piped && !part.fed.is_empty() && !fetched(part, policy) {
+        return Some(Decision::deny(
+            "G8",
+            format!(
+                "{} would read commands made at run time from its input. Run the commands directly",
+                part.name()
+            ),
+        ));
+    }
+    if (part.dynamic_name || first == "_") && first != "[" && first != "[[" {
         return Some(Decision::deny(
             "G8",
             format!("the command name {first} is built at run time. Write the command plainly"),
@@ -92,7 +139,7 @@ fn built(part: &Part) -> Option<Decision> {
 }
 
 fn blocked(part: &Part, policy: &GuardPolicy) -> Option<Decision> {
-    let name = package_name(&part.name().to_lowercase()).to_string();
+    let name = package_name(&installer(part).0.to_lowercase()).to_string();
     if policy.blocked.tools.contains(&name) {
         return Some(Decision::deny(
             "G5",
@@ -112,172 +159,4 @@ fn blocked(part: &Part, policy: &GuardPolicy) -> Option<Decision> {
             pair[0], pair[1]
         ),
     ))
-}
-
-fn packages(args: &[String]) -> bool {
-    let mut skip = false;
-    for arg in args {
-        if skip {
-            skip = false;
-        } else if matches!(
-            arg.as_str(),
-            "-r" | "-e" | "-c" | "--requirement" | "--constraint" | "--editable"
-        ) {
-            skip = true;
-        } else if !arg.starts_with('-') {
-            return true;
-        }
-    }
-    false
-}
-
-fn subsequence(wanted: &[String], args: &[String]) -> bool {
-    let mut rest = args.iter();
-    wanted.iter().all(|item| rest.any(|arg| arg == item))
-}
-
-fn installer(part: &Part) -> (String, &[String]) {
-    let module = part.argv.get(2).filter(|_| {
-        part.name().starts_with("python") && part.argv.get(1).map(String::as_str) == Some("-m")
-    });
-    match module {
-        Some(module) => (basename(module), &part.argv[2..]),
-        None => (part.name(), &part.argv[..]),
-    }
-}
-
-fn dependency(part: &Part, policy: &GuardPolicy) -> Option<Decision> {
-    let (tool, argv) = installer(part);
-    let verb = argv
-        .iter()
-        .skip(1)
-        .position(|arg| !arg.starts_with('-'))
-        .map_or(argv.len(), |at| at + 1);
-    let second = argv.get(verb).map(String::as_str).unwrap_or_default();
-    let adds = policy
-        .ask
-        .dependency
-        .iter()
-        .any(|pair| pair.len() == 2 && pair[0] == tool && pair[1] == second);
-    let skip = if tool == "uv" && second == "pip" {
-        2
-    } else {
-        1
-    };
-    let rest = argv.get(verb + skip..).unwrap_or_default();
-    (adds && packages(rest)).then(|| {
-        Decision::ask(
-            "G7",
-            format!("{tool} {second} adds a dependency, which needs your yes"),
-        )
-    })
-}
-
-fn asks(part: &Part, policy: &GuardPolicy) -> Vec<Decision> {
-    let ask = &policy.ask;
-    let name = part.name();
-    let mut found: Vec<Decision> = dependency(part, policy).into_iter().collect();
-    let uploads = ask.upload.iter().any(|entry| {
-        entry.first() == Some(&name)
-            && subsequence(&entry[1..], part.argv.get(1..).unwrap_or_default())
-    });
-    if uploads {
-        found.push(Decision::ask(
-            "G7",
-            format!("{name} writes to a board, which needs your yes"),
-        ));
-    }
-    let shell =
-        ask.shells.contains(&name) || part.heads.iter().any(|head| ask.shells.contains(head));
-    if shell && part.fed.iter().any(|feeder| ask.fetchers.contains(feeder)) {
-        found.push(Decision::ask(
-            "G7",
-            "a download fed into a shell needs your yes",
-        ));
-    }
-    found
-}
-
-fn folders(command: &str, parts: &[Part], ctx: &Context, cwd: &Path) -> Vec<Decision> {
-    if unknown(ctx, cwd) {
-        return vec![Decision::deny("G11", unknown_reason())];
-    }
-    if command.contains("CDPATH") {
-        return vec![Decision::deny(
-            "G11",
-            "CDPATH changes where cd goes, so the folder cannot be checked against the registry. Write the folder plainly",
-        )];
-    }
-    let mut here: PathBuf = cwd.to_path_buf();
-    for part in parts {
-        let name = part.name();
-        if name == "z" || name == "zi" {
-            return vec![Decision::deny(
-                "G11",
-                "a zoxide jump cannot be checked against the registry. Use cd with the folder written plainly",
-            )];
-        }
-        if name != "cd" && name != "pushd" {
-            if let Some(found) = foreign(part, ctx, &here) {
-                return vec![Decision::deny(
-                    "G11",
-                    format!(
-                        "{found} is inside a repository that is not in the registry, so its code does not run. Ask the owner to run cervello repo"
-                    ),
-                )];
-            }
-            continue;
-        }
-        let target = part
-            .argv
-            .iter()
-            .skip(1)
-            .find(|arg| !arg.starts_with('-') || arg.as_str() == "-");
-        let target = target.map_or("~", String::as_str);
-        if target == "-" || target.contains(['$', '`']) || target == "_" {
-            return vec![Decision::deny(
-                "G11",
-                "a cd to a folder built at run time cannot be checked against the registry. Write the folder plainly",
-            )];
-        }
-        here = ctx.resolve(target, &here);
-        if unknown(ctx, &here) {
-            return vec![Decision::deny("G11", unknown_reason())];
-        }
-    }
-    Vec::new()
-}
-
-fn candidates(part: &Part) -> Vec<&str> {
-    let mut found = Vec::new();
-    if let Some(first) = part.argv.first().filter(|first| first.contains('/')) {
-        found.push(first.as_str());
-    }
-    for arg in part.argv.iter().skip(1) {
-        match arg.split_once('=') {
-            Some((_, value)) if arg.starts_with('-') => found.push(value),
-            _ if !arg.starts_with('-') => found.push(arg.as_str()),
-            _ => {}
-        }
-    }
-    found
-        .into_iter()
-        .filter(|text| !text.is_empty() && !text.contains(['$', '`', '*', '?', '\n']))
-        .collect()
-}
-
-fn foreign(part: &Part, ctx: &Context, here: &Path) -> Option<String> {
-    candidates(part).into_iter().find_map(|text| {
-        let path = ctx.resolve(text, here);
-        let meta = fs::metadata(&path).ok()?;
-        let folder = if meta.is_dir() {
-            path.clone()
-        } else {
-            path.parent()
-                .map_or_else(|| path.clone(), Path::to_path_buf)
-        };
-        let outside = ctx.class_of(&folder) == Class::Unknown
-            && (ctx.listed(&folder) || folder.ancestors().any(|dir| dir.join(".git").exists()));
-        outside.then(|| text.to_string())
-    })
 }

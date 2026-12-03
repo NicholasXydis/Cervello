@@ -161,7 +161,34 @@ impl Lexer<'_> {
         self.piped = false;
     }
 
+    fn qualifier(&self) -> bool {
+        let before = self.src[..self.pos].chars().next_back();
+        let rest = &self.src[self.pos + 1..];
+        let glued = before.is_some_and(|char| !char.is_whitespace() && !"=|&;(<>$".contains(char));
+        let keyword = self.current.words.last().is_some_and(|word| {
+            word.end == self.pos
+                && matches!(
+                    word.text.as_str(),
+                    "for" | "while" | "until" | "if" | "elif" | "time" | "select" | "function"
+                )
+        });
+        let test = self
+            .current
+            .words
+            .first()
+            .is_some_and(|word| word.text == "[[");
+        if !glued || keyword || test || rest.starts_with(')') {
+            return false;
+        }
+        super::word::runs_code(rest.split(')').next().unwrap_or_default())
+    }
+
     fn control(&mut self, op: &'static str) -> Result<(), ParseError> {
+        if op == "(" && self.qualifier() {
+            return Err(ParseError::new(
+                "a zsh glob qualifier can run code. Write the files plainly",
+            ));
+        }
         let empty = self.current.words.is_empty() && !self.current.redirected;
         self.grammar.control(op, empty)?;
         self.pos += op.len();
@@ -169,7 +196,7 @@ impl Lexer<'_> {
         self.script.operators += 1;
         if op == "|" || op == "|&" {
             self.piped = true;
-        } else {
+        } else if op != "(" || !self.piped {
             self.new_pipeline();
         }
         Ok(())

@@ -1,7 +1,10 @@
 mod agents;
 mod cervello;
+mod deps;
 mod edit;
+mod folders;
 mod git;
+mod hidden;
 mod read;
 mod shell;
 mod tables;
@@ -57,7 +60,10 @@ pub fn decide(event: &Event, ctx: &Context) -> Decision {
             ),
         );
     };
-    if class == ToolClass::Helper && matches!(event.text("isolation"), Some("remote" | "worktree"))
+    if class == ToolClass::Helper
+        && event.text("isolation").is_some_and(|value| {
+            matches!(value.trim().to_lowercase().as_str(), "remote" | "worktree")
+        })
     {
         return Decision::deny(
             "G0",
