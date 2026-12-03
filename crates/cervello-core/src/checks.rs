@@ -24,19 +24,37 @@ pub fn quick(layout: &Layout, lookup: impl Fn(&str) -> Option<String>) -> Vec<Pr
     found
 }
 
+const REQUIRED: [&str; 4] = [
+    "policy/guard.toml",
+    "policy/settings.toml",
+    "policy/sites.toml",
+    "install.toml",
+];
+
 pub fn hash_list(root: &Path) -> Vec<Problem> {
     let listing = root.join("hashes.json");
     let shown = listing.display().to_string();
     let Ok(text) = fs::read_to_string(&listing) else {
-        return vec![Problem::new(shown, 1, "missing, run cervello install")];
+        return vec![Problem::new(shown, 1, "missing, run cervello init")];
     };
     let Ok(hashes) = serde_json::from_str::<BTreeMap<String, String>>(&text) else {
         return vec![Problem::new(
             shown,
             1,
-            "is not valid JSON, run cervello install",
+            "is not valid JSON, run cervello init",
         )];
     };
+    let absent: Vec<&str> = REQUIRED
+        .into_iter()
+        .filter(|name| !hashes.contains_key(*name))
+        .collect();
+    if !absent.is_empty() {
+        return vec![Problem::new(
+            shown,
+            1,
+            format!("does not list {}, run cervello init", absent.join(", ")),
+        )];
+    }
     hashes
         .iter()
         .filter(|(relative, digest)| {
@@ -46,7 +64,7 @@ pub fn hash_list(root: &Path) -> Vec<Problem> {
             Problem::new(
                 root.join(relative).display().to_string(),
                 1,
-                "changed since install, run cervello install or cervello rollback",
+                "changed since install, run cervello init or cervello rollback",
             )
         })
         .collect()
@@ -55,7 +73,7 @@ pub fn hash_list(root: &Path) -> Vec<Problem> {
 pub fn sandbox_on(path: &Path) -> Option<Problem> {
     let shown = path.display().to_string();
     let Ok(text) = fs::read_to_string(path) else {
-        return Some(Problem::new(shown, 1, "missing, run cervello install"));
+        return Some(Problem::new(shown, 1, "missing, run cervello init"));
     };
     let settings: Value = serde_json::from_str(&text).unwrap_or_default();
     let on = |key: &str| settings["sandbox"][key].as_bool() == Some(true);
@@ -65,6 +83,6 @@ pub fn sandbox_on(path: &Path) -> Option<Problem> {
     Some(Problem::new(
         shown,
         1,
-        "the sandbox is not required, run cervello install",
+        "the sandbox is not required, run cervello init",
     ))
 }

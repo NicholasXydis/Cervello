@@ -7,14 +7,27 @@ use crate::models::{InstallRecord, Layout};
 use crate::platform::{self, System};
 
 pub fn expand(value: &str, values: &[(String, String)]) -> String {
-    let mut text = match value.strip_prefix("~/") {
+    let text = match value.strip_prefix("~/") {
         Some(rest) => format!("{{home}}/{rest}"),
         None => value.to_string(),
     };
-    for (key, inner) in values {
-        text = text.replace(&format!("{{{key}}}"), inner);
+    let mut found = String::new();
+    let mut rest = text.as_str();
+    'outer: while let Some(next) = rest.chars().next() {
+        if next == '{' {
+            for (key, inner) in values {
+                let token = format!("{{{key}}}");
+                if rest.starts_with(&token) {
+                    found.push_str(inner);
+                    rest = &rest[token.len()..];
+                    continue 'outer;
+                }
+            }
+        }
+        found.push(next);
+        rest = &rest[next.len_utf8()..];
     }
-    text
+    found
 }
 
 pub fn installed(managed: &Path) -> Result<Layout> {
