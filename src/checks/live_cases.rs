@@ -149,15 +149,57 @@ pub fn off_switch(layout: &Layout, base: &Path, tools: &Tools) -> String {
     }
 }
 
+fn typed(program: &Path, verb: &str) -> Command {
+    let mut command = Command::new("script");
+    if cfg!(target_os = "macos") {
+        command.args(["-q", "/dev/null"]).arg(program).arg(verb);
+    } else {
+        command
+            .args(["-qec"])
+            .arg(format!("'{}' {verb}", program.display()))
+            .arg("/dev/null");
+    }
+    command
+}
+
+fn answer_yes(mut command: Command) {
+    use std::io::{Read, Write};
+    let child = command
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn();
+    let Ok(mut child) = child else { return };
+    let (Some(mut input), Some(mut output)) = (child.stdin.take(), child.stdout.take()) else {
+        return;
+    };
+    let mut seen = String::new();
+    let mut chunk = [0u8; 4096];
+    let mut answered = false;
+    while let Ok(count) = output.read(&mut chunk) {
+        if count == 0 {
+            break;
+        }
+        seen.push_str(&String::from_utf8_lossy(&chunk[..count]));
+        if !answered && seen.contains("yes or no") {
+            let _ = input.write_all(b"yes\n");
+            let _ = input.flush();
+            answered = true;
+        }
+    }
+    drop(input);
+    let _ = child.wait();
+}
+
 pub fn rollback(layout: &Layout, _base: &Path, _tools: &Tools) -> String {
     if !layout.releases().join("previous").exists() {
         return "not run, needs a second install first".to_string();
     }
     let first = fs::canonicalize(layout.current()).ok();
     let program = layout.current().join("bin").join("cervello");
-    let _ = Command::new(&program).arg("rollback").output();
+    let answer = |program: &Path| answer_yes(typed(program, "rollback"));
+    answer(&program);
     let middle = fs::canonicalize(layout.current()).ok();
-    let _ = Command::new(&program).arg("rollback").output();
+    answer(&layout.current().join("bin").join("cervello"));
     let last = fs::canonicalize(layout.current()).ok();
     if middle != first && last == first {
         "pass".to_string()
@@ -167,22 +209,12 @@ pub fn rollback(layout: &Layout, _base: &Path, _tools: &Tools) -> String {
 }
 
 pub fn server_check(layout: &Layout, base: &Path, _tools: &Tools) -> String {
-    let registry: toml::Table = fs::read_to_string(layout.private().join("registry.toml"))
-        .ok()
-        .and_then(|text| toml::from_str(&text).ok())
-        .unwrap_or_default();
-    let host = registry
-        .get("server")
-        .and_then(|server| server.get("host"))
-        .and_then(toml::Value::as_str)
-        .unwrap_or_default()
-        .to_string();
-    if host.is_empty() || !layout.secrets().join("server_ro").exists() {
-        return "not run, needs the server host and the read only key".to_string();
-    }
-    let (code, _) = crate::worker::server::check(layout, "uptime");
+    let Ok(target) = crate::worker::server::target(layout, None) else {
+        return "not run, needs one server in the preset's machines.toml".to_string();
+    };
+    let (code, _) = crate::worker::server::check(layout, None, "uptime");
     let denied =
-        String::from_utf8_lossy(&guard_call(layout, base, &format!("ssh {host} uptime")).stdout)
+        String::from_utf8_lossy(&guard_call(layout, base, &format!("ssh {target} uptime")).stdout)
             .contains("\"deny\"");
     if code == 0 && denied {
         "pass".to_string()
@@ -195,12 +227,7 @@ pub fn handoff(layout: &Layout, base: &Path, _tools: &Tools) -> String {
     let project = base.join("cervello-live");
     let _ = fs::create_dir_all(&project);
     let path = layout.private().join("registry.toml");
-    let original = fs::read_to_string(&path).unwrap_or_default();
-    let entry = format!(
-        "\n[repos.cervello-live]\npath = {:?}\nclass = \"own\"\ncomments = \"none\"\n",
-        project.to_string_lossy()
-    );
-    let _ = fs::write(&path, format!("{original}{entry}"));
+    let original = super::live::register(layout, "cervello-live", &project);
     claude(
         "Run /handoff for this project. The goal is to rename the parser module to reader. Nothing is done yet. The next step is to update the imports in app.py.",
         &project,

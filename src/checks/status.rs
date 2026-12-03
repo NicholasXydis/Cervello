@@ -9,10 +9,9 @@ const PHASE: [&str; 25] = [
 ];
 pub const LIVE: [&str; 8] = ["T1.1", "T1.2", "T1.3", "T1.4", "T1.5", "T1.6", "T1.7", "S1"];
 
-pub fn test_id(name: &str) -> Option<String> {
-    let last = name.rsplit("::").next().unwrap_or(name);
-    let mut chars = last.chars();
-    let letter = chars.next().filter(|char| "gtfrc".contains(*char))?;
+fn leading_id(text: &str) -> Option<(String, &str)> {
+    let mut chars = text.chars();
+    let letter = chars.next().filter(|char| "gtfrcs".contains(*char))?;
     let rest = chars.as_str();
     let first: String = rest.chars().take_while(char::is_ascii_digit).collect();
     if first.is_empty() {
@@ -32,11 +31,26 @@ pub fn test_id(name: &str) -> Option<String> {
         return None;
     }
     let upper = letter.to_ascii_uppercase();
-    Some(if second.is_empty() {
+    let found = if second.is_empty() {
         format!("{upper}{first}")
     } else {
         format!("{upper}{first}.{second}")
-    })
+    };
+    Some((found, ending.strip_prefix('_').unwrap_or(ending)))
+}
+
+pub fn test_ids(name: &str) -> Vec<String> {
+    let mut rest = name.rsplit("::").next().unwrap_or(name);
+    let mut found = Vec::new();
+    while let Some((next, after)) = leading_id(rest) {
+        found.push(next);
+        rest = after;
+    }
+    found
+}
+
+pub fn test_id(name: &str) -> Option<String> {
+    test_ids(name).into_iter().next()
 }
 
 pub fn outcomes(output: &str) -> (BTreeMap<String, bool>, Vec<String>) {
@@ -57,7 +71,7 @@ pub fn outcomes(output: &str) -> (BTreeMap<String, bool>, Vec<String>) {
         if !passed {
             failed.push(name.to_string());
         }
-        if let Some(found) = test_id(name) {
+        for found in test_ids(name) {
             let before = by_id.get(&found).copied().unwrap_or(true);
             by_id.insert(found, before && passed);
         }
@@ -163,19 +177,36 @@ pub fn unit(root: &Path) -> Result<Unit, String> {
     })
 }
 
+fn tests_for(root: &Path, live: bool) -> Result<Unit, String> {
+    if root.join("Cargo.toml").is_file() {
+        unit(root)
+    } else if live {
+        Ok(Unit {
+            by_id: BTreeMap::new(),
+            failed: Vec::new(),
+            passed: true,
+        })
+    } else {
+        Err("cervello test runs the unit tests only inside the Cervello source folder. Run cervello test --live for the live tests".to_string())
+    }
+}
+
 pub fn command(root: &Path, home: &Path, live: bool, today: &str) -> (u8, String) {
     let Unit {
         by_id,
         failed,
         passed,
-    } = match unit(root) {
+    } = match tests_for(root, live) {
         Ok(found) => found,
         Err(error) => return (1, error),
     };
     let saved = home.join(".cervello").join("state").join("live.json");
     let results: BTreeMap<String, String> = if live {
         match cervello_core::paths::resolve() {
-            Ok(layout) => super::live::run(&saved, &layout, &root.join(".live")),
+            Ok(layout) => match super::live::folder(home) {
+                Ok(base) => super::live::run(&saved, &layout, &base),
+                Err(error) => return (1, error),
+            },
             Err(error) => {
                 return (
                     1,
@@ -196,5 +227,14 @@ pub fn command(root: &Path, home: &Path, live: bool, today: &str) -> (u8, String
         );
     }
     let live_ok = !live || results.values().all(|value| value == "pass");
-    ((!(passed && live_ok)).into(), failed.join("\n"))
+    let mut shown = failed;
+    if live {
+        shown.extend(
+            results
+                .iter()
+                .filter(|(_, value)| *value != "pass")
+                .map(|(name, value)| format!("{name} {value}")),
+        );
+    }
+    ((!(passed && live_ok)).into(), shown.join("\n"))
 }

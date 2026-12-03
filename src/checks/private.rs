@@ -1,5 +1,5 @@
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use cervello_core::models::Problem;
 
@@ -14,10 +14,11 @@ const SKIP: [&str; 9] = [
     ".venv",
     "target",
 ];
-const FIELDS: [&str; 6] = ["name", "email", "phone", "address", "host", "path"];
 const PLANTED: &str = "tests/fixtures/private/";
 const SAFE_DOMAINS: [&str; 3] = ["example.com", "example.net", "example.org"];
 const SAFE_ENDINGS: [&str; 4] = [".example", ".invalid", ".test", ".localhost"];
+
+pub use cervello_core::personal::values;
 
 fn walk(root: &Path, relative: &str, found: &mut Vec<String>) {
     let Ok(entries) = fs::read_dir(root.join(relative)) else {
@@ -34,43 +35,13 @@ fn walk(root: &Path, relative: &str, found: &mut Vec<String>) {
             format!("{relative}/{name}")
         };
         if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
-            walk(root, &path, found);
+            if !super::tree::generated(&format!("{path}/")) {
+                walk(root, &path, found);
+            }
         } else {
             found.push(path);
         }
     }
-}
-
-fn collect(value: &toml::Value, found: &mut Vec<String>) {
-    match value {
-        toml::Value::Table(table) => {
-            for (key, inner) in table {
-                if let (true, Some(text)) = (FIELDS.contains(&key.as_str()), inner.as_str()) {
-                    found.push(text.to_string());
-                }
-                collect(inner, found);
-            }
-        }
-        toml::Value::Array(items) => items.iter().for_each(|item| collect(item, found)),
-        _ => {}
-    }
-}
-
-pub fn values(home: &Path, login: Option<String>, files: &[PathBuf]) -> Vec<String> {
-    let mut found = vec![home.to_string_lossy().to_string()];
-    found.extend(login);
-    for file in files {
-        if let Ok(table) =
-            toml::from_str::<toml::Table>(&fs::read_to_string(file).unwrap_or_default())
-        {
-            collect(&toml::Value::Table(table), &mut found);
-        }
-    }
-    found
-        .into_iter()
-        .map(|value| value.to_lowercase())
-        .filter(|value| value.len() >= 4)
-        .collect()
 }
 
 fn word(char: char) -> bool {

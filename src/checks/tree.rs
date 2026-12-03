@@ -16,8 +16,15 @@ const SKIP_DIRS: [&str; 12] = [
     "target",
 ];
 
+const GENERATED: [&str; 3] = ["fuzz/corpus/", "fuzz/artifacts/", "fuzz/coverage/"];
+
+pub fn generated(relative: &str) -> bool {
+    GENERATED.iter().any(|folder| relative.starts_with(folder))
+}
+
 fn skipped(relative: &str) -> bool {
     relative.starts_with("tests/fixtures/")
+        || generated(relative)
         || relative.split('/').any(|part| {
             SKIP_DIRS.contains(&part) || part.ends_with(".egg-info") || part.starts_with('.')
         })
