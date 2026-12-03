@@ -1,0 +1,20 @@
+[[job]]
+name = "health"
+trigger = "session_end"
+model = "none"
+turns = 0
+minutes = 2
+
+[[job]]
+name = "lesson-review"
+trigger = "session_end_with_events"
+model = "sonnet"
+turns = 8
+minutes = 15
+
+[[job]]
+name = "digest"
+trigger = "weekly"
+model = "none"
+turns = 0
+minutes = 10

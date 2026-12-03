@@ -1,0 +1,31 @@
+[lines]
+code_file = 300
+function = 50
+pack = 60
+
+[lines.files]
+"rules/hard.md" = 25
+"rules/working.md" = 80
+"docs/PLAN.md" = 650
+"AGENTS.md" = 80
+
+[snapshots]
+days = 7
+max_file_kb = 1024
+
+[shell]
+output_chars = 8000
+
+[usage]
+job_stop_percent = 70
+
+[context]
+nudge_tokens = 400000
+handoff_percent = [25, 95]
+
+[guard]
+max_ms = 50
+
+[trims]
+line_chars = 300
+list_entries = 200

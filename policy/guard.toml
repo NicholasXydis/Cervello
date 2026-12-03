@@ -1,0 +1,90 @@
+[tools]
+read = ["Read", "Glob", "Grep", "LSP", "ToolSearch", "WaitForMcpServers", "ListMcpResourcesTool", "ReadMcpResourceTool", "WebFetch", "WebSearch", "AskUserQuestion", "EnterPlanMode", "ExitPlanMode", "TaskCreate", "TaskGet", "TaskList", "TaskUpdate", "TaskStop", "TodoWrite", "Skill", "SubagentHandback", "ReportFindings", "SendFeedback", "PushNotification", "EndConversation"]
+edit = ["Edit", "Write", "NotebookEdit"]
+shell = ["Bash", "Monitor", "PowerShell"]
+helper = ["Agent"]
+web = ["WebFetch", "WebSearch", "PushNotification"]
+connector_prefix = "mcp__"
+
+[git]
+allowed = ["status", "diff", "log", "show", "blame", "ls-files", "rev-parse", "describe", "cat-file", "grep", "shortlog", "remote", "config", "branch"]
+list_flags = ["--list", "-l"]
+
+[git.flags]
+status = ["-s", "--short", "-b", "--branch", "--porcelain", "--porcelain?", "--long", "-u?", "--untracked-files?", "--ignored", "--ignored?", "-z", "--show-stash", "-v", "--verbose", "--ahead-behind", "--no-ahead-behind", "--renames", "--no-renames", "--column", "--no-column"]
+diff = ["--stat", "--stat?", "--numstat", "--shortstat", "--summary", "--name-only", "--name-status", "--cached", "--staged", "--merge-base", "-U=", "--unified=", "--word-diff", "--word-diff?", "--color", "--color?", "--no-color", "-p", "-u", "--patch", "--no-patch", "-s", "-w", "--ignore-all-space", "-b", "--ignore-space-change", "--ignore-blank-lines", "--minimal", "--patience", "--histogram", "--diff-filter=", "-M?", "-C?", "--find-renames", "--find-renames?", "--relative", "--relative?", "-R", "--exit-code", "--quiet", "--check", "-z", "--abbrev", "--abbrev?", "--no-prefix"]
+log = ["--oneline", "-n=", "--max-count=", "-NUM", "--skip=", "--since=", "--after=", "--until=", "--before=", "--author=", "--committer=", "--grep=", "-i", "--regexp-ignore-case", "--all", "--branches", "--branches?", "--tags", "--tags?", "--remotes", "--remotes?", "--graph", "--decorate", "--decorate?", "--no-decorate", "--format=", "--pretty", "--pretty?", "--abbrev-commit", "--no-abbrev-commit", "--date=", "--relative-date", "--stat", "--stat?", "--shortstat", "--numstat", "--name-only", "--name-status", "-p", "-u", "--patch", "--no-patch", "-s", "--follow", "-S=", "-G=", "--pickaxe-all", "--reverse", "--no-merges", "--merges", "--first-parent", "--left-right", "--cherry-pick", "--cherry", "--ancestry-path", "--topo-order", "--date-order", "--author-date-order", "--color", "--color?", "--no-color", "-L=", "--diff-filter=", "-M?", "-C?", "--full-history", "--simplify-by-decoration", "--source", "--parents", "--children", "--boundary", "-g", "--walk-reflogs", "-z", "--no-walk", "--word-diff", "--word-diff?", "-U=", "--unified=", "-w"]
+show = ["--stat", "--stat?", "--shortstat", "--numstat", "--summary", "--name-only", "--name-status", "--format=", "--pretty", "--pretty?", "--oneline", "-s", "--no-patch", "-p", "-u", "--patch", "--abbrev-commit", "--date=", "--color", "--color?", "--no-color", "-U=", "--unified=", "-w", "--word-diff", "--word-diff?", "--decorate", "--decorate?", "-q", "--quiet", "-M?", "--first-parent", "-z"]
+blame = ["-L=", "-w", "-M?", "-C?", "-e", "--show-email", "-s", "-l", "-t", "-n", "--show-number", "-f", "--show-name", "-p", "--porcelain", "--line-porcelain", "--date=", "--root", "--abbrev=", "--color-lines", "--color-by-age"]
+ls-files = ["-c", "--cached", "-d", "--deleted", "-m", "--modified", "-o", "--others", "-i", "--ignored", "-s", "--stage", "-u", "--unmerged", "-k", "--killed", "-z", "-x=", "--exclude=", "--exclude-standard", "--directory", "--no-empty-directory", "--error-unmatch", "--full-name", "--abbrev", "--abbrev?", "--deduplicate", "--format=", "-t", "-v", "--eol", "--recurse-submodules"]
+rev-parse = ["--show-toplevel", "--show-prefix", "--show-cdup", "--git-dir", "--absolute-git-dir", "--git-common-dir", "--is-inside-work-tree", "--is-inside-git-dir", "--is-bare-repository", "--is-shallow-repository", "--abbrev-ref", "--abbrev-ref?", "--short", "--short?", "--verify", "-q", "--quiet", "--symbolic", "--symbolic-full-name", "--all", "--branches", "--tags", "--remotes", "--show-object-format", "--default="]
+describe = ["--tags", "--all", "--always", "--abbrev=", "--long", "--dirty", "--dirty?", "--exact-match", "--match=", "--exclude=", "--first-parent", "--contains", "--candidates="]
+cat-file = ["-t", "-s", "-p", "-e"]
+grep = ["-n", "--line-number", "-i", "--ignore-case", "-I", "-l", "--files-with-matches", "--name-only", "-L", "--files-without-match", "-c", "--count", "-w", "--word-regexp", "-v", "--invert-match", "-e=", "-E", "--extended-regexp", "-F", "--fixed-strings", "-G", "--basic-regexp", "-P", "--perl-regexp", "-h", "-H", "--cached", "--untracked", "-A=", "-B=", "-C=", "--context=", "--after-context=", "--before-context=", "--max-depth=", "-o", "--only-matching", "-q", "--quiet", "--heading", "--break", "-p", "--show-function", "-W", "--function-context", "--and", "--or", "--not", "--all-match", "-z", "--null", "--color", "--color?", "--no-color", "-m=", "--max-count=", "--column", "--full-name", "-r", "--recursive"]
+shortlog = ["-s", "--summary", "-n", "--numbered", "-e", "--email", "-c", "--committer", "--format=", "--group=", "--since=", "--until=", "--after=", "--before=", "--all", "--no-merges"]
+remote = ["-v", "--verbose"]
+config = ["--get="]
+branch = ["--list", "-l", "-a", "--all", "-r", "--remotes", "-v", "--verbose", "--show-current", "--contains=", "--no-contains=", "--merged=", "--no-merged=", "--points-at=", "--sort=", "--format=", "--color", "--color?", "--no-color", "--column", "--no-column", "-i", "--ignore-case", "--abbrev=", "--no-abbrev"]
+
+[git.required]
+remote = ["-v", "--verbose"]
+config = ["--get"]
+
+[blocked]
+tools = ["gh", "ssh", "scp", "sftp", "rsync", "sudo", "su", "doas", "security", "tailscale", "cloudflared", "osascript", "open", "shortcuts", "mail", "mailx", "sendmail", "rclone", "restic", "colab", "crontab", "at", "batch", "launchctl", "schtasks", "systemd-run", "claude", "codex", "opencode", "agy", "gemini", "t3", "happier", "aider", "goose", "wrangler", "vercel", "netlify", "firebase", "flyctl", "fly", "heroku", "railway", "twine", "aws", "gcloud", "az", "doctl", "fastlane", "ssh-agent", "ssh-add", "sandbox-exec", "git-credential-osxkeychain", "git-credential-manager", "git-credential-manager-core", "git-credential-store", "git-credential-cache", "git-credential-libsecret", "git-credential-wincred"]
+pairs = [["npm", "publish"], ["pnpm", "publish"], ["yarn", "publish"], ["bun", "publish"], ["deno", "publish"], ["cargo", "publish"], ["uv", "publish"], ["poetry", "publish"], ["hatch", "publish"], ["gem", "push"], ["docker", "push"], ["podman", "push"], ["terraform", "apply"], ["terraform", "destroy"], ["tofu", "apply"], ["tofu", "destroy"], ["pulumi", "up"], ["pulumi", "destroy"], ["kubectl", "apply"], ["kubectl", "delete"], ["helm", "install"], ["helm", "upgrade"], ["eas", "submit"], ["eas", "update"], ["supabase", "deploy"]]
+stdin_shells = ["sh", "bash", "zsh", "dash", "ksh", "fish", "csh", "tcsh", "mksh", "yash", "busybox", "pwsh", "powershell", "source", "."]
+
+[cervello]
+verbs = ["doctor", "status", "test", "check", "today", "search", "note", "docs", "map", "space", "list", "ci", "server", "phone", "browsers", "compute"]
+owner = ["init", "upgrade", "rollback", "uninstall", "setup", "config", "where", "rules", "add", "update", "remove", "sync", "repo", "connect", "preset", "agent", "lessons", "jobs", "pause", "schedule", "ui", "pair", "review", "pass", "hub", "gemini", "inbox", "approve", "clean", "undo", "backup", "guard-off"]
+owner_flags = [["test", "--live"], ["test", "--bench"], ["phone", "--public"]]
+ask = ["compute"]
+excluded = ["ci", "server", "phone", "browsers", "compute"]
+plain_flags = ["--json", "--plain"]
+
+[cervello.shapes]
+ci = []
+server = ["{check}"]
+phone = ["{port}"]
+browsers = []
+compute = ["{name}"]
+
+[ask]
+dependency = [["npm", "install"], ["npm", "i"], ["npm", "add"], ["pnpm", "add"], ["pnpm", "install"], ["pnpm", "i"], ["yarn", "add"], ["bun", "add"], ["bun", "install"], ["bun", "i"], ["deno", "add"], ["uv", "add"], ["uv", "pip"], ["pip", "install"], ["pip3", "install"], ["poetry", "add"], ["pipx", "install"], ["cargo", "add"], ["cargo", "install"], ["go", "get"], ["go", "install"], ["gem", "install"], ["composer", "require"], ["dotnet", "add"]]
+shells = ["sh", "bash", "zsh", "dash", "ksh", "fish", "csh", "tcsh", "mksh", "yash", "busybox", "pwsh", "powershell", "source", ".", "python", "python3", "node", "bun", "deno", "perl", "ruby"]
+fetchers = ["curl", "wget"]
+upload = [["arduino-cli", "upload"], ["esptool", "write_flash"], ["esptool", "write-flash"], ["esptool.py", "write_flash"], ["idf.py", "flash"], ["picotool", "load"], ["pio", "upload"], ["platformio", "upload"], ["mpremote"]]
+
+[run_later]
+paths = ["**/.pre-commit-config.yaml", "**/prek.toml", "**/lefthook.yml", "**/lefthook.yaml", "**/.husky/**", "**/justfile", "**/.justfile", "**/Makefile", "**/makefile", "**/GNUmakefile", "**/Taskfile.yml", "**/Taskfile.yaml", "**/setup.py", "**/conftest.py", "**/noxfile.py", "**/tox.ini", "**/build.rs", "**/.cargo/config.toml", "**/.cargo/config", "**/mise.toml", "**/.mise.toml", "**/.envrc", "**/.vscode/tasks.json", "**/.vscode/settings.json", "**/.vscode/launch.json", "**/.idea/**", "**/.zed/**", "**/.devcontainer/**", "**/t3.json", "**/.agents/hooks.json", "**/.agents/mcp_config.json", "**/.agents/rules/**", "**/.codex/**", "**/.opencode/**", "**/opencode.json", "**/.github/workflows/**", "**/Dockerfile", "**/Dockerfile.*", "**/*.Dockerfile", "**/compose.yml", "**/compose.yaml", "**/docker-compose.yml", "**/docker-compose.yaml", "**/*.tf", "**/infra/**"]
+
+[[run_later.tables]]
+file = "package.json"
+keys = ["scripts"]
+
+[[run_later.tables]]
+file = "pyproject.toml"
+keys = ["build-system", "project.scripts", "project.gui-scripts", "project.entry-points", "tool"]
+
+[vault]
+notes = ["Projects/**", "Inbox.md", "Calendar.md", "Courses/**", "Sources/**", "Knowledge/**", "Career/**"]
+
+[reads]
+lockfiles = [["package-lock.json", "npm ls"], ["pnpm-lock.yaml", "pnpm list"], ["yarn.lock", "yarn why"], ["bun.lock", "bun pm ls"], ["bun.lockb", "bun pm ls"], ["deno.lock", "deno info"], ["Cargo.lock", "cargo tree"], ["uv.lock", "uv tree"], ["poetry.lock", "poetry show"], ["Pipfile.lock", "pipenv graph"], ["Gemfile.lock", "bundle list"], ["composer.lock", "composer show"], ["go.sum", "go list -m all"], ["packages.lock.json", "dotnet list package"], ["pubspec.lock", "flutter pub deps"], ["mix.lock", "mix deps"]]
+minified = ["*.min.js", "*.min.mjs", "*.min.css", "*.bundle.js", "*.js.map", "*.css.map"]
+folders = ["node_modules", "dist", "build", "target", ".next", ".nuxt", ".svelte-kit", "out"]
+binary = ["*.zip", "*.tar", "*.gz", "*.tgz", "*.bz2", "*.xz", "*.7z", "*.dmg", "*.iso", "*.exe", "*.dll", "*.so", "*.dylib", "*.a", "*.o", "*.class", "*.jar", "*.wasm", "*.pyc", "*.bin", "*.db", "*.sqlite", "*.mp3", "*.mp4", "*.mov", "*.wav", "*.ttf", "*.otf", "*.woff", "*.woff2"]
+
+[tiers]
+values = ["read", "draft", "ask", "never"]
+
+[helpers]
+limit = 3
+allowed = [["helper", "sonnet"], ["checker", "fable"], ["Explore", "sonnet"], ["Plan", "sonnet"]]
+
+[server]
+checks = ["uptime", "disk", "memory", "services", "logs"]
+
+[lessons]
+topic_words = ["permission", "sandbox", "guard", "routing", "model", "hook", "deny", "allow", "secret", "token", "sudo", "credential"]

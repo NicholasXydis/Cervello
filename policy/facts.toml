@@ -1,0 +1,17 @@
+[[fact]]
+name = "hooks block on failure with onFailure"
+source = "https://code.claude.com/docs/en/hooks.md"
+checked = 2026-11-11
+check = "curl -s https://code.claude.com/docs/en/hooks.md | grep -q onFailure"
+
+[[fact]]
+name = "strictAllowlist stops per command hosts in auto mode"
+source = "https://code.claude.com/docs/en/settings-reference.md"
+checked = 2026-11-11
+check = "curl -s https://code.claude.com/docs/en/settings-reference.md | grep -q strictAllowlist"
+
+[[fact]]
+name = "forceLoginMethod refuses an API key only from managed settings"
+source = "lab result R10 on 11 November 2026"
+checked = 2026-11-11
+check = "cervello test --live"

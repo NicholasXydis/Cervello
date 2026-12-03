@@ -1,0 +1,5 @@
+[roles]
+lead = { model = "opus[1m]", effort = "high" }
+helper = { model = "sonnet", effort = "medium", max_turns = 40 }
+checker = { model = "fable", effort = "high", max_turns = 25 }
+jobs = { model = "sonnet", effort = "medium" }

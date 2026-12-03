@@ -1,0 +1,66 @@
+[[tool]]
+name = "betterleaks"
+job = "secret scan at edit time and in CI"
+version = "1.10.0"
+phase = "1a"
+platform = "darwin-arm64"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v1.10.0/betterleaks_1.10.0_darwin_arm64.tar.gz"
+sha256 = "91eaea97709d3308c7712574a56260539c65fbd0672711537aa68d566ea630b3"
+
+[[tool]]
+name = "python"
+job = "interpreter copied into the root owned folder"
+version = "3.13"
+phase = "1a"
+source = "uv"
+
+[[tool]]
+name = "claude-code"
+job = "the agent"
+version = "2.1.332"
+phase = "1a"
+source = "installed"
+
+[[tool]]
+name = "just"
+job = "recipes for setup, test and check"
+version = "1.59.0"
+phase = "1a"
+source = "installed"
+
+[[tool]]
+name = "playwright-core"
+job = "browser service"
+version = "1.64.1"
+slice = 2
+source = "npm"
+
+[[tool]]
+name = "osv-scanner"
+job = "dependency scan"
+version = ""
+slice = 3
+
+[[tool]]
+name = "age"
+job = "encrypted ML holdout"
+version = ""
+slice = 4
+
+[[tool]]
+name = "ffmpeg"
+job = "media checks"
+version = ""
+slice = 4
+
+[[tool]]
+name = "whisper.cpp"
+job = "captions and transcripts"
+version = ""
+slice = 4
+
+[[tool]]
+name = "cloudflared"
+job = "public preview tunnel"
+version = ""
+slice = 2
