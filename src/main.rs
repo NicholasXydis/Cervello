@@ -1,5 +1,3 @@
-mod hooks;
-
 use std::process::ExitCode;
 
 fn guard_off(minutes: &str) -> Result<String, String> {
@@ -34,14 +32,22 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     if words == ["hook"] {
-        let text = hooks::hook();
+        let text = cervello::hooks::hook();
         if !text.is_empty() {
             println!("{text}");
         }
         return ExitCode::SUCCESS;
     }
+    if let ["check", "quote", note, page, quote] = words.as_slice() {
+        let (code, message) =
+            cervello::checks::quotes::command(std::path::Path::new(note), page, quote);
+        if !message.is_empty() {
+            println!("{message}");
+        }
+        return ExitCode::from(code);
+    }
     if words == ["status-line"] {
-        println!("{}", hooks::status_line());
+        println!("{}", cervello::hooks::status_line());
         return ExitCode::SUCCESS;
     }
     let (code, text) = answer(&args);

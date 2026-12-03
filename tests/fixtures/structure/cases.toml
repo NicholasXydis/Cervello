@@ -21,3 +21,29 @@ id = "T1.9"
 check = "comments"
 tree = "comments"
 expect = ["noisy.py:2 docstring", "noisy.py:3 comment"]
+
+[[case]]
+id = "F22"
+check = "imports"
+tree = "imports"
+expect = ["core/relative.py:1 imports cervello.cli"]
+
+[[case]]
+id = "T1.9"
+check = "imports"
+tree = "direction"
+expect = ["src/bin/cervello-guard.rs:1 uses cervello", "crates/cervello-core/src/lib.rs:1 uses cervello_guard"]
+exact = true
+
+[[case]]
+id = "T1.9"
+check = "limits"
+tree = "limits"
+expect = ["src/long.rs:1 function long has 55 lines"]
+
+[[case]]
+id = "R3"
+check = "comments"
+tree = "rust"
+expect = ["src/lib.rs:2 comment", "src/lib.rs:4 comment", "src/lib.rs:8 comment"]
+exact = true

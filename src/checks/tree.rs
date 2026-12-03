@@ -1,0 +1,70 @@
+use std::fs;
+use std::path::Path;
+
+const SKIP_DIRS: [&str; 12] = [
+    ".git",
+    ".claude",
+    ".github",
+    ".live",
+    "private",
+    "__pycache__",
+    ".cache",
+    "node_modules",
+    ".venv",
+    "build",
+    "dist",
+    "target",
+];
+
+fn skipped(relative: &str) -> bool {
+    relative.starts_with("tests/fixtures/")
+        || relative.split('/').any(|part| {
+            SKIP_DIRS.contains(&part) || part.ends_with(".egg-info") || part.starts_with('.')
+        })
+}
+
+fn walk(root: &Path, relative: &str, files: &mut Vec<String>, folders: &mut Vec<String>) {
+    let Ok(entries) = fs::read_dir(root.join(relative)) else {
+        return;
+    };
+    let mut names: Vec<(String, bool)> = entries
+        .flatten()
+        .map(|entry| {
+            let name = entry.file_name().to_string_lossy().to_string();
+            let folder = entry.file_type().is_ok_and(|kind| kind.is_dir());
+            (name, folder)
+        })
+        .collect();
+    names.sort();
+    for (name, folder) in names {
+        let path = if relative.is_empty() {
+            name
+        } else {
+            format!("{relative}/{name}")
+        };
+        if folder {
+            if !skipped(&format!("{path}/")) {
+                folders.push(format!("{path}/"));
+                walk(root, &path, files, folders);
+            }
+        } else if !skipped(&path) {
+            files.push(path);
+        }
+    }
+}
+
+pub fn files(root: &Path) -> Vec<String> {
+    let mut files = Vec::new();
+    walk(root, "", &mut files, &mut Vec::new());
+    files
+}
+
+pub fn folders(root: &Path) -> Vec<String> {
+    let mut folders = Vec::new();
+    walk(root, "", &mut Vec::new(), &mut folders);
+    folders
+}
+
+pub fn read(root: &Path, relative: &str) -> Option<String> {
+    fs::read_to_string(root.join(relative)).ok()
+}

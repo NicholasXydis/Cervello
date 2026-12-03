@@ -1,0 +1,19 @@
+[[case]]
+message = "Add the guard fixtures\n\nOne file per step."
+credited = 0
+
+[[case]]
+message = "Add the guard\n\nCo-Authored-By: Claude <noreply@anthropic.com>"
+credited = 1
+
+[[case]]
+message = "Fix the parser\n\nGenerated with Claude Code"
+credited = 1
+
+[[case]]
+message = "Add a helper\n\nMade by a robot 🤖"
+credited = 1
+
+[[case]]
+message = "Explain why Claude Code reads the managed settings"
+credited = 0

@@ -19,3 +19,15 @@ quote = "Sleep is the only thing that matters"
 page = 2
 found = false
 elsewhere = []
+
+[[case]]
+id = "F24"
+quote = ""
+page = 1
+found = false
+
+[[case]]
+id = "F24"
+quote = "   "
+page = 2
+found = false
