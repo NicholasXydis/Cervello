@@ -26,7 +26,7 @@ fn restore_picks_by_date_and_refuses_an_archive_that_points_outside() {
     );
     assert_eq!(home.restore(Some("2025"), "no").unwrap(), 1);
     assert!(!home.claude("settings.json").exists());
-    let folder = clean::archive::dated(&home.setup.layout(), "mac")
+    let folder = clean::archive::dated(&home.setup.layout(), clean_support::machine())
         .pop()
         .unwrap();
     let manifest = folder.join("manifest.toml");

@@ -77,7 +77,7 @@ fn a_second_import_never_doubles_the_lessons() {
 fn restore_never_writes_outside_home_or_into_closed_folders() {
     let home = Home::new();
     home.run(&OWNER, &READY).unwrap();
-    let folder = clean::archive::dated(&home.setup.layout(), "mac")
+    let folder = clean::archive::dated(&home.setup.layout(), clean_support::machine())
         .pop()
         .unwrap();
     let manifest = folder.join("manifest.toml");

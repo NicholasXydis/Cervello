@@ -41,7 +41,8 @@ fn t1_13_a_clean_start_archive_restores_with_one_command() {
         fs::read_to_string(home.shared.join("CLAUDE.md")).unwrap(),
         "Their rules\n"
     );
-    assert!(home.setup.home.join(".Trash").read_dir().unwrap().count() > 0);
+    let trash = clean::archive::trash(&home.setup.home).unwrap();
+    assert!(trash.read_dir().unwrap().count() > 0);
     assert!(clean::done(&home.setup.layout()));
     assert_eq!(home.restore(None, "yes").unwrap(), 0, "{}", home.all());
     assert_eq!(

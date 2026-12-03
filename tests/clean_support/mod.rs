@@ -88,7 +88,7 @@ impl Home {
             say: &say,
             ask: &ask,
             probe,
-            machine: "mac",
+            machine: machine(),
             now: 1_764_756_000,
         };
         clean::run(&self.setup.layout(), &asked)
@@ -100,7 +100,7 @@ impl Home {
         let asked = restore::Asked {
             say: &say,
             ask: &ask,
-            machine: "mac",
+            machine: machine(),
             now: 1_764_756_600,
         };
         restore::run(&self.setup.layout(), date, &asked)
@@ -116,3 +116,7 @@ pub const OWNER: [(&str, &str); 7] = [
     ("Make these imports", "yes"),
     ("Type remove", "remove"),
 ];
+
+pub fn machine() -> &'static str {
+    cervello::install::first::nickname(cervello_core::platform::System::current())
+}
