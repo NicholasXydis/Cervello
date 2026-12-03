@@ -4,7 +4,7 @@ Cervello is a program that sits next to Claude Code and turns it into a safe hub
 
 ## Status
 
-Cervello is not ready to install. Building has started. The safety core is now written in Rust, including the guard, which checks every action an agent tries before it runs, the hooks, the health report, the installer and the checks. The full first run setup comes next.
+Cervello is not ready to install. Building has started. The safety core is now written in Rust, including the guard, which checks every action an agent tries before it runs, the hooks, the health report, the installer and the checks. The start-up check, the first run setup, upgrade, rollback, uninstall and the Cervello plugin are written too, along with settings, presets, lessons, safe repairs and the clean start that archives what agents set up before. A full rehearsal on a test Mac, with live Claude sessions, comes before the first real install.
 
 ## What it will give you
 

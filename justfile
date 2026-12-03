@@ -20,3 +20,7 @@ stress:
 
 regenerate:
     @CERVELLO_REGENERATE=1 cargo test --quiet --test generate
+
+fuzz seconds="60":
+    @cargo +nightly run --quiet --manifest-path fuzz/Cargo.toml --bin seed
+    @for target in shell guard readers words; do cargo +nightly fuzz run "$target" -- -max_total_time={{seconds}} -timeout=5 -rss_limit_mb=2048 || exit 1; done
