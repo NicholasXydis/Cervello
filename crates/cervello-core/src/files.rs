@@ -75,7 +75,9 @@ pub fn with_lock<T>(lock: &Path, work: impl FnOnce() -> Result<T>) -> Result<T> 
     refuse_link(lock).map_err(failed)?;
     let file = OpenOptions::new()
         .create(true)
-        .append(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
         .open(lock)
         .map_err(failed)?;
     file.lock().map_err(failed)?;

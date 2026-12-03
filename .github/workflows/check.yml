@@ -22,7 +22,7 @@ jobs:
       - if: runner.os != 'Windows'
         run: just check
       - if: runner.os == 'Windows'
-        run: cargo test --quiet --workspace
+        run: cargo test --quiet --workspace --no-fail-fast
   commits:
     runs-on: ubuntu-24.04
     steps:
