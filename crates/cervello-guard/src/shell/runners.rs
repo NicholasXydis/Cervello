@@ -32,6 +32,58 @@ fn prefix_of(name: &str, full: &str, shortest: usize) -> bool {
     name.len() >= shortest && full.starts_with(name)
 }
 
+const PLAIN: [&str; 8] = [
+    "nologo",
+    "noprofile",
+    "noninteractive",
+    "noexit",
+    "interactive",
+    "login",
+    "mta",
+    "sta",
+];
+const VALUED: [&str; 8] = [
+    "executionpolicy",
+    "inputformat",
+    "outputformat",
+    "windowstyle",
+    "version",
+    "settingsfile",
+    "configurationname",
+    "custompipename",
+];
+
+fn option(name: &str, words: &[Word], index: usize) -> Result<usize, Option<Step>> {
+    if name == "c" || name == "cwa" || prefix_of(name, "commandwithargs", 3) {
+        return Err(Some(Step::Nested(joined(words, index + 1))));
+    }
+    if name == "e"
+        || name == "ec"
+        || prefix_of(name, "encodedcommand", 2)
+        || prefix_of(name, "encodedarguments", 2)
+    {
+        return Err(Some(Step::Refuse(
+            "an encoded PowerShell command cannot be checked. Write the command plainly",
+        )));
+    }
+    if name == "f" || prefix_of(name, "file", 2) {
+        return Err(None);
+    }
+    if matches!(name, "i" | "l" | "nol" | "nop" | "noni" | "noe")
+        || PLAIN.iter().any(|full| prefix_of(name, full, 3))
+    {
+        return Ok(1);
+    }
+    if matches!(name, "ex" | "ep" | "if" | "of" | "o" | "w" | "v" | "config")
+        || VALUED.iter().any(|full| prefix_of(name, full, 3))
+    {
+        return Ok(2);
+    }
+    Err(Some(Step::Refuse(
+        "this PowerShell option cannot be checked. Use -Command with the command written plainly",
+    )))
+}
+
 pub(super) fn powershell(words: &[Word], from: usize) -> Option<Step> {
     let mut index = from;
     while let Some(word) = words.get(index) {
@@ -40,53 +92,9 @@ pub(super) fn powershell(words: &[Word], from: usize) -> Option<Step> {
         if name.len() == text.len() {
             return None;
         }
-        if name == "c" || name == "cwa" || prefix_of(name, "commandwithargs", 3) {
-            return Some(Step::Nested(joined(words, index + 1)));
-        }
-        if name == "e"
-            || name == "ec"
-            || prefix_of(name, "encodedcommand", 2)
-            || prefix_of(name, "encodedarguments", 2)
-        {
-            return Some(Step::Refuse(
-                "an encoded PowerShell command cannot be checked. Write the command plainly",
-            ));
-        }
-        if name == "f" || prefix_of(name, "file", 2) {
-            return None;
-        }
-        let plain = [
-            "nologo",
-            "noprofile",
-            "noninteractive",
-            "noexit",
-            "interactive",
-            "login",
-            "mta",
-            "sta",
-        ];
-        let valued = [
-            "executionpolicy",
-            "inputformat",
-            "outputformat",
-            "windowstyle",
-            "version",
-            "settingsfile",
-            "configurationname",
-            "custompipename",
-        ];
-        if matches!(name, "i" | "l" | "nol" | "nop" | "noni" | "noe")
-            || plain.iter().any(|full| prefix_of(name, full, 3))
-        {
-            index += 1;
-        } else if matches!(name, "ex" | "ep" | "if" | "of" | "o" | "w" | "v" | "config")
-            || valued.iter().any(|full| prefix_of(name, full, 3))
-        {
-            index += 2;
-        } else {
-            return Some(Step::Refuse(
-                "this PowerShell option cannot be checked. Use -Command with the command written plainly",
-            ));
+        match option(name, words, index) {
+            Ok(skip) => index += skip,
+            Err(step) => return step,
         }
     }
     None

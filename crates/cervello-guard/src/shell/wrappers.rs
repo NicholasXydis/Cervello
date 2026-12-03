@@ -95,75 +95,82 @@ pub(super) fn joined(words: &[Word], from: usize) -> String {
         .join(" ")
 }
 
-pub(super) fn wrapper(head: &str, words: &[Word], index: usize, raw: &Raw) -> Option<Step> {
-    let after = index + 1;
-    let step = match head {
-        "env" => return env(words, after),
-        "nohup" | "builtin" | "rtk" | "unbuffer" => Step::At(skip_options(words, after, &[])),
-        "command" => {
-            let option = text_at(words, after);
-            if option.starts_with('-') && (option.contains('v') || option.contains('V')) {
-                return None;
-            }
-            Step::At(skip_options(words, after, &[]))
-        }
-        "time" => Step::At(skip_options(
-            words,
-            after,
-            &["-o", "-f", "--output", "--format"],
-        )),
-        "exec" => Step::At(skip_options(words, after, &["-a"])),
-        "nice" => Step::At(skip_options(words, after, &["-n", "--adjustment"])),
-        "timeout" => {
-            Step::At(skip_options(words, after, &["-s", "-k", "--signal", "--kill-after"]) + 1)
-        }
-        "xargs" => Step::At(skip_options(words, after, &XARGS_VALUED)),
-        "stdbuf" => Step::At(skip_options(
-            words,
-            after,
-            &["-i", "-o", "-e", "--input", "--output", "--error"],
-        )),
-        "arch" => Step::At(skip_options(words, after, &["-arch", "-e", "-d"])),
-        "busybox" => Step::At(after),
-        "xcrun" => {
-            let start = skip_options(
+const SIMPLE: [(&str, &[&str], usize); 12] = [
+    ("nohup", &[], 0),
+    ("builtin", &[], 0),
+    ("rtk", &[], 0),
+    ("unbuffer", &[], 0),
+    ("time", &["-o", "-f", "--output", "--format"], 0),
+    ("exec", &["-a"], 0),
+    ("nice", &["-n", "--adjustment"], 0),
+    ("timeout", &["-s", "-k", "--signal", "--kill-after"], 1),
+    ("xargs", &XARGS_VALUED, 0),
+    (
+        "stdbuf",
+        &["-i", "-o", "-e", "--input", "--output", "--error"],
+        0,
+    ),
+    ("arch", &["-arch", "-e", "-d"], 0),
+    ("caffeinate", &["-t", "-w"], 0),
+];
+
+fn command(words: &[Word], after: usize) -> Option<Step> {
+    let option = text_at(words, after);
+    if option.starts_with('-') && (option.contains('v') || option.contains('V')) {
+        return None;
+    }
+    Some(Step::At(skip_options(words, after, &[])))
+}
+
+fn xcrun(words: &[Word], after: usize) -> Option<Step> {
+    let start = skip_options(
+        words,
+        after,
+        &["--sdk", "--toolchain", "-sdk", "-toolchain"],
+    );
+    let finds = words
+        .get(after..start)
+        .unwrap_or_default()
+        .iter()
+        .any(|word| matches!(word.text.as_str(), "-f" | "--find" | "-find"));
+    (!finds).then_some(Step::At(start))
+}
+
+fn script(words: &[Word], after: usize) -> Step {
+    match value_of(words, after, &["-c", "--command"]) {
+        Some(script) => Step::Nested(script),
+        None => Step::At(
+            skip_options(
                 words,
                 after,
-                &["--sdk", "--toolchain", "-sdk", "-toolchain"],
-            );
-            let finds = words
-                .get(after..start)
-                .unwrap_or_default()
-                .iter()
-                .any(|word| matches!(word.text.as_str(), "-f" | "--find" | "-find"));
-            if finds {
-                return None;
-            }
-            Step::At(start)
-        }
-        "script" => match value_of(words, after, &["-c", "--command"]) {
-            Some(script) => Step::Nested(script),
-            None => Step::At(
-                skip_options(
-                    words,
-                    after,
-                    &["-F", "-t", "-T", "-I", "-O", "-B", "-E", "-m"],
-                ) + 1,
-            ),
-        },
-        "npx" | "bunx" | "pnpx" | "uvx" => return package_runner(words, after),
-        "caffeinate" => Step::At(skip_options(words, after, &["-t", "-w"])),
-        "watch" => Step::Nested(joined(
+                &["-F", "-t", "-T", "-I", "-O", "-B", "-E", "-m"],
+            ) + 1,
+        ),
+    }
+}
+
+pub(super) fn wrapper(head: &str, words: &[Word], index: usize, raw: &Raw) -> Option<Step> {
+    let after = index + 1;
+    if let Some((_, valued, extra)) = SIMPLE.iter().find(|(name, _, _)| *name == head) {
+        return Some(Step::At(skip_options(words, after, valued) + extra));
+    }
+    match head {
+        "env" => env(words, after),
+        "command" => command(words, after),
+        "busybox" => Some(Step::At(after)),
+        "xcrun" => xcrun(words, after),
+        "script" => Some(script(words, after)),
+        "npx" | "bunx" | "pnpx" | "uvx" => package_runner(words, after),
+        "watch" => Some(Step::Nested(joined(
             words,
             skip_options(words, after, &["-n", "--interval", "-q", "--equexit"]),
-        )),
-        "eval" => Step::Nested(joined(words, after)),
-        "flock" => return flock(words, after),
-        "pwsh" | "powershell" => return powershell(words, after),
-        _ if SHELLS.contains(&head) => return shell(words, after, raw),
-        _ => return runner(head, words, index),
-    };
-    Some(step)
+        ))),
+        "eval" => Some(Step::Nested(joined(words, after))),
+        "flock" => flock(words, after),
+        "pwsh" | "powershell" => powershell(words, after),
+        _ if SHELLS.contains(&head) => shell(words, after, raw),
+        _ => runner(head, words, index),
+    }
 }
 
 fn env(words: &[Word], from: usize) -> Option<Step> {
