@@ -61,6 +61,7 @@ pub struct Session {
     pub allow_managed_hooks_only: bool,
     pub allow_managed_permission_rules_only: bool,
     pub cleanup_period_days: u64,
+    pub required_minimum_version: String,
 }
 
 #[derive(Debug, Deserialize)]

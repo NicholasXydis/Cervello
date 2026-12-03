@@ -1,10 +1,15 @@
 use std::path::{Path, PathBuf};
 
 use cervello_core::models::Layout;
+use cervello_core::platform::System;
+use toml::Value;
 
+use super::probe::Probe;
 use super::protected::{self, Sources};
 use super::tools::{self, Tools};
-use super::{generate, profile, release, user};
+use super::{first, generate, profile, release, scripts, user};
+
+pub type Act<'a> = &'a dyn Fn(&str, &[&str]) -> Result<(), String>;
 
 pub struct Options<'a> {
     pub home: PathBuf,
@@ -17,23 +22,41 @@ pub struct Options<'a> {
     pub say: &'a dyn Fn(&str),
     pub privileged: &'a dyn Fn(&str) -> Result<(), String>,
     pub fetch: &'a dyn Fn(&str, &Path) -> Result<(), String>,
+    pub probe: &'a dyn Probe,
+    pub system: System,
+    pub preset: Option<PathBuf>,
+    pub act: Act<'a>,
+    pub apps: bool,
 }
 
 fn yes(answer: &str) -> bool {
     matches!(answer.trim().to_lowercase().as_str(), "y" | "yes")
 }
 
-fn located(given: &Option<PathBuf>, name: &str) -> Result<PathBuf, String> {
-    given
-        .clone()
-        .or_else(|| release::which(name))
-        .ok_or_else(|| {
-            format!("the program {name} is missing. Install the Cervello wheel with uv first")
-        })
+pub fn pieces(program: Option<&Path>, guard: Option<&Path>) -> Result<(PathBuf, PathBuf), String> {
+    let program = match program {
+        Some(path) => path.to_path_buf(),
+        None => release::running()?,
+    };
+    let guard = guard.map_or_else(
+        || release::beside(&program, "cervello-guard"),
+        Path::to_path_buf,
+    );
+    if !release::runnable(&guard) {
+        return Err(format!(
+            "{} is missing or cannot run, so this install of Cervello is incomplete. Reinstall the Cervello wheel with uv",
+            guard.display()
+        ));
+    }
+    Ok((program, guard))
+}
+
+fn pair(options: &Options) -> Result<(PathBuf, PathBuf), String> {
+    pieces(options.program.as_deref(), options.guard.as_deref())
 }
 
 fn values(layout: &Layout) -> generate::Values {
-    [
+    let mut found: generate::Values = [
         ("home", layout.home.clone()),
         ("vault", layout.vault.clone()),
         ("root", layout.cervello_root()),
@@ -41,7 +64,14 @@ fn values(layout: &Layout) -> generate::Values {
     ]
     .iter()
     .map(|(key, path)| (key.to_string(), path.to_string_lossy().to_string()))
-    .collect()
+    .collect();
+    let fresh = if super::clean::done(layout) {
+        "yes"
+    } else {
+        "no"
+    };
+    found.push(("fresh".to_string(), fresh.to_string()));
+    found
 }
 
 fn caches(layout: &Layout) -> Result<(), String> {
@@ -92,8 +122,7 @@ struct Prepared {
 }
 
 fn prepare(layout: &Layout, options: &Options) -> Result<Prepared, String> {
-    let program = located(&options.program, "cervello")?;
-    let guard = located(&options.guard, "cervello-guard")?;
+    let (program, guard) = pair(options)?;
     let release = release::place(layout, &program)?;
     let id = release
         .file_name()
@@ -113,6 +142,7 @@ fn prepare(layout: &Layout, options: &Options) -> Result<Prepared, String> {
         guard: &guard,
         policy: &release.join("policy"),
         scanner: &scanner,
+        agents: &release.join("agents"),
     };
     let home = layout.home.to_string_lossy().to_string();
     let vault = layout.vault.to_string_lossy().to_string();
@@ -122,6 +152,15 @@ fn prepare(layout: &Layout, options: &Options) -> Result<Prepared, String> {
         (&home, &vault, &id),
         &rendered,
     )?;
+    super::smoke::rules(&tree.join("cervello").join("policy"), layout)?;
+    if layout
+        .managed
+        .join("cervello")
+        .join("install.toml")
+        .exists()
+    {
+        super::smoke::check(&guard, layout)?;
+    }
     let shown = protected::changes(&tree, &layout.managed);
     let changes = user::plan(layout, &release, &rendered["user-CLAUDE.md"]);
     Ok(Prepared {
@@ -163,37 +202,72 @@ fn commit(layout: &Layout, prepared: &Prepared, options: &Options) -> Result<(),
         .file_name()
         .map_or_else(String::new, |name| name.to_string_lossy().to_string());
     let undo = user::apply(layout, &prepared.changes, &id)?;
-    if !prepared.shown.is_empty()
-        && let Err(error) = (options.privileged)(&protected::apply_script(
+    let floor = !prepared.shown.is_empty();
+    let finished = if floor {
+        (options.privileged)(&scripts::apply_script(
             &prepared.tree,
             &layout.managed,
             options.owner.as_deref(),
         ))
-    {
-        user::restore(&undo);
-        return Err(error);
+    } else {
+        Ok(())
     }
-    let finished = caches(layout).and_then(|()| release::activate(layout, &prepared.release));
+    .and_then(|()| caches(layout))
+    .and_then(|()| release::activate(layout, &prepared.release));
     if let Err(error) = finished {
-        if !prepared.shown.is_empty() {
-            let _ = (options.privileged)(&protected::rollback_script(&layout.managed));
+        let mut said = error;
+        if floor
+            && let Err(undo_error) =
+                (options.privileged)(&scripts::undo_script(&layout.managed, &id))
+        {
+            said = format!(
+                "{said}. Putting the protected files back also failed, {undo_error}. Run cervello doctor"
+            );
         }
         user::restore(&undo);
-        return Err(error);
+        return Err(said);
     }
     Ok(())
 }
 
 pub fn run(options: &Options) -> Result<u8, String> {
-    let config = profile::setup(&options.home, options.ask)?;
+    if !first::gate(options) {
+        (options.say)(
+            "cervello init stopped before changing anything. Fix the lines marked fail, then run it again",
+        );
+        return Ok(1);
+    }
+    if let Some(folder) = &options.preset {
+        super::preset::check(&folder.join("preset.toml"))?;
+    }
+    super::lock::exclusive(&options.home, || locked(options))
+}
+
+fn locked(options: &Options) -> Result<u8, String> {
+    user::owned_list(&Layout::new(
+        &options.home,
+        PathBuf::new(),
+        &options.managed,
+    ))?;
+    let config = profile::setup(&options.home, options.ask, first::nickname(options.system))?;
     let layout = Layout::new(
         &options.home,
         profile::expand_home(&config.vault, &options.home),
         &options.managed,
     );
+    let preset = first::settle_preset(&layout, options)?;
+    let comments = preset
+        .get("comments")
+        .and_then(Value::as_str)
+        .unwrap_or("none");
+    first::projects(&layout, options, comments)?;
+    profile::folders(&layout)?;
+    super::clean::offer(&layout, &config.machine, options)?;
     let prepared = prepare(&layout, options)?;
     if !agreed(&layout, &prepared, options) {
-        (options.say)("Nothing changed. The new release waits and the installed one stays live");
+        (options.say)(
+            "Your answers are saved in ~/.cervello. The protected files, the live release and your Claude Code setup did not change",
+        );
         return Ok(1);
     }
     commit(&layout, &prepared, options)?;
@@ -202,7 +276,7 @@ pub fn run(options: &Options) -> Result<u8, String> {
         .file_name()
         .map_or_else(String::new, |name| name.to_string_lossy().to_string());
     (options.say)(&format!(
-        "Installed release {id}. Start a new Claude Code session, then run cervello doctor"
+        "Installed release {id}. Start a new Claude Code session, then run cervello doctor. In Obsidian, add the Spaced Repetition plugin yourself, since agents cannot touch .obsidian"
     ));
     Ok(0)
 }

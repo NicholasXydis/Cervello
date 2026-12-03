@@ -30,13 +30,6 @@ fn token(layout: &Layout, now: u64) -> Vec<Problem> {
     let shown = path.display().to_string();
     let meta = match fs::metadata(&path) {
         Ok(meta) => meta,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return vec![Problem::new(
-                shown,
-                1,
-                "no read only GitHub token yet, cervello ci needs one from phase 2",
-            )];
-        }
         Err(_) => return Vec::new(),
     };
     let made = meta
@@ -96,7 +89,7 @@ fn versions(layout: &Layout) -> Vec<Problem> {
             return vec![Problem::new(
                 path.display().to_string(),
                 1,
-                format!("{error}, run cervello install"),
+                format!("{error}, run cervello init"),
             )];
         }
     };
@@ -110,7 +103,9 @@ fn versions(layout: &Layout) -> Vec<Problem> {
             } else {
                 tool.name.as_str()
             };
-            !version_of(command).contains(&tool.version)
+            !version_of(command)
+                .split_whitespace()
+                .any(|word| word.trim_start_matches('v') == tool.version)
         })
         .map(|tool| {
             Problem::new(
@@ -127,13 +122,14 @@ fn versions(layout: &Layout) -> Vec<Problem> {
 
 fn scanner(layout: &Layout) -> Option<Problem> {
     let path = layout.cervello_root().join("bin").join("betterleaks");
-    (!path.exists()).then(|| {
-        Problem::new(
-            path.display().to_string(),
-            1,
-            "the secret scanner is missing, run cervello install",
-        )
-    })
+    let found = if !path.exists() {
+        "the secret scanner is missing, run cervello init"
+    } else if super::tools::starts(&path).is_err() {
+        "the secret scanner does not start on this system, so every edit is refused. Run cervello init"
+    } else {
+        return None;
+    };
+    Some(Problem::new(path.display().to_string(), 1, found))
 }
 
 pub fn run(layout: &Layout, lookup: impl Fn(&str) -> Option<String>, now: u64) -> Vec<Problem> {

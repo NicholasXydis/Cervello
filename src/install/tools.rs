@@ -19,6 +19,8 @@ pub struct Tool {
     pub url: String,
     #[serde(default)]
     pub sha256: String,
+    #[serde(default)]
+    pub platform: String,
 }
 
 pub fn entry<'a>(tools: &'a Tools, name: &str) -> Result<&'a Tool, String> {
@@ -27,6 +29,46 @@ pub fn entry<'a>(tools: &'a Tools, name: &str) -> Result<&'a Tool, String> {
         .iter()
         .find(|tool| tool.name == name)
         .ok_or_else(|| format!("policy/tools.toml:1 has no {name} entry"))
+}
+
+pub fn here() -> String {
+    let system = match std::env::consts::OS {
+        "macos" => "darwin",
+        other => other,
+    };
+    let chip = match std::env::consts::ARCH {
+        "aarch64" => "arm64",
+        "x86_64" => "x64",
+        other => other,
+    };
+    format!("{system}-{chip}")
+}
+
+pub fn entry_for<'a>(tools: &'a Tools, name: &str, platform: &str) -> Result<&'a Tool, String> {
+    tools
+        .tool
+        .iter()
+        .find(|tool| tool.name == name && (tool.platform.is_empty() || tool.platform == platform))
+        .ok_or_else(|| {
+            format!("policy/tools.toml:1 has no {name} for {platform}, so this system is not supported yet")
+        })
+}
+
+pub fn starts(path: &Path) -> Result<(), String> {
+    let ran = Command::new(path)
+        .arg("version")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status();
+    match ran {
+        Ok(status) if status.success() => Ok(()),
+        Ok(_) => Err(format!("{} does not run on this system", path.display())),
+        Err(error) => Err(format!(
+            "{} does not start on this system, {error}",
+            path.display()
+        )),
+    }
 }
 
 pub fn download(url: &str, target: &Path) -> Result<(), String> {
@@ -40,6 +82,8 @@ pub fn download(url: &str, target: &Path) -> Result<(), String> {
             "--show-error",
             "--location",
             "--proto",
+            "=https",
+            "--proto-redir",
             "=https",
             "--max-time",
             "120",
@@ -99,9 +143,10 @@ pub fn unpack(archive: &Path, member: &str, folder: &Path) -> Result<PathBuf, St
     let result = match found {
         Some(path) => {
             let target = folder.join(member);
-            fs::copy(&path, &target).map_err(|error| error.to_string())?;
-            executable(&target)?;
-            Ok(target)
+            fs::copy(&path, &target)
+                .map_err(|error| error.to_string())
+                .and_then(|_| executable(&target))
+                .map(|()| target)
         }
         None => Err(format!(
             "{}:1 has no {member}, check the url in tools.toml",
@@ -128,14 +173,16 @@ pub fn betterleaks(
     base: &Path,
     fetch: &dyn Fn(&str, &Path) -> Result<(), String>,
 ) -> Result<PathBuf, String> {
-    let item = entry(tools, "betterleaks")?;
+    let item = entry_for(tools, "betterleaks", &here())?;
     let folder = base
         .join("tools")
-        .join(format!("betterleaks-{}", item.version));
+        .join(format!("betterleaks-{}-{}", item.version, here()));
     let archive = folder.join("betterleaks.tar.gz");
     if !archive.exists() {
         fetch(&item.url, &archive)?;
     }
     verify(&archive, &item.sha256)?;
-    unpack(&archive, "betterleaks", &folder)
+    let program = unpack(&archive, "betterleaks", &folder)?;
+    starts(&program)?;
+    Ok(program)
 }

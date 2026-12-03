@@ -5,17 +5,19 @@ use std::path::{Path, PathBuf};
 use cervello_core::files::file_hash;
 use serde::Serialize;
 
-use super::generate::quoted;
 use super::{diff, tools};
 
 const POLICY: [&str; 3] = ["settings.toml", "sites.toml", "guard.toml"];
-const TOP: [&str; 2] = ["managed-settings.json", "CLAUDE.md"];
+pub const TOP: [&str; 2] = ["managed-settings.json", "CLAUDE.md"];
 
 pub struct Sources<'a> {
     pub guard: &'a Path,
     pub policy: &'a Path,
     pub scanner: &'a Path,
+    pub agents: &'a Path,
 }
+
+pub const PLUGIN_FOLDER: &str = "marketplace/plugins/cervello";
 
 #[derive(Serialize)]
 struct InstallFile<'a> {
@@ -69,6 +71,41 @@ fn copy(from: &Path, to: &Path) -> Result<(), String> {
         .map_err(|error| format!("{}:1 cannot be copied, {error}", from.display()))
 }
 
+fn plugin(root: &Path, sources: &Sources, rendered: &BTreeMap<&str, String>) -> Result<(), String> {
+    let marketplace = root.join("marketplace");
+    let plugin = root.join(PLUGIN_FOLDER);
+    for folder in [
+        marketplace.join(".claude-plugin"),
+        plugin.join(".claude-plugin"),
+        plugin.join("hooks"),
+        plugin.join("agents"),
+    ] {
+        fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
+    }
+    write(
+        &marketplace.join(".claude-plugin").join("marketplace.json"),
+        &rendered["marketplace.json"],
+    )?;
+    write(
+        &plugin.join(".claude-plugin").join("plugin.json"),
+        &rendered["plugin.json"],
+    )?;
+    write(
+        &plugin.join("hooks").join("hooks.json"),
+        &rendered["plugin-hooks.json"],
+    )?;
+    for entry in fs::read_dir(sources.agents)
+        .map_err(|error| error.to_string())?
+        .flatten()
+    {
+        let path = entry.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            copy(&path, &plugin.join("agents").join(entry.file_name()))?;
+        }
+    }
+    Ok(())
+}
+
 pub fn stage(
     staging: &Path,
     sources: &Sources,
@@ -99,6 +136,7 @@ pub fn stage(
     for name in TOP {
         write(&tree.join(name), &rendered[name])?;
     }
+    plugin(&root, sources, rendered)?;
     let hashes =
         serde_json::to_string_pretty(&hashed(&root)?).map_err(|error| error.to_string())?;
     write(&root.join("hashes.json"), &format!("{hashes}\n"))?;
@@ -110,6 +148,9 @@ fn text_names(tree: &Path) -> Vec<String> {
     names.push("cervello/install.toml".to_string());
     names.push("cervello/version".to_string());
     names.extend(POLICY.iter().map(|name| format!("cervello/policy/{name}")));
+    let mut plugin = Vec::new();
+    walk(&tree.join("cervello"), "marketplace", &mut plugin);
+    names.extend(plugin.into_iter().map(|name| format!("cervello/{name}")));
     names.retain(|name| tree.join(name).exists());
     names
 }
@@ -128,10 +169,20 @@ pub fn changes(tree: &Path, managed: &Path) -> Vec<String> {
         let after = fs::read_to_string(tree.join(&name)).unwrap_or_default();
         found.extend(diff::lines(&before, &after, &name));
     }
-    let (before, after) = (hashes(managed), hashes(tree));
+    let after = hashes(tree);
+    let installed = managed.join("cervello");
+    let before: BTreeMap<String, String> = after
+        .keys()
+        .filter_map(|name| {
+            file_hash(&installed.join(name))
+                .ok()
+                .map(|digest| (name.clone(), digest))
+        })
+        .collect();
     let names: std::collections::BTreeSet<&String> = before.keys().chain(after.keys()).collect();
     for name in names {
         let text = name.starts_with("policy/")
+            || name.starts_with("marketplace/")
             || name.starts_with("../")
             || name == "install.toml"
             || name == "version";
@@ -140,58 +191,4 @@ pub fn changes(tree: &Path, managed: &Path) -> Vec<String> {
         }
     }
     found
-}
-
-pub fn apply_script(tree: &Path, managed: &Path, owner: Option<&str>) -> String {
-    let path = |path: &Path| quoted(&path.to_string_lossy());
-    let (target, new, old) = (
-        path(&managed.join("cervello")),
-        path(&managed.join("cervello.new")),
-        path(&managed.join("cervello.prev")),
-    );
-    let mut steps = vec![
-        "set -e".to_string(),
-        format!("mkdir -p {}", path(managed)),
-        format!("rm -rf {new}"),
-        format!("cp -R {} {new}", path(&tree.join("cervello"))),
-        format!("if [ -d {target} ]; then rm -rf {old}; mv {target} {old}; fi"),
-        format!("mv {new} {target}"),
-    ];
-    for name in TOP {
-        let destination = path(&managed.join(name));
-        steps.push(format!(
-            "if [ -f {destination} ]; then cp {destination} {destination}.prev; fi"
-        ));
-        steps.push(format!("cp {} {destination}", path(&tree.join(name))));
-    }
-    if let Some(owner) = owner {
-        let tops: Vec<String> = TOP.iter().map(|name| path(&managed.join(name))).collect();
-        steps.push(format!("chown -R {owner} {target} {}", tops.join(" ")));
-        steps.push(format!("chmod -R go-w {target}"));
-    }
-    steps.join("\n")
-}
-
-pub fn rollback_script(managed: &Path) -> String {
-    let path = |path: &Path| quoted(&path.to_string_lossy());
-    let (target, old, broken) = (
-        path(&managed.join("cervello")),
-        path(&managed.join("cervello.prev")),
-        path(&managed.join("cervello.broken")),
-    );
-    let mut steps = vec![
-        "set -e".to_string(),
-        format!("[ -d {old} ]"),
-        format!("rm -rf {broken}"),
-        format!("mv {target} {broken}"),
-        format!("mv {old} {target}"),
-        format!("mv {broken} {old}"),
-    ];
-    for name in TOP {
-        let current = path(&managed.join(name));
-        let previous = path(&managed.join(format!("{name}.prev")));
-        let swap = path(&managed.join(format!("{name}.swap")));
-        steps.push(format!("if [ -f {previous} ]; then cp {current} {swap}; mv {previous} {current}; mv {swap} {previous}; fi"));
-    }
-    steps.join("\n")
 }

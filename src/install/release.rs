@@ -44,7 +44,7 @@ pub fn place(layout: &Layout, program: &Path) -> Result<PathBuf, String> {
         .map_err(|error| format!("{}:1 cannot be read, {error}", program.display()))?;
     let name = release_id(&bytes);
     let target = layout.releases().join(&name);
-    if target.exists() {
+    if whole(&target, &bytes) {
         return Ok(target);
     }
     let temporary = layout.releases().join(format!(".{name}.tmp"));
@@ -54,8 +54,24 @@ pub fn place(layout: &Layout, program: &Path) -> Result<PathBuf, String> {
     }
     write(&temporary.join("bin").join("cervello"), &bytes)?;
     super::tools::executable(&temporary.join("bin").join("cervello"))?;
+    if target.exists() {
+        let damaged = layout.releases().join(format!(".{name}.damaged"));
+        let _ = fs::remove_dir_all(&damaged);
+        fs::rename(&target, &damaged).map_err(|error| error.to_string())?;
+        fs::rename(&temporary, &target).map_err(|error| error.to_string())?;
+        let _ = fs::remove_dir_all(&damaged);
+        return Ok(target);
+    }
     fs::rename(&temporary, &target).map_err(|error| error.to_string())?;
     Ok(target)
+}
+
+pub fn whole(target: &Path, program: &[u8]) -> bool {
+    target.is_dir()
+        && fs::read(target.join("bin").join("cervello")).is_ok_and(|found| found == program)
+        && FILES
+            .iter()
+            .all(|(path, content)| fs::read(target.join(path)).is_ok_and(|found| found == *content))
 }
 
 #[cfg(unix)]
@@ -84,19 +100,44 @@ pub fn live(layout: &Layout) -> Option<PathBuf> {
 }
 
 pub fn activate(layout: &Layout, target: &Path) -> Result<(), String> {
-    if let Some(current) = live(layout).filter(|current| current != target) {
-        fs::write(
-            layout.releases().join("previous"),
-            current.to_string_lossy().as_bytes(),
-        )
-        .map_err(|error| error.to_string())?;
+    let record = layout.releases().join("previous");
+    let Some(current) = live(layout).filter(|current| current != target) else {
+        return switch(&layout.current(), target);
+    };
+    let waiting = layout.releases().join(".previous.new");
+    fs::write(&waiting, current.to_string_lossy().as_bytes()).map_err(|error| error.to_string())?;
+    if let Err(error) = switch(&layout.current(), target) {
+        let _ = fs::remove_file(&waiting);
+        return Err(error);
     }
-    switch(&layout.current(), target)
+    fs::rename(&waiting, &record).map_err(|error| error.to_string())
+}
+
+pub fn running() -> Result<PathBuf, String> {
+    std::env::current_exe()
+        .and_then(fs::canonicalize)
+        .map_err(|error| format!("the running cervello program cannot be found, {error}"))
+}
+
+pub fn beside(program: &Path, name: &str) -> PathBuf {
+    program.with_file_name(format!("{name}{}", std::env::consts::EXE_SUFFIX))
 }
 
 pub fn which(name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     std::env::split_paths(&path)
+        .filter(|folder| folder.is_absolute())
         .map(|folder| folder.join(name))
-        .find(|candidate| candidate.is_file())
+        .find(|candidate| runnable(candidate))
+}
+
+#[cfg(unix)]
+pub fn runnable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    fs::metadata(path).is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
+}
+
+#[cfg(not(unix))]
+pub fn runnable(path: &Path) -> bool {
+    path.is_file()
 }

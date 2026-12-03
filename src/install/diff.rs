@@ -15,6 +15,10 @@ pub fn lines(before: &str, after: &str, name: &str) -> Vec<String> {
         }
     }
     let mut found = vec![format!("--- installed {name}"), format!("+++ new {name}")];
+    if old == new {
+        found.push("  only the line endings or the last line break changed".to_string());
+        return found;
+    }
     let (mut left, mut right) = (0, 0);
     while left < old.len() || right < new.len() {
         if left < old.len() && right < new.len() && old[left] == new[right] {

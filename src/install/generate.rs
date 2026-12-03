@@ -92,16 +92,66 @@ fn sandbox(settings: &Settings, values: &Values) -> Value {
     })
 }
 
+pub const MARKETPLACE: &str = "cervello";
+pub const PLUGIN: &str = "cervello";
+
 fn hooks(settings: &Settings, values: &Values) -> Value {
+    let guard = json!({"type": "command", "command": format!("{}/bin/cervello-guard", value(values, "root")), "args": [], "timeout": settings.hooks.guard_timeout, "onFailure": "block"});
+    json!({
+        "PreToolUse": [{"hooks": [guard.clone()]}],
+        "PreSkillShellCommand": [{"matcher": "Bash|PowerShell", "hooks": [guard]}],
+    })
+}
+
+fn plugin_hooks(settings: &Settings, values: &Values) -> Value {
     let timing = &settings.hooks;
-    let guard = json!({"type": "command", "command": format!("{}/bin/cervello-guard", value(values, "root")), "args": [], "timeout": timing.guard_timeout, "onFailure": "block"});
     let dispatch = json!({"type": "command", "command": format!("{}/bin/cervello", value(values, "release")), "args": ["hook"], "timeout": timing.dispatcher_timeout});
     let mut wired = Map::new();
-    wired.insert("PreToolUse".to_string(), json!([{"hooks": [guard]}]));
     for event in &timing.dispatcher_events {
         wired.insert(event.clone(), json!([{"hooks": [dispatch.clone()]}]));
     }
-    Value::Object(wired)
+    json!({"description": "Cervello's session hooks", "hooks": Value::Object(wired)})
+}
+
+fn plugin() -> Value {
+    json!({
+        "name": PLUGIN,
+        "version": env!("CARGO_PKG_VERSION"),
+        "description": "Cervello's session hooks and its helper and checker agents",
+        "author": {"name": "Cervello"},
+        "license": "MIT",
+    })
+}
+
+fn marketplace() -> Value {
+    json!({
+        "name": MARKETPLACE,
+        "description": "Cervello's own plugin, installed from the root owned folder",
+        "owner": {"name": "Cervello"},
+        "plugins": [{"name": PLUGIN, "source": format!("./plugins/{PLUGIN}"), "description": "Cervello's session hooks and helper agents"}],
+    })
+}
+
+pub fn marketplace_folder(values: &Values) -> String {
+    format!("{}/marketplace", value(values, "root"))
+}
+
+fn efforts(settings: &Settings) -> Map<String, Value> {
+    let models = &settings.models;
+    let session = &settings.session;
+    models
+        .ids
+        .iter()
+        .map(|model| {
+            (
+                model.clone(),
+                json!({
+                    "effortLevel": models.effort.get(model),
+                    "autoCompactWindow": session.auto_compact_window,
+                }),
+            )
+        })
+        .collect()
 }
 
 fn managed(settings: &Settings, values: &Values) -> Value {
@@ -116,21 +166,9 @@ fn managed(settings: &Settings, values: &Values) -> Value {
         "ANTHROPIC_DEFAULT_HAIKU_MODEL".to_string(),
         models.small.clone(),
     );
-    let efforts: Map<String, Value> = models
-        .ids
-        .iter()
-        .map(|model| {
-            (
-                model.clone(),
-                json!({
-                    "effortLevel": models.effort.get(model),
-                    "autoCompactWindow": session.auto_compact_window,
-                }),
-            )
-        })
-        .collect();
+    let efforts = efforts(settings);
     let program = format!("{}/bin/cervello", value(values, "release"));
-    json!({
+    let mut found = json!({
         "permissions": permissions(settings, values),
         "allowManagedHooksOnly": session.allow_managed_hooks_only,
         "allowManagedPermissionRulesOnly": session.allow_managed_permission_rules_only,
@@ -144,9 +182,16 @@ fn managed(settings: &Settings, values: &Values) -> Value {
         "attribution": session.attribution,
         "bashOutputMaxChars": session.bash_output_max_chars,
         "cleanupPeriodDays": session.cleanup_period_days,
+        "requiredMinimumVersion": session.required_minimum_version,
         "hooks": hooks(settings, values),
+        "extraKnownMarketplaces": {MARKETPLACE: {"source": {"source": "directory", "path": marketplace_folder(values)}}},
+        "enabledPlugins": {format!("{PLUGIN}@{MARKETPLACE}"): true},
         "statusLine": {"type": "command", "command": format!("{} status-line", quoted(&program))},
-    })
+    });
+    if value(values, "fresh") == "yes" {
+        found["autoMemoryEnabled"] = json!(false);
+    }
+    found
 }
 
 pub fn render(release: &Path, values: &Values) -> Result<BTreeMap<&'static str, String>, String> {
@@ -168,5 +213,13 @@ pub fn render(release: &Path, values: &Values) -> Result<BTreeMap<&'static str, 
         "user-CLAUDE.md",
         format!("@{}/rules/working.md\n", value(values, "release")),
     );
+    for (name, found) in [
+        ("plugin-hooks.json", plugin_hooks(&settings, values)),
+        ("plugin.json", plugin()),
+        ("marketplace.json", marketplace()),
+    ] {
+        let text = serde_json::to_string_pretty(&found).map_err(|error| error.to_string())?;
+        rendered.insert(name, format!("{text}\n"));
+    }
     Ok(rendered)
 }

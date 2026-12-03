@@ -16,27 +16,46 @@ pub struct Changes {
 
 pub struct Undo {
     steps: Vec<(PathBuf, Option<PathBuf>)>,
+    owned: (PathBuf, Option<Vec<u8>>),
 }
 
 #[derive(Default, Serialize, Deserialize)]
-struct Owned {
-    files: Vec<OwnedFile>,
+pub struct Owned {
+    pub files: Vec<OwnedFile>,
 }
 
 #[derive(Serialize, Deserialize)]
-struct OwnedFile {
-    path: String,
-    sha256: String,
-    backup: String,
+pub struct OwnedFile {
+    pub path: String,
+    pub sha256: String,
+    pub backup: String,
+}
+
+pub fn owned_list(layout: &Layout) -> Result<Owned, String> {
+    let path = layout.state().join("owned.json");
+    let bytes = match fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Owned::default()),
+        Err(error) => return Err(format!("{}:1 cannot be read, {error}", path.display())),
+    };
+    serde_json::from_slice(&bytes).map_err(|error| {
+        format!(
+            "{}:1 is damaged, {error}. It records where your original files are kept, so nothing changed. Put back a good copy, or move it away to start a new record",
+            path.display()
+        )
+    })
 }
 
 fn files(folder: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
     for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
         let path = entry.path();
-        if path.is_dir() {
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            continue;
+        };
+        if meta.is_dir() {
             found.extend(files(&path));
-        } else {
+        } else if meta.is_file() {
             found.push(path);
         }
     }
@@ -47,6 +66,11 @@ fn want(changes: &mut Changes, target: PathBuf, bytes: Vec<u8>) {
     if fs::read(&target).ok().as_ref() != Some(&bytes) {
         changes.writes.push((target, bytes));
     }
+}
+
+fn theirs(target: &Path) -> bool {
+    let empty = fs::read_dir(target).is_ok_and(|mut entries| entries.next().is_none());
+    target.exists() && !target.join(MARKER).exists() && !empty
 }
 
 fn skills(changes: &mut Changes, claude: &Path, release: &Path) {
@@ -63,7 +87,7 @@ fn skills(changes: &mut Changes, claude: &Path, release: &Path) {
     for name in &shipped {
         let source = release.join("skills").join(name);
         let target = claude.join("skills").join(name);
-        if target.exists() && !target.join(MARKER).exists() {
+        if theirs(&target) {
             continue;
         }
         let mut kept = BTreeSet::new();
@@ -104,25 +128,19 @@ pub fn plan(layout: &Layout, release: &Path, import: &str) -> Changes {
     let claude = layout.home.join(".claude");
     let mut changes = Changes::default();
     let memory = claude.join("CLAUDE.md");
-    let existing = fs::read_to_string(&memory).unwrap_or_default();
-    if !existing.contains(".cervello/releases") {
-        let joined = if existing.is_empty() {
-            import.to_string()
-        } else {
-            format!("{import}\n{existing}")
-        };
-        changes.writes.push((memory, joined.into_bytes()));
+    let existing = fs::read(&memory).unwrap_or_default();
+    let imported = String::from_utf8_lossy(&existing)
+        .lines()
+        .any(|line| line.trim_start().starts_with('@') && line.contains("/.cervello/releases/"));
+    if !imported {
+        let mut joined = import.as_bytes().to_vec();
+        if !existing.is_empty() {
+            joined.push(b'\n');
+            joined.extend_from_slice(&existing);
+        }
+        changes.writes.push((memory, joined));
     }
     skills(&mut changes, &claude, release);
-    for agent in files(&release.join("agents")) {
-        if let Some(name) = agent.file_name() {
-            want(
-                &mut changes,
-                claude.join("agents").join(name),
-                fs::read(&agent).unwrap_or_default(),
-            );
-        }
-    }
     changes
 }
 
@@ -158,17 +176,20 @@ fn backup(layout: &Layout, stamp: &str, target: &Path) -> Result<Option<PathBuf>
 
 fn record(layout: &Layout, target: &Path, backup: Option<&Path>) -> Result<(), String> {
     let path = layout.state().join("owned.json");
-    let mut owned: Owned = fs::read_to_string(&path)
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or_default();
+    let mut owned = owned_list(layout)?;
     let key = target.to_string_lossy().to_string();
+    let first = owned
+        .files
+        .iter()
+        .find(|file| file.path == key)
+        .map(|file| file.backup.clone());
     owned.files.retain(|file| file.path != key);
     if target.exists() {
+        let latest = backup.map_or_else(String::new, |copy| copy.to_string_lossy().to_string());
         owned.files.push(OwnedFile {
             path: key,
             sha256: file_hash(target).map_err(|error| error.to_string())?,
-            backup: backup.map_or_else(String::new, |copy| copy.to_string_lossy().to_string()),
+            backup: first.unwrap_or(latest),
         });
     }
     let text = serde_json::to_string_pretty(&owned).map_err(|error| error.to_string())?;
@@ -177,7 +198,11 @@ fn record(layout: &Layout, target: &Path, backup: Option<&Path>) -> Result<(), S
 }
 
 pub fn apply(layout: &Layout, changes: &Changes, stamp: &str) -> Result<Undo, String> {
-    let mut undo = Undo { steps: Vec::new() };
+    let ledger = layout.state().join("owned.json");
+    let mut undo = Undo {
+        steps: Vec::new(),
+        owned: (ledger.clone(), fs::read(&ledger).ok()),
+    };
     let result = (|| {
         for (target, bytes) in &changes.writes {
             let saved = backup(layout, stamp, target)?;
@@ -209,6 +234,14 @@ pub fn apply(layout: &Layout, changes: &Changes, stamp: &str) -> Result<Undo, St
 }
 
 pub fn restore(undo: &Undo) {
+    match &undo.owned {
+        (path, Some(bytes)) => {
+            let _ = fs::write(path, bytes);
+        }
+        (path, None) => {
+            let _ = fs::remove_file(path);
+        }
+    }
     for (target, saved) in undo.steps.iter().rev() {
         match saved {
             Some(copy) => {
