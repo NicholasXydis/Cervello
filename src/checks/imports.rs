@@ -154,12 +154,41 @@ fn cycles(edges: &BTreeMap<String, BTreeSet<String>>) -> Vec<Problem> {
         .collect()
 }
 
+const MODULE_RULES: [(&str, &[&str]); 1] = [("src/hooks/", &["crate::checks", "crate::install"])];
+
+fn module_checks(root: &Path, relative: &str) -> Vec<Problem> {
+    let Some((place, banned)) = MODULE_RULES
+        .iter()
+        .find(|(place, _)| relative.starts_with(place))
+    else {
+        return Vec::new();
+    };
+    let code: String = rust::scan(&tree::read(root, relative).unwrap_or_default())
+        .code
+        .into_iter()
+        .collect();
+    let mut found = Vec::new();
+    for (index, line) in code.lines().enumerate() {
+        for name in banned.iter().filter(|name| line.contains(**name)) {
+            found.push(Problem::new(
+                relative,
+                index + 1,
+                format!(
+                    "uses {name}, which {place} may not use, hooks use only the core and the guard"
+                ),
+            ));
+        }
+    }
+    found
+}
+
 fn rust_checks(root: &Path) -> Vec<Problem> {
     let mut found = Vec::new();
     for relative in tree::files(root)
         .into_iter()
         .filter(|path| path.ends_with(".rs"))
     {
+        found.extend(module_checks(root, &relative));
         let Some((place, banned)) = RUST_RULES
             .iter()
             .find(|(place, _)| relative.starts_with(place))

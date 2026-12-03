@@ -3,6 +3,7 @@ pub mod credits;
 mod imports;
 mod limits;
 mod map;
+pub mod private;
 mod python;
 pub mod quotes;
 pub mod refs;

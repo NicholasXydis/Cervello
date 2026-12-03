@@ -1,0 +1,8 @@
+home = "/Users/planted-home"
+expect = [
+  "notes.md:1 holds the home folder /Users/someone",
+  "notes.md:2 holds a personal value",
+  "notes.md:2 holds the email address jane.doe@gmail.com",
+  "notes.md:4 holds a personal value",
+]
+clean_lines = [3]
