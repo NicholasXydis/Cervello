@@ -41,6 +41,9 @@ test-root = ["cervello-core/test-root"]
 [dependencies]
 cervello-core.workspace = true
 cervello-guard.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
 
 [dev-dependencies]
 serde.workspace = true

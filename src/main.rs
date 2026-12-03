@@ -1,3 +1,5 @@
+mod hooks;
+
 use std::process::ExitCode;
 
 fn guard_off(minutes: &str) -> Result<String, String> {
@@ -30,6 +32,18 @@ fn answer(args: &[String]) -> (u8, String) {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    if words == ["hook"] {
+        let text = hooks::hook();
+        if !text.is_empty() {
+            println!("{text}");
+        }
+        return ExitCode::SUCCESS;
+    }
+    if words == ["status-line"] {
+        println!("{}", hooks::status_line());
+        return ExitCode::SUCCESS;
+    }
     let (code, text) = answer(&args);
     if code == 0 {
         println!("{text}");

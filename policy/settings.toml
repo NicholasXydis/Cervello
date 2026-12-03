@@ -121,4 +121,5 @@ allow_managed_hooks_only = true
 [hooks]
 guard_timeout = 10
 dispatcher_timeout = 30
+sandbox_markers = ["Operation not permitted", "Read-only file system", "Network is unreachable", "Could not resolve host"]
 dispatcher_events = ["SessionStart", "UserPromptSubmit", "PostToolUse", "PostToolUseFailure", "SubagentStart", "SubagentStop", "Stop", "PreCompact", "SessionEnd"]

@@ -1,0 +1,177 @@
+[[case]]
+name = "a healthy start writes the health record and shows the project and its handoff"
+event = { hook_event_name = "SessionStart", source = "startup" }
+says = ["Cervello is on. Project proj, class own.", "Next write the tests"]
+after = [{ file = "{state}/health/s1.json", has = "\"floor\":\"ok\"" }]
+
+[[case]]
+name = "T1.2 an API key in the environment fails the start check"
+event = { hook_event_name = "SessionStart", source = "startup" }
+env = { ANTHROPIC_API_KEY = "sk-test" }
+says = ["start check failed", "ANTHROPIC_API_KEY"]
+missing = ["{state}/health/s1.json"]
+
+[[case]]
+name = "an auth token in the environment fails the start check too"
+event = { hook_event_name = "SessionStart", source = "startup" }
+env = { ANTHROPIC_AUTH_TOKEN = "token" }
+says = ["start check failed", "ANTHROPIC_AUTH_TOKEN"]
+missing = ["{state}/health/s1.json"]
+
+[[case]]
+name = "a changed floor file fails the start check"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{root}/policy/guard.toml", text = "changed" }]
+says = ["start check failed", "changed since install"]
+missing = ["{state}/health/s1.json"]
+
+[[case]]
+name = "a missing hash list fails the start check"
+event = { hook_event_name = "SessionStart", source = "startup" }
+remove = ["{root}/hashes.json"]
+says = ["start check failed", "hashes.json"]
+missing = ["{state}/health/s1.json"]
+
+[[case]]
+name = "a sandbox that is not required fails the start check"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{managed}/managed-settings.json", text = "{\"sandbox\": {\"enabled\": true, \"failIfUnavailable\": false}}" }]
+says = ["start check failed", "the sandbox is not required"]
+missing = ["{state}/health/s1.json"]
+
+[[case]]
+name = "a failed start removes an older health record"
+event = { hook_event_name = "SessionStart", source = "startup" }
+env = { ANTHROPIC_API_KEY = "sk-test" }
+before = [{ file = "{state}/health/s1.json", text = "{\"kind\":\"health\",\"session\":\"s1\",\"at\":\"2026-12-01T10:00:00Z\",\"floor\":\"ok\",\"sandbox\":\"ok\",\"login\":\"subscription\",\"version\":\"x\"}" }]
+missing = ["{state}/health/s1.json"]
+
+[[case]]
+name = "an unknown folder gets the one line that registers it"
+event = { hook_event_name = "SessionStart", source = "startup", cwd = "{home}/other" }
+says = ["class unknown", "cervello repo"]
+
+[[case]]
+name = "a large old resumed session gets a warning"
+event = { hook_event_name = "SessionStart", source = "resume", transcript_path = "{home}/transcript.jsonl" }
+transcript = { bytes = 6000000, days_old = 3 }
+says = ["resumed session is large and old"]
+
+[[case]]
+name = "C1 a new session clears the helper count"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[\"t1\"],\"running\":[\"a1\"],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 0
+
+[[case]]
+name = "C1 a compaction keeps the helper count"
+event = { hook_event_name = "SessionStart", source = "compact" }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[\"t1\"],\"running\":[\"a1\"],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 2
+
+[[case]]
+name = "a prompt clears pending helper slots and keeps running ones"
+event = { hook_event_name = "UserPromptSubmit", prompt = "next" }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[\"t1\"],\"running\":[\"a1\"],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+silent = true
+helpers = 1
+
+[[case]]
+name = "F23 a prompt is never nudged by another session's usage"
+event = { hook_event_name = "UserPromptSubmit", prompt = "next" }
+before = [
+  { file = "{state}/context/s2.json", text = "{\"kind\":\"context\",\"session\":\"s2\",\"used_percent\":99,\"at\":\"2026-12-01T10:00:00Z\"}" },
+  { file = "{state}/usage.json", text = "{\"context_tokens\": 900000}" },
+]
+silent = true
+
+[[case]]
+name = "C1 a helper start turns a pending slot into a running one"
+event = { hook_event_name = "SubagentStart", agent_id = "a1", agent_type = "helper" }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[\"t1\"],\"running\":[],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+after = [{ file = "{state}/helpers/s1.json", has = "\"running\":[\"a1\"]" }]
+helpers = 1
+
+[[case]]
+name = "C1 a helper stop frees its slot"
+event = { hook_event_name = "SubagentStop", agent_id = "a1", agent_type = "helper" }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[],\"running\":[\"a1\"],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 0
+
+[[case]]
+name = "C1 the end of a turn keeps only helpers still running"
+event = { hook_event_name = "Stop", background_tasks = [{ id = "a2", type = "subagent", status = "running" }, { id = "x", type = "shell", status = "running" }] }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[\"t9\"],\"running\":[\"a1\",\"a2\"],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 1
+
+[[case]]
+name = "C1 a helper stopped by hand frees its slot"
+event = { hook_event_name = "PostToolUse", tool_name = "TaskStop", tool_input = { task_id = "a2" } }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[],\"running\":[\"a2\"],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 0
+
+[[case]]
+name = "a helper call that fails frees its pending slot"
+event = { hook_event_name = "PostToolUseFailure", tool_name = "Agent", tool_use_id = "t1", tool_input = { prompt = "x" }, error = "refused" }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[\"t1\"],\"running\":[],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 0
+
+[[case]]
+name = "a shell failure from the sandbox is named as such"
+event = { hook_event_name = "PostToolUseFailure", tool_name = "Bash", tool_input = { command = "touch /etc/x" }, error = "touch: /etc/x: Operation not permitted" }
+says = ["sandbox"]
+
+[[case]]
+name = "an ordinary shell failure is not called a sandbox block"
+event = { hook_event_name = "PostToolUseFailure", tool_name = "Bash", tool_input = { command = "just check" }, error = "Exit code 1\nassertion failed" }
+silent = true
+
+[[case]]
+name = "an event this phase does not handle does nothing"
+event = { hook_event_name = "PreCompact" }
+silent = true
+
+[[case]]
+name = "broken input never blocks and is logged"
+raw = "{not json"
+silent = true
+after = [{ file = "{state}/dispatcher.log", has = "not JSON" }]
+
+[[status]]
+name = "the line shows context, both usage windows and the guard"
+input = { context_window = { used_percentage = 40.0, context_window_size = 1000000 }, rate_limits = { five_hour = { used_percentage = 12.4 }, seven_day = { used_percentage = 55.0 } } }
+healthy = true
+line = "ctx 40% | 5h 12% | 7d 55% | guard on"
+
+[[status]]
+name = "F23 the usage reading is kept for this session only"
+input = { context_window = { used_percentage = 40.0, context_window_size = 1000000 } }
+healthy = true
+line = "ctx 40% | guard on"
+after = [{ file = "{state}/context/s1.json", has = "\"used_percent\":40" }]
+missing = ["{state}/usage.json"]
+
+[[status]]
+name = "missing fields write no reading"
+input = { model = { id = "x" } }
+healthy = true
+line = "guard on"
+missing = ["{state}/context/s1.json"]
+
+[[status]]
+name = "a session whose start check failed says so"
+input = { context_window = { used_percentage = 10.0 } }
+healthy = false
+line = "ctx 10% | start check failed"
+
+[[status]]
+name = "a guard-off record not owned by root changes nothing"
+input = { context_window = { used_percentage = 10.0 } }
+healthy = true
+before = [{ file = "{state}/guard-off/none.json", text = "{\"kind\":\"guard-off\",\"until\":\"2999-01-01T00:00:00Z\",\"minutes\":60,\"at\":\"2026-12-01T10:00:00Z\"}" }]
+line = "ctx 10% | guard on"
+
+[[status]]
+name = "broken input shows that the status is unavailable"
+raw = "{not json"
+line = "cervello status unavailable"
