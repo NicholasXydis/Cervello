@@ -1,5 +1,10 @@
 use std::process::ExitCode;
 
+enum Shown {
+    Out,
+    Err,
+}
+
 fn guard_off(minutes: &str) -> Result<String, String> {
     let minutes: u32 = minutes
         .parse()
@@ -8,12 +13,54 @@ fn guard_off(minutes: &str) -> Result<String, String> {
     cervello_guard::off::switch_off(&layout, minutes, cervello_core::clock::now())
 }
 
-fn answer(args: &[String]) -> (u8, String) {
-    let words: Vec<&str> = args.iter().map(String::as_str).collect();
-    let result = match words.as_slice() {
+fn doctor() -> (u8, String) {
+    match cervello_core::paths::resolve() {
+        Ok(layout) => cervello::install::doctor::report(&cervello::install::doctor::run(
+            &layout,
+            |key| std::env::var(key).ok(),
+            cervello_core::clock::now(),
+        )),
+        Err(error) => (
+            1,
+            format!("cervello doctor cannot find the install, {error}"),
+        ),
+    }
+}
+
+fn verb(words: &[&str]) -> Option<(u8, String, Shown)> {
+    let found = match words {
+        ["hook"] => (0, cervello::hooks::hook(), Shown::Out),
+        ["status-line"] => (0, cervello::hooks::status_line(), Shown::Out),
+        ["check", "quote", note, page, quote] => {
+            let (code, text) =
+                cervello::checks::quotes::command(std::path::Path::new(note), page, quote);
+            (code, text, Shown::Out)
+        }
+        ["doctor"] => {
+            let (code, text) = doctor();
+            (code, text, Shown::Out)
+        }
+        ["init"] => {
+            let (code, text) = cervello::install::command::init();
+            (code, text, Shown::Err)
+        }
+        ["rollback"] | ["rollback", "--protected"] => {
+            let (code, text) = cervello::install::command::rollback(words.len() == 2);
+            (code, text, Shown::Err)
+        }
+        _ => return None,
+    };
+    Some(found)
+}
+
+fn answer(words: &[&str]) -> (u8, String) {
+    let result = match words {
         ["--version"] => Ok(format!("cervello {}", env!("CARGO_PKG_VERSION"))),
         ["guard-off", minutes] => guard_off(minutes),
-        _ => Err("cervello answers only --version and guard-off until its other verbs arrive in later port steps".to_string()),
+        _ => Err(
+            "cervello does not know that command yet, its other verbs arrive in later steps"
+                .to_string(),
+        ),
     };
     match result {
         Ok(text) => (0, text),
@@ -31,30 +78,15 @@ fn answer(args: &[String]) -> (u8, String) {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
-    if words == ["hook"] {
-        let text = cervello::hooks::hook();
-        if !text.is_empty() {
-            println!("{text}");
+    let (code, text, shown) = verb(&words).unwrap_or_else(|| {
+        let (code, text) = answer(&words);
+        (code, text, if code == 0 { Shown::Out } else { Shown::Err })
+    });
+    if !text.is_empty() {
+        match shown {
+            Shown::Out => println!("{text}"),
+            Shown::Err => eprintln!("{text}"),
         }
-        return ExitCode::SUCCESS;
-    }
-    if let ["check", "quote", note, page, quote] = words.as_slice() {
-        let (code, message) =
-            cervello::checks::quotes::command(std::path::Path::new(note), page, quote);
-        if !message.is_empty() {
-            println!("{message}");
-        }
-        return ExitCode::from(code);
-    }
-    if words == ["status-line"] {
-        println!("{}", cervello::hooks::status_line());
-        return ExitCode::SUCCESS;
-    }
-    let (code, text) = answer(&args);
-    if code == 0 {
-        println!("{text}");
-    } else {
-        eprintln!("{text}");
     }
     ExitCode::from(code)
 }

@@ -65,7 +65,7 @@ class CommandsTest(unittest.TestCase):
                 cli.parser().parse_args(["test", "--liv"])
 
     def test_cli_knows_every_slice_one_verb(self):
-        for verb in (["install"], ["rollback"], ["doctor"], ["test"], ["server", "disk"]):
+        for verb in (["test"], ["server", "disk"]):
             self.assertEqual(cli.parser().parse_args(verb).verb, verb[0])
 
 

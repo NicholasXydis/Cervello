@@ -4,7 +4,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from cervello import install, server
+from cervello import server
 from cervello.core.files import read_toml
 from cervello.core.models import Layout
 
@@ -88,9 +88,10 @@ def rollback(layout: Layout, base: Path, tools: dict) -> str:
         return "not run, needs a second install first"
     current = layout.releases / "current"
     first = current.resolve()
-    install.rollback(layout)
+    program = str(current / "bin" / "cervello")
+    subprocess.run([program, "rollback"], capture_output=True, text=True, timeout=60)
     middle = current.resolve()
-    install.rollback(layout)
+    subprocess.run([program, "rollback"], capture_output=True, text=True, timeout=60)
     return "pass" if middle != first and current.resolve() == first else "fail, rollback did not switch releases"
 
 

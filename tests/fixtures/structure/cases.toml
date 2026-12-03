@@ -32,7 +32,7 @@ expect = ["core/relative.py:1 imports cervello.cli"]
 id = "T1.9"
 check = "imports"
 tree = "direction"
-expect = ["src/bin/cervello-guard.rs:1 uses cervello", "crates/cervello-core/src/lib.rs:1 uses cervello_guard"]
+expect = ["src/bin/cervello-guard.rs:1 uses cervello", "crates/cervello-core/src/lib.rs:1 uses cervello_guard", "src/hooks/mod.rs:1 uses crate::install"]
 exact = true
 
 [[case]]
