@@ -153,6 +153,9 @@ fn settings_follow_section_11_of_the_plan() {
         true
     );
     assert_eq!(found["cleanupPeriodDays"], 30);
+    for model in found["modelSettings"].as_object().unwrap().values() {
+        assert_eq!(model["autoCompactWindow"], 1_000_000);
+    }
     assert_eq!(found["env"]["DISABLE_TELEMETRY"], "1");
     assert_eq!(found["env"]["DISABLE_ERROR_REPORTING"], "1");
     assert!(

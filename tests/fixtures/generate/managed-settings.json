@@ -165,12 +165,15 @@
   "model": "opus[1m]",
   "modelSettings": {
     "claude-fable-5-2": {
+      "autoCompactWindow": 1000000,
       "effortLevel": "high"
     },
     "claude-opus-5-5": {
+      "autoCompactWindow": 1000000,
       "effortLevel": "high"
     },
     "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000,
       "effortLevel": "medium"
     }
   },

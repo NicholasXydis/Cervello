@@ -122,7 +122,10 @@ fn managed(settings: &Settings, values: &Values) -> Value {
         .map(|model| {
             (
                 model.clone(),
-                json!({"effortLevel": models.effort.get(model)}),
+                json!({
+                    "effortLevel": models.effort.get(model),
+                    "autoCompactWindow": session.auto_compact_window,
+                }),
             )
         })
         .collect();
