@@ -236,10 +236,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
             "args": [
-              "-I",
-              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+              "hook"
             ],
             "timeout": 30
           }
@@ -251,10 +250,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
             "args": [
-              "-I",
-              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+              "hook"
             ],
             "timeout": 30
           }
@@ -266,10 +264,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
             "args": [
-              "-I",
-              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+              "hook"
             ],
             "timeout": 30
           }
@@ -281,10 +278,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
             "args": [
-              "-I",
-              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+              "hook"
             ],
             "timeout": 30
           }
@@ -296,10 +292,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
             "args": [
-              "-I",
-              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+              "hook"
             ],
             "timeout": 30
           }
@@ -311,10 +306,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
             "args": [
-              "-I",
-              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+              "hook"
             ],
             "timeout": 30
           }
@@ -326,10 +320,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
             "args": [
-              "-I",
-              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+              "hook"
             ],
             "timeout": 30
           }
@@ -341,10 +334,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
             "args": [
-              "-I",
-              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+              "hook"
             ],
             "timeout": 30
           }
@@ -356,10 +348,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
             "args": [
-              "-I",
-              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+              "hook"
             ],
             "timeout": 30
           }
@@ -369,6 +360,6 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "\"/Library/Application Support/ClaudeCode/cervello/python/bin/python3\" -I \"/Users/example/.cervello/releases/current/src/cervello/statusline.py\""
+    "command": "\"/Users/example/.cervello/releases/current/bin/cervello\" status-line"
   }
 }

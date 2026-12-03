@@ -6,16 +6,15 @@ from cervello.core.models import Problem
 
 ALLOWED = {
     "core": {"core"},
-    "dispatcher": {"core", "dispatcher"},
     "feature": {"core", "feature"},
-    "cli": {"core", "feature", "dispatcher"},
+    "cli": {"core", "feature"},
 }
 
 
 def layer(parts: tuple[str, ...]) -> str:
     if parts == ("cli.py",):
         return "cli"
-    if parts[0] in ("core", "dispatcher") and len(parts) > 1:
+    if parts[0] == "core" and len(parts) > 1:
         return parts[0]
     return "feature"
 
@@ -26,7 +25,7 @@ def target_layer(name: str) -> str:
         return "feature"
     if parts[1] == "cli":
         return "cli"
-    if parts[1] in ("core", "guard", "dispatcher"):
+    if parts[1] in ("core", "guard"):
         return parts[1]
     return "feature"
 

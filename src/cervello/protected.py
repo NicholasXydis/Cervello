@@ -13,7 +13,7 @@ TEXT_FILES = ("install.toml",)
 
 def hashed(root: Path) -> dict[str, str]:
     files = [path for folder in ("policy", "bin") for path in sorted((root / folder).rglob("*")) if path.is_file()]
-    files += [root / "install.toml", root / "python" / "bin" / "python3"]
+    files += [root / "install.toml"]
     return {path.relative_to(root).as_posix(): file_hash(path) for path in files if path.exists()}
 
 
@@ -21,8 +21,7 @@ def stage(staging: Path, sources: dict, values: dict, rendered: dict) -> Path:
     tree = staging / "protected"
     shutil.rmtree(tree, ignore_errors=True)
     root = tree / "cervello"
-    shutil.copytree(sources["python"], root / "python", symlinks=True)
-    (root / "policy").mkdir()
+    (root / "policy").mkdir(parents=True)
     for name in ("settings.toml", "sites.toml", "guard.toml"):
         shutil.copy(sources["policy"] / name, root / "policy" / name)
     (root / "bin").mkdir()

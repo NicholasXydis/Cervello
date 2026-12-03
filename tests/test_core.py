@@ -6,7 +6,6 @@ from pathlib import Path
 
 from cervello.core import files, models, paths, policy
 from cervello.core.errors import PolicyError
-from cervello.dispatcher.state import safe
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = tomllib.loads((ROOT / "tests" / "fixtures" / "core" / "cases.toml").read_text())
@@ -91,9 +90,6 @@ class CoreCasesTest(unittest.TestCase):
                 found = sorted(path.relative_to(root).as_posix() for path in files.project_files(root))
                 self.assertEqual(found, case["expect"])
 
-    def test_core_cases_safe_session_names(self):
-        for case in CASES["safe"]:
-            self.assertEqual(safe(case["session"]), case["expect"])
 
 
 if __name__ == "__main__":

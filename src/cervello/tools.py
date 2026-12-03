@@ -1,6 +1,5 @@
 import hashlib
 import shutil
-import subprocess
 import tarfile
 import urllib.request
 from pathlib import Path
@@ -54,11 +53,3 @@ def betterleaks(tools: dict, base: Path, fetch=download) -> Path:
         fetch(item["url"], archive)
     verify(archive, item["sha256"])
     return unpack(archive, "betterleaks", folder)
-
-
-def python_home(tools: dict, run=subprocess.run) -> Path:
-    version = entry(tools, "python")["version"]
-    run(["uv", "python", "install", version], check=True, capture_output=True, text=True)
-    found = run(["uv", "python", "find", "--managed-python", version], check=True, capture_output=True, text=True)
-    interpreter = Path(found.stdout.strip()).resolve()
-    return interpreter.parents[1]

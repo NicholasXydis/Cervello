@@ -128,11 +128,10 @@ def caches(layout: Layout) -> None:
 def protected_layer(layout: Layout, release: Path, values: dict, rendered: dict, options: dict) -> bool:
     policy = load(release / "policy")
     scanner = options.get("scanner") or tools.betterleaks(policy["tools"], layout.base, options.get("fetch", tools.download))
-    python = options.get("python") or tools.python_home(policy["tools"])
     guard = options.get("guard") or shutil.which("cervello-guard")
     if not guard:
         raise CervelloError("the guard program cervello-guard is missing. Install the Cervello wheel first")
-    sources = {"guard": Path(guard), "python": python, "policy": release / "policy", "scanner": scanner}
+    sources = {"guard": Path(guard), "policy": release / "policy", "scanner": scanner}
     tree = protected.stage(layout.base / "staging", sources, values, rendered)
     diff = protected.changes(tree, layout.managed)
     if not diff:

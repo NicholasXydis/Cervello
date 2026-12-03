@@ -18,7 +18,7 @@ SAMPLE = {
 
 
 def complete(values: dict[str, str]) -> dict[str, str]:
-    return {**values, "python": f"{values['root']}/python/bin/python3"}
+    return dict(values)
 
 
 def rule_path(path: str) -> str:
@@ -68,7 +68,7 @@ def sandbox(policy: dict, values: dict) -> dict:
 def hooks(policy: dict, values: dict) -> dict:
     timing = policy["settings"]["hooks"]
     guard = {"type": "command", "command": f"{values['root']}/bin/cervello-guard", "args": [], "timeout": timing["guard_timeout"], "onFailure": "block"}
-    dispatch = {"type": "command", "command": values["python"], "args": ["-I", f"{values['release']}/src/cervello/dispatcher/main.py"], "timeout": timing["dispatcher_timeout"]}
+    dispatch = {"type": "command", "command": f"{values['release']}/bin/cervello", "args": ["hook"], "timeout": timing["dispatcher_timeout"]}
     wired = {"PreToolUse": [{"hooks": [guard]}]}
     for event in timing["dispatcher_events"]:
         wired[event] = [{"hooks": [dispatch]}]
@@ -93,7 +93,7 @@ def managed(policy: dict, values: dict) -> dict:
         "attribution": session["attribution"],
         "bashOutputMaxChars": session["bash_output_max_chars"],
         "hooks": hooks(policy, values),
-        "statusLine": {"type": "command", "command": f"\"{values['python']}\" -I \"{values['release']}/src/cervello/statusline.py\""},
+        "statusLine": {"type": "command", "command": f"\"{values['release']}/bin/cervello\" status-line"},
     }
 
 

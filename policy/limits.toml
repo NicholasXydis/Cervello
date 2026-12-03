@@ -20,7 +20,6 @@ output_chars = 8000
 job_stop_percent = 70
 
 [context]
-nudge_tokens = 400000
 handoff_percent = [25, 95]
 
 [guard]

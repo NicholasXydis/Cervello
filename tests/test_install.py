@@ -2,7 +2,6 @@ import io
 import json
 import shutil
 import subprocess
-import sys
 import tarfile
 import tempfile
 import unittest
@@ -37,9 +36,6 @@ class InstallTest(unittest.TestCase):
         self.guard = base / "guard" / "cervello-guard"
         self.guard.parent.mkdir(parents=True)
         self.guard.write_text("#!/bin/sh\nexit 2\n")
-        self.python = base / "python"
-        (self.python / "bin").mkdir(parents=True)
-        (self.python / "bin" / "python3").symlink_to(sys.executable)
         self.tools = []
 
     def tearDown(self):
@@ -51,7 +47,7 @@ class InstallTest(unittest.TestCase):
         return "yes" if "sudo" in question else default
 
     def install(self) -> int:
-        return install.run(self.clone, home=self.home, managed=self.managed, python=self.python, scanner=self.scanner, guard=self.guard, question=self.answer, privileged=plain, owner=None, say=lambda *args: None, tool_install=self.tools.append)
+        return install.run(self.clone, home=self.home, managed=self.managed, scanner=self.scanner, guard=self.guard, question=self.answer, privileged=plain, owner=None, say=lambda *args: None, tool_install=self.tools.append)
 
     def layout(self) -> Layout:
         return Layout(home=self.home, clone=self.clone, vault=self.vault, managed=self.managed)
@@ -91,7 +87,7 @@ class InstallTest(unittest.TestCase):
         self.assertEqual((self.managed / "cervello" / "version").read_text().strip(), first)
 
     def test_a_refused_sudo_question_changes_nothing_protected(self):
-        result = install.run(self.clone, home=self.home, managed=self.managed, python=self.python, scanner=self.scanner, guard=self.guard, question=lambda question, default: str(self.vault) if "vault" in question else "no", privileged=plain, owner=None, say=lambda *args: None, tool_install=lambda release: None)
+        result = install.run(self.clone, home=self.home, managed=self.managed, scanner=self.scanner, guard=self.guard, question=lambda question, default: str(self.vault) if "vault" in question else "no", privileged=plain, owner=None, say=lambda *args: None, tool_install=lambda release: None)
         self.assertEqual(result, 1)
         self.assertFalse((self.managed / "managed-settings.json").exists())
         self.assertFalse((self.home / ".cervello" / "releases" / "current").exists())
@@ -113,14 +109,14 @@ class InstallTest(unittest.TestCase):
         self.install()
         (self.clone / "skills" / "check" / "SKILL.md").write_text((self.clone / "skills" / "check" / "SKILL.md").read_text() + "\nOne more line.\n")
         asked = []
-        install.run(self.clone, home=self.home, managed=self.managed, python=self.python, scanner=self.scanner, guard=self.guard, question=lambda question, default: asked.append(question) or (str(self.vault) if "vault" in question else "yes"), privileged=plain, owner=None, say=lambda *args: None, tool_install=lambda release: None)
+        install.run(self.clone, home=self.home, managed=self.managed, scanner=self.scanner, guard=self.guard, question=lambda question, default: asked.append(question) or (str(self.vault) if "vault" in question else "yes"), privileged=plain, owner=None, say=lambda *args: None, tool_install=lambda release: None)
         self.assertFalse(any("sudo" in question for question in asked))
 
     def test_the_diff_shows_guard_program_changes(self):
         self.install()
         self.guard.write_text("#!/bin/sh\nexit 1\n")
         shown = []
-        install.run(self.clone, home=self.home, managed=self.managed, python=self.python, scanner=self.scanner, guard=self.guard, question=self.answer, privileged=plain, owner=None, say=shown.append, tool_install=lambda release: None)
+        install.run(self.clone, home=self.home, managed=self.managed, scanner=self.scanner, guard=self.guard, question=self.answer, privileged=plain, owner=None, say=shown.append, tool_install=lambda release: None)
         self.assertTrue(any("cervello/bin/cervello-guard" in text for text in shown))
 
 

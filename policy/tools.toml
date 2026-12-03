@@ -8,13 +8,6 @@ url = "https://github.com/betterleaks/betterleaks/releases/download/v1.10.0/bett
 sha256 = "91eaea97709d3308c7712574a56260539c65fbd0672711537aa68d566ea630b3"
 
 [[tool]]
-name = "python"
-job = "interpreter copied into the root owned folder"
-version = "3.13"
-phase = "1a"
-source = "uv"
-
-[[tool]]
 name = "claude-code"
 job = "the agent"
 version = "2.1.332"
