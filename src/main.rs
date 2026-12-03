@@ -36,6 +36,24 @@ fn verb(words: &[&str]) -> Option<(u8, String, Shown)> {
                 cervello::checks::quotes::command(std::path::Path::new(note), page, quote);
             (code, text, Shown::Out)
         }
+        ["server", check] => {
+            let (code, text) = match cervello_core::paths::resolve() {
+                Ok(layout) => cervello::worker::server::check(&layout, check),
+                Err(error) => (
+                    1,
+                    format!("cervello server cannot find the install, {error}"),
+                ),
+            };
+            (code, text, Shown::Err)
+        }
+        ["test"] | ["test", "--live"] => {
+            let root = std::env::current_dir().unwrap_or_default();
+            let home = std::path::PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
+            let today = cervello_core::clock::day(cervello_core::clock::now());
+            let (code, text) =
+                cervello::checks::status::command(&root, &home, words.len() == 2, &today);
+            (code, text, Shown::Err)
+        }
         ["doctor"] => {
             let (code, text) = doctor();
             (code, text, Shown::Out)
