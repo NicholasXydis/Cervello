@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.DS_Store
+/.claude/
+/.live/
+/target/
+/private/
+/AGENTS.md
+/MAP.md
+/docs/PLAN.md
+/docs/CATALOG.md
+/docs/HANDOFF.md
+/docs/STATUS.md
+!tests/fixtures/generate/CLAUDE.md
