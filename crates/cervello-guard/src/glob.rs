@@ -1,6 +1,8 @@
+use crate::paths::plain;
+
 pub fn matches(pattern: &str, text: &str) -> bool {
-    let pattern: Vec<char> = pattern.to_lowercase().chars().collect();
-    let text: Vec<char> = text.to_lowercase().chars().collect();
+    let pattern: Vec<char> = plain(pattern).chars().collect();
+    let text: Vec<char> = plain(text).chars().collect();
     walk(&pattern, &text)
 }
 

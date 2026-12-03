@@ -38,7 +38,10 @@ pub fn real(absolute: &Path) -> PathBuf {
 }
 
 pub fn text(path: &Path) -> String {
-    let raw = path.to_string_lossy();
+    plain(&path.to_string_lossy())
+}
+
+pub fn plain(raw: &str) -> String {
     let plain = if let Some(rest) = raw.strip_prefix(r"\\?\UNC\") {
         format!(r"\\{rest}")
     } else if let Some(rest) = raw.strip_prefix(r"\\?\") {
