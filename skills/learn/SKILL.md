@@ -13,7 +13,7 @@ Follow the learning pack rules in `rules/packs/learning.md`.
 2. Save the note in the vault as `Sources/<short-name>.md`. Put the extracted text under a final heading named Text.
 3. Above the text, list the key claims. Give each one its page.
 4. Check every quote you list before you show it.
-   - Run `python3 ~/.cervello/releases/current/src/cervello/sources.py check NOTE PAGE "QUOTE"`.
+   - Run `cervello check quote NOTE PAGE "QUOTE"`.
    - No output means the quote is on that page. Any output means fix the citation or drop the quote.
 5. Add one entry to `Sources/refs.bib`.
 6. Never invent a claim, a page or a quote.

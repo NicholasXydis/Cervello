@@ -10,7 +10,6 @@ test:
     @PYTHONPATH=src python3 -c 'from cervello import testing; raise SystemExit(testing.run())'
 
 check:
-    @PYTHONPATH=src python3 -m cervello.check
     @PYTHONPATH=src python3 -c 'from cervello import testing; raise SystemExit(testing.run())'
     @cargo fmt --all --check
     @cargo clippy --quiet --workspace --all-targets -- -D warnings
