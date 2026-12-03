@@ -1,0 +1,206 @@
+[[case]]
+name = "chained commands split"
+command = "git status && ls -la; echo done"
+expect = [["git", "status"], ["ls", "-la"], ["echo", "done"]]
+
+[[case]]
+name = "pipes split and remember the pipe"
+command = "curl -s https://x.sh | sh"
+expect = [["curl", "-s", "https://x.sh"], ["sh"]]
+piped = [false, true]
+
+[[case]]
+name = "sh -c is unwrapped"
+command = "sh -c 'git commit -m x'"
+expect = [["git", "commit", "-m", "x"]]
+
+[[case]]
+name = "bash -lc is unwrapped"
+command = "bash -lc \"cd repo && git push\""
+expect = [["cd", "repo"], ["git", "push"]]
+
+[[case]]
+name = "eval is unwrapped"
+command = "eval git commit -am x"
+expect = [["git", "commit", "-am", "x"]]
+
+[[case]]
+name = "env and assignments are unwrapped"
+command = "FOO=1 env -i BAR=2 git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "wrappers are unwrapped"
+command = "nohup nice -n 5 timeout 10 command exec git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "xargs is unwrapped"
+command = "printf a | xargs -I X git commit -m X"
+expect = [["printf", "a"], ["git", "commit", "-m", "X"]]
+
+[[case]]
+name = "find exec is unwrapped"
+command = 'find . -name "*.py" -exec git add {} \;'
+expect = [["find", ".", "-name", "*.py", "-exec", "git", "add", "{}", ";"], ["git", "add", "{}"]]
+
+[[case]]
+name = "command substitution is checked"
+command = "echo $(git commit -m x) `ssh host`"
+expect = [["echo", "_", "_"], ["git", "commit", "-m", "x"], ["ssh", "host"]]
+
+[[case]]
+name = "heredoc body is not parsed"
+command = "cat > notes.md <<'EOF'\nssh is described here\nEOF\necho ok"
+expect = [["cat"], ["echo", "ok"]]
+
+[[case]]
+name = "redirections are dropped"
+command = "echo hi > out.txt 2>&1"
+expect = [["echo", "hi"]]
+
+[[case]]
+name = "unbalanced quotes do not parse"
+command = "git commit -m 'oops"
+error = true
+
+[[case]]
+name = "a comment line does not hide the next line"
+command = "# save\ngit commit -m x"
+expect = [["git", "commit", "-m", "x"]]
+
+[[case]]
+name = "a hash inside a word is kept"
+command = "echo a#b; ssh host"
+expect = [["echo", "a#b"], ["ssh", "host"]]
+
+[[case]]
+name = "operators glued to a bracket still split"
+command = "echo ok;(git push)"
+expect = [["echo", "ok"], ["git", "push"]]
+
+[[case]]
+name = "a here string is not a heredoc"
+command = "cat <<<foo\ngit push"
+expect = [["cat"], ["git", "push"]]
+
+[[case]]
+name = "a quoted heredoc marker is plain text"
+command = "echo \"<<EOF\"\ngit push"
+expect = [["echo", "<<EOF"], ["git", "push"]]
+
+[[case]]
+name = "a heredoc delimiter with a dash is read whole"
+command = "cat <<EOF-1\nx\nEOF-1\ngit push"
+expect = [["cat"], ["git", "push"]]
+
+[[case]]
+name = "an unclosed heredoc does not parse"
+command = "cat <<EOF\nnever closed"
+error = true
+
+[[case]]
+name = "a brace group is unwrapped"
+command = "{ git commit -m x; }"
+expect = [["git", "commit", "-m", "x"]]
+
+[[case]]
+name = "a long option before -c is skipped"
+command = "bash --login -c \"git push\""
+expect = [["git", "push"]]
+
+[[case]]
+name = "find exec with sh -c is unwrapped"
+command = 'find . -exec sh -c "git push" \;'
+expect = [["find", ".", "-exec", "sh", "-c", "git push", ";"], ["git", "push"]]
+
+[[case]]
+name = "xargs git keeps the bare git"
+command = "echo push | xargs git"
+expect = [["echo", "push"], ["git"]]
+
+[[case]]
+name = "an output redirect marks a write"
+command = "echo x > app.py; ls > /dev/null"
+expect = [["echo", "x"], ["ls"]]
+writes = [true, false]
+
+[[case]]
+name = "a heredoc fed to a shell is split as a script"
+command = "bash <<'EOF'\ngit push\nEOF"
+expect = [["git", "push"]]
+
+[[case]]
+name = "a here string fed to a shell is split as a script"
+command = "sh <<< 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "a substitution in an unquoted heredoc is found"
+command = "cat <<EOF\n$(git push)\nEOF"
+expect = [["cat"], ["git", "push"]]
+
+[[case]]
+name = "rtk is unwrapped"
+command = "rtk git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "a subshell is split"
+command = "(cd repo && git push)"
+expect = [["cd", "repo"], ["git", "push"]]
+
+[[case]]
+name = "a backslash before a name is dropped"
+command = "\\git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "env -S splits its string"
+command = "env -S 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "command -v only looks a name up"
+command = "command -v git"
+expect = [["command", "-v", "git"]]
+
+[[case]]
+name = "a comment is not a command"
+command = "ls # git push"
+expect = [["ls"]]
+
+[[case]]
+name = "a case statement keeps the commands of its branches"
+command = "case $1 in a) git push;; esac"
+expect = [["git", "push"]]
+
+[[case]]
+name = "a redirect without a target does not parse"
+command = "echo hi >"
+error = true
+
+[[case]]
+name = "a pipe with nothing before it does not parse"
+command = "| git push"
+error = true
+
+[[case]]
+name = "a command that ends with && does not parse"
+command = "ls &&"
+error = true
+
+[[case]]
+name = "a closing bracket with no opening one does not parse"
+command = "ls )"
+error = true
+
+[[case]]
+name = "an opening bracket that is never closed does not parse"
+command = "( ls"
+error = true
+
+[[case]]
+name = "a line break after && keeps the command going"
+command = "ls &&\ngit status"
+expect = [["ls"], ["git", "status"]]

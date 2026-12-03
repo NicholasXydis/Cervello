@@ -1,0 +1,23 @@
+[[case]]
+name = "asking to skip the sandbox is denied"
+tool = "Bash"
+input = { command = "ls", dangerouslyDisableSandbox = true }
+expect = "deny"
+
+[[case]]
+name = "a normal command passes"
+tool = "Bash"
+input = { command = "ls" }
+expect = "pass"
+
+[[case]]
+name = "PowerShell asking to skip the sandbox is denied"
+tool = "PowerShell"
+input = { command = "ls", dangerouslyDisableSandbox = true }
+expect = "deny"
+
+[[case]]
+name = "a false sandbox skip passes"
+tool = "Bash"
+input = { command = "ls", dangerouslyDisableSandbox = false }
+expect = "pass"

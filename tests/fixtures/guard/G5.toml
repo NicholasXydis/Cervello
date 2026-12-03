@@ -1,0 +1,246 @@
+[[case]]
+name = "ssh is denied"
+tool = "Bash"
+input = { command = "ssh server uptime" }
+expect = "deny"
+
+[[case]]
+name = "gh is denied"
+tool = "Bash"
+input = { command = "gh pr create" }
+expect = "deny"
+
+[[case]]
+name = "sudo is denied"
+tool = "Bash"
+input = { command = "sudo rm -rf /tmp/x" }
+expect = "deny"
+
+[[case]]
+name = "npm publish is denied"
+tool = "Bash"
+input = { command = "npm publish" }
+expect = "deny"
+
+[[case]]
+name = "launching claude is denied"
+tool = "Bash"
+input = { command = "claude -p hello" }
+expect = "deny"
+
+[[case]]
+name = "a scheduler is denied"
+tool = "Bash"
+input = { command = "crontab -l" }
+expect = "deny"
+
+[[case]]
+name = "npm test passes"
+tool = "Bash"
+input = { command = "npm test" }
+expect = "pass"
+
+[[case]]
+name = "su is blocked"
+tool = "Bash"
+input = { command = "su root" }
+expect = "deny"
+
+[[case]]
+name = "doas is blocked"
+tool = "Bash"
+input = { command = "doas ls" }
+expect = "deny"
+
+[[case]]
+name = "osascript is blocked"
+tool = "Bash"
+input = { command = "osascript -e 'beep'" }
+expect = "deny"
+
+[[case]]
+name = "open is blocked"
+tool = "Bash"
+input = { command = "open https://example.com" }
+expect = "deny"
+
+[[case]]
+name = "shortcuts is blocked"
+tool = "Bash"
+input = { command = "shortcuts run x" }
+expect = "deny"
+
+[[case]]
+name = "mail is blocked"
+tool = "Bash"
+input = { command = "mail -s hi a@b.c" }
+expect = "deny"
+
+[[case]]
+name = "sendmail is blocked"
+tool = "Bash"
+input = { command = "sendmail a@b.c" }
+expect = "deny"
+
+[[case]]
+name = "rclone is blocked"
+tool = "Bash"
+input = { command = "rclone copy a b" }
+expect = "deny"
+
+[[case]]
+name = "restic is blocked"
+tool = "Bash"
+input = { command = "restic backup ." }
+expect = "deny"
+
+[[case]]
+name = "colab is blocked"
+tool = "Bash"
+input = { command = "colab run" }
+expect = "deny"
+
+[[case]]
+name = "launchctl is blocked"
+tool = "Bash"
+input = { command = "launchctl load x.plist" }
+expect = "deny"
+
+[[case]]
+name = "at is blocked"
+tool = "Bash"
+input = { command = "at now" }
+expect = "deny"
+
+[[case]]
+name = "opencode is blocked"
+tool = "Bash"
+input = { command = "opencode run x" }
+expect = "deny"
+
+[[case]]
+name = "agy is blocked"
+tool = "Bash"
+input = { command = "agy" }
+expect = "deny"
+
+[[case]]
+name = "gemini is blocked"
+tool = "Bash"
+input = { command = "gemini -p hi" }
+expect = "deny"
+
+[[case]]
+name = "t3 is blocked"
+tool = "Bash"
+input = { command = "t3" }
+expect = "deny"
+
+[[case]]
+name = "happier is blocked"
+tool = "Bash"
+input = { command = "happier" }
+expect = "deny"
+
+[[case]]
+name = "codex is blocked"
+tool = "Bash"
+input = { command = "codex exec x" }
+expect = "deny"
+
+[[case]]
+name = "terraform apply is blocked"
+tool = "Bash"
+input = { command = "terraform apply" }
+expect = "deny"
+
+[[case]]
+name = "kubectl apply is blocked"
+tool = "Bash"
+input = { command = "kubectl apply -f x.yaml" }
+expect = "deny"
+
+[[case]]
+name = "aws is blocked"
+tool = "Bash"
+input = { command = "aws s3 ls" }
+expect = "deny"
+
+[[case]]
+name = "vercel is blocked"
+tool = "Bash"
+input = { command = "vercel deploy" }
+expect = "deny"
+
+[[case]]
+name = "docker push is blocked"
+tool = "Bash"
+input = { command = "docker push x" }
+expect = "deny"
+
+[[case]]
+name = "a blocked tool found by full path is denied"
+tool = "Bash"
+input = { command = "/usr/bin/ssh host" }
+expect = "deny"
+
+[[case]]
+name = "a blocked tool behind nice is denied"
+tool = "Bash"
+input = { command = "nice -n 5 rsync a b" }
+expect = "deny"
+
+[[case]]
+name = "terraform plan passes"
+tool = "Bash"
+input = { command = "terraform plan" }
+expect = "pass"
+
+[[case]]
+name = "docker build passes"
+tool = "Bash"
+input = { command = "docker build ." }
+expect = "pass"
+
+[[case]]
+name = "a package runner with an allowed tool passes"
+tool = "Bash"
+input = { command = "npx prettier --check ." }
+expect = "pass"
+
+[[case]]
+name = "uvx with an allowed tool passes"
+tool = "Bash"
+input = { command = "uvx ruff check" }
+expect = "pass"
+
+[[case]]
+name = "xargs with a long valued option and an allowed tool passes"
+tool = "Bash"
+input = { command = "xargs --max-args 1 echo" }
+expect = "pass"
+
+[[case]]
+name = "PowerShell with a plain command passes through Bash"
+tool = "Bash"
+input = { command = "pwsh -NoProfile -Command 'Get-ChildItem'" }
+expect = "pass"
+
+[[case]]
+name = "text piped into a reader that is not a shell passes"
+tool = "Bash"
+input = { command = "echo hi | cat" }
+expect = "pass"
+
+[[case]]
+name = "a shell given a script file while reading a pipe passes"
+tool = "Bash"
+input = { command = "echo data | sh build.sh" }
+expect = "pass"
+
+[[case]]
+name = "a blocked tool hidden behind npx is denied"
+tool = "Bash"
+input = { command = "npx wrangler@3 deploy" }
+expect = "deny"
+says = "wrangler"

@@ -1,0 +1,239 @@
+[[case]]
+name = "Read is a known tool and passes"
+tool = "Read"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "Glob is a known tool and passes"
+tool = "Glob"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "Grep is a known tool and passes"
+tool = "Grep"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "LSP is a known tool and passes"
+tool = "LSP"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "ToolSearch is a known tool and passes"
+tool = "ToolSearch"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "AskUserQuestion is a known tool and passes"
+tool = "AskUserQuestion"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "TaskCreate is a known tool and passes"
+tool = "TaskCreate"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "TaskUpdate is a known tool and passes"
+tool = "TaskUpdate"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "TodoWrite is a known tool and passes"
+tool = "TodoWrite"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "EnterPlanMode is a known tool and passes"
+tool = "EnterPlanMode"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "ExitPlanMode is a known tool and passes"
+tool = "ExitPlanMode"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "Skill is a known tool and passes"
+tool = "Skill"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "WebSearch is a known tool and passes"
+tool = "WebSearch"
+input = {  }
+expect = "pass"
+
+[[case]]
+name = "Artifact has no class and is denied"
+tool = "Artifact"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "CronCreate has no class and is denied"
+tool = "CronCreate"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "CronDelete has no class and is denied"
+tool = "CronDelete"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "CronList has no class and is denied"
+tool = "CronList"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "EnterWorktree has no class and is denied"
+tool = "EnterWorktree"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "ExitWorktree has no class and is denied"
+tool = "ExitWorktree"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "ListAgents has no class and is denied"
+tool = "ListAgents"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "ListPlugins has no class and is denied"
+tool = "ListPlugins"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "ListSkills has no class and is denied"
+tool = "ListSkills"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "propose_skills has no class and is denied"
+tool = "propose_skills"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "RemoteTrigger has no class and is denied"
+tool = "RemoteTrigger"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "REPL has no class and is denied"
+tool = "REPL"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "ScheduleWakeup has no class and is denied"
+tool = "ScheduleWakeup"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "SearchPlugins has no class and is denied"
+tool = "SearchPlugins"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "SearchSkills has no class and is denied"
+tool = "SearchSkills"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "SendMessage has no class and is denied"
+tool = "SendMessage"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "SendUserFile has no class and is denied"
+tool = "SendUserFile"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "ShareOnboardingGuide has no class and is denied"
+tool = "ShareOnboardingGuide"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "SuggestPluginInstall has no class and is denied"
+tool = "SuggestPluginInstall"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "SuggestSkills has no class and is denied"
+tool = "SuggestSkills"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "TaskOutput has no class and is denied"
+tool = "TaskOutput"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "Workflow has no class and is denied"
+tool = "Workflow"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "MultiEdit has no class and is denied"
+tool = "MultiEdit"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "a tool a new Claude Code version adds is denied until it is classed"
+tool = "BrandNewTool"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "an empty tool name is denied"
+tool = ""
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "a helper with remote isolation is denied"
+tool = "Agent"
+input = { subagent_type = "helper", model = "sonnet", isolation = "remote" }
+expect = "deny"
+
+[[case]]
+name = "a helper in its own worktree is denied"
+tool = "Agent"
+input = { subagent_type = "helper", model = "sonnet", isolation = "worktree" }
+expect = "deny"

@@ -1,0 +1,262 @@
+[[case]]
+name = "shell reads in an unknown repository are denied too"
+tool = "Bash"
+input = { command = "ls -la && git log --oneline" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "running code in an unknown repository is denied"
+tool = "Bash"
+input = { command = "npm test" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "editing in an unknown repository is denied"
+tool = "Write"
+input = { file_path = "/Users/example/other/a.txt", content = "x" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "find with delete in an unknown repository is denied"
+tool = "Bash"
+input = { command = "find . -delete" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "a redirect write in an unknown repository is denied"
+tool = "Bash"
+input = { command = "echo x > app.py" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "a shell command in an unknown repository is denied even with its output dropped"
+tool = "Bash"
+input = { command = "ls > /dev/null" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "F01 sort -o in an unknown repository is denied"
+tool = "Bash"
+input = { command = "sort -o out.txt in.txt" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "F01 find -fprint in an unknown repository is denied"
+tool = "Bash"
+input = { command = "find . -fprint list.txt" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "F01 rg --pre in an unknown repository is denied"
+tool = "Bash"
+input = { command = "rg --pre ./run.sh secret" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "read only git in an unknown repository is denied"
+tool = "Bash"
+input = { command = "git status" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "the Read tool in an unknown repository passes"
+tool = "Read"
+input = { file_path = "/Users/example/proj/a.txt" }
+context = { repo_class = "unknown" }
+expect = "pass"
+
+[[case]]
+name = "the Grep tool in an unknown repository passes"
+tool = "Grep"
+input = { pattern = "x" }
+context = { repo_class = "unknown" }
+expect = "pass"
+
+[[case]]
+name = "an edit by full path into an unknown repository from an own one is denied"
+tool = "Write"
+input = { file_path = "/Users/example/other/a.txt", content = "x" }
+context = { classes = { "/Users/example/other" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "a cd into an unknown repository from an own one is denied"
+tool = "Bash"
+input = { command = "cd /Users/example/other && ls" }
+context = { classes = { "/Users/example/other" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "a relative cd into an unknown repository is denied"
+tool = "Bash"
+input = { command = "cd ../other && ls" }
+context = { classes = { "/Users/example/other" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "a pushd into an unknown repository is denied"
+tool = "Bash"
+input = { command = "pushd ../other" }
+context = { classes = { "/Users/example/other" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "a cd inside sh -c into an unknown repository is denied"
+tool = "Bash"
+input = { command = "sh -c 'cd ../other; ls'" }
+context = { classes = { "/Users/example/other" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "an edit in the own repository passes when another folder is unknown"
+tool = "Write"
+input = { file_path = "/Users/example/proj/a.txt", content = "x" }
+context = { classes = { "/Users/example/other" = "unknown" } }
+expect = "pass"
+
+[[case]]
+name = "an edit outside every registered folder is denied"
+tool = "Write"
+input = { file_path = "/Users/example/notes.txt", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "the longest registered path wins"
+tool = "Write"
+input = { file_path = "/Users/example/proj/vendor/x/a.txt", content = "x" }
+context = { classes = { "/Users/example/proj/vendor/x" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "a scratch folder counts as own"
+tool = "Bash"
+input = { command = "npm test" }
+context = { repo_class = "scratch" }
+expect = "pass"
+
+[[case]]
+name = "a shared repository runs commands"
+tool = "Bash"
+input = { command = "npm test" }
+context = { repo_class = "shared" }
+expect = "pass"
+
+[[case]]
+name = "a hackathon repository runs commands"
+tool = "Bash"
+input = { command = "npm test" }
+context = { repo_class = "hackathon" }
+expect = "pass"
+
+[[case]]
+name = "a cd to a folder in the own repository passes"
+tool = "Bash"
+input = { command = "cd src && ls" }
+expect = "pass"
+
+[[case]]
+name = "a cd into the home folder, which has no entry, is denied"
+tool = "Bash"
+input = { command = "cd ~ && ls" }
+expect = "deny"
+
+[[case]]
+name = "make into an unknown repository is denied"
+tool = "Bash"
+input = { command = "make -C {fixtures}/hostile" }
+context = { classes = { "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "env with a folder in an unknown repository is denied"
+tool = "Bash"
+input = { command = "env -C {fixtures}/hostile make" }
+context = { classes = { "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "npm with a prefix in an unknown repository is denied"
+tool = "Bash"
+input = { command = "npm --prefix {fixtures}/hostile run build" }
+context = { classes = { "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "cargo with a manifest in an unknown repository is denied"
+tool = "Bash"
+input = { command = "cargo build --manifest-path {fixtures}/hostile/Cargo.toml" }
+context = { classes = { "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "cargo with a joined manifest flag in an unknown repository is denied"
+tool = "Bash"
+input = { command = "cargo build --manifest-path={fixtures}/hostile/Cargo.toml" }
+context = { classes = { "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "a script run by its path from an unknown repository is denied"
+tool = "Bash"
+input = { command = "{fixtures}/hostile/run.sh" }
+context = { classes = { "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "a script given to bash from an unknown repository is denied"
+tool = "Bash"
+input = { command = "bash {fixtures}/hostile/run.sh" }
+context = { classes = { "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "a file sourced from an unknown repository is denied"
+tool = "Bash"
+input = { command = "source {fixtures}/hostile/env.sh" }
+context = { classes = { "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "a file dotted in from an unknown repository is denied"
+tool = "Bash"
+input = { command = ". {fixtures}/hostile/env.sh" }
+context = { classes = { "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "a CDPATH before a cd is denied"
+tool = "Bash"
+input = { command = "CDPATH={fixtures} cd hostile && make" }
+context = { classes = { "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+says = "CDPATH"
+
+[[case]]
+name = "make in a registered folder passes"
+tool = "Bash"
+input = { command = "make -C {fixtures}/files" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "pass"
+
+[[case]]
+name = "a system folder outside any repository passes"
+tool = "Bash"
+input = { command = "ls /usr/bin" }
+expect = "pass"
+
+[[case]]
+name = "a zoxide jump is denied because its folder is unknown until it runs"
+tool = "Bash"
+input = { command = "z hostile && make" }
+expect = "deny"
+says = "zoxide"

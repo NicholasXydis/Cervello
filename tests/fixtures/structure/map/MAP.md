@@ -1,0 +1,3 @@
+- `src/` code
+- `src/cervello/` package
+- `src/cervello/gone.py` removed file

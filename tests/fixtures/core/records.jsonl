@@ -1,0 +1,7 @@
+{"kind": "health", "session": "<id>", "at": "2026-11-16T10:00:00Z", "floor": "ok", "sandbox": "ok", "login": "subscription", "version": "<release id>"}
+{"kind": "check", "repo": "<name>", "command": "just check", "definition": "<hash of the recipe>", "exit": 0, "files": "<hash of the tracked files>", "platform": "macos", "at": "2026-11-16T10:05:00Z", "log": "<path to the full log>"}
+{"kind": "context", "session": "<id>", "used_percent": 24, "at": "2026-11-16T10:06:00Z"}
+{"kind": "event", "session": "<id>", "type": "correction", "text": "<the prompt>", "at": "2026-11-16T10:07:00Z"}
+{"kind": "helpers", "session": "<id>", "running": ["<helper id>"], "at": "2026-11-16T10:08:00Z"}
+{"kind": "guard-off", "until": "2026-11-16T11:00:00Z", "minutes": 60, "at": "2026-11-16T10:00:00Z"}
+{"kind": "decision", "session": "<id>", "tool": "Bash", "step": "G4", "decision": "deny", "reason": "<one plain sentence>", "input": "<at most 200 characters, secrets masked>", "rewrite": "", "at": "2026-11-16T10:09:00Z"}

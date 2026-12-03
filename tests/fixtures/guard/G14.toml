@@ -1,0 +1,262 @@
+[[case]]
+name = "cervello init is owner only"
+tool = "Bash"
+input = { command = "cervello init" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello upgrade is owner only"
+tool = "Bash"
+input = { command = "cervello upgrade" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello rollback is owner only"
+tool = "Bash"
+input = { command = "cervello rollback" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello uninstall is owner only"
+tool = "Bash"
+input = { command = "cervello uninstall" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello setup is owner only"
+tool = "Bash"
+input = { command = "cervello setup" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello config is owner only"
+tool = "Bash"
+input = { command = "cervello config" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello where is owner only"
+tool = "Bash"
+input = { command = "cervello where" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello rules is owner only"
+tool = "Bash"
+input = { command = "cervello rules" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello add is owner only"
+tool = "Bash"
+input = { command = "cervello add" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello update is owner only"
+tool = "Bash"
+input = { command = "cervello update" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello remove is owner only"
+tool = "Bash"
+input = { command = "cervello remove" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello sync is owner only"
+tool = "Bash"
+input = { command = "cervello sync" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello repo is owner only"
+tool = "Bash"
+input = { command = "cervello repo" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello connect is owner only"
+tool = "Bash"
+input = { command = "cervello connect" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello preset is owner only"
+tool = "Bash"
+input = { command = "cervello preset" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello agent is owner only"
+tool = "Bash"
+input = { command = "cervello agent" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello lessons is owner only"
+tool = "Bash"
+input = { command = "cervello lessons" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello jobs is owner only"
+tool = "Bash"
+input = { command = "cervello jobs" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello pause is owner only"
+tool = "Bash"
+input = { command = "cervello pause" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello schedule is owner only"
+tool = "Bash"
+input = { command = "cervello schedule" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello ui is owner only"
+tool = "Bash"
+input = { command = "cervello ui" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello pair is owner only"
+tool = "Bash"
+input = { command = "cervello pair" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello review is owner only"
+tool = "Bash"
+input = { command = "cervello review" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello pass is owner only"
+tool = "Bash"
+input = { command = "cervello pass" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello hub is owner only"
+tool = "Bash"
+input = { command = "cervello hub" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello gemini is owner only"
+tool = "Bash"
+input = { command = "cervello gemini" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello inbox is owner only"
+tool = "Bash"
+input = { command = "cervello inbox" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello approve is owner only"
+tool = "Bash"
+input = { command = "cervello approve" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello clean is owner only"
+tool = "Bash"
+input = { command = "cervello clean" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello undo is owner only"
+tool = "Bash"
+input = { command = "cervello undo" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello backup is owner only"
+tool = "Bash"
+input = { command = "cervello backup" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello guard-off is owner only"
+tool = "Bash"
+input = { command = "cervello guard-off" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello test --live is owner only"
+tool = "Bash"
+input = { command = "cervello test --live" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello test --bench is owner only"
+tool = "Bash"
+input = { command = "cervello test --bench" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello phone --public is owner only"
+tool = "Bash"
+input = { command = "cervello phone 5173 --public" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "an owner only verb hidden in sh -c is denied"
+tool = "Bash"
+input = { command = "sh -c 'cervello approve 12'" }
+expect = "deny"
+
+[[case]]
+name = "an owner only verb after another command is denied"
+tool = "Bash"
+input = { command = "ls && cervello sync" }
+expect = "deny"
+
+[[case]]
+name = "an owner only flag with a joined value is denied"
+tool = "Bash"
+input = { command = "cervello test --live=1" }
+expect = "deny"

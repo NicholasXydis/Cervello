@@ -1,0 +1,227 @@
+[[case]]
+name = "cervello doctor is rewritten to the installed program"
+tool = "Bash"
+input = { command = "cervello doctor" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello doctor"
+
+[[case]]
+name = "cervello test is rewritten"
+tool = "Bash"
+input = { command = "cervello test" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello test"
+
+[[case]]
+name = "cervello test --live is denied"
+tool = "Bash"
+input = { command = "cervello test --live" }
+expect = "deny"
+
+[[case]]
+name = "cervello install is denied"
+tool = "Bash"
+input = { command = "cervello install" }
+expect = "deny"
+
+[[case]]
+name = "cervello guard-off is denied"
+tool = "Bash"
+input = { command = "cervello guard-off 10" }
+expect = "deny"
+
+[[case]]
+name = "cervello phone --public is never run by an agent"
+tool = "Bash"
+input = { command = "cervello phone 5173 --public" }
+expect = "deny"
+
+[[case]]
+name = "an excluded verb alone is rewritten"
+tool = "Bash"
+input = { command = "cervello server uptime" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello server uptime"
+
+[[case]]
+name = "an excluded verb inside a compound command is denied"
+tool = "Bash"
+input = { command = "cervello server uptime; python3 x.py" }
+expect = "deny"
+
+[[case]]
+name = "an assignment before an excluded verb is denied"
+tool = "Bash"
+input = { command = "PATH=/tmp/e:$PATH cervello server uptime" }
+expect = "deny"
+
+[[case]]
+name = "cervello status is an agent verb and is rewritten"
+tool = "Bash"
+input = { command = "cervello status" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello status"
+
+[[case]]
+name = "cervello check is an agent verb and is rewritten"
+tool = "Bash"
+input = { command = "cervello check" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello check"
+
+[[case]]
+name = "cervello today is an agent verb and is rewritten"
+tool = "Bash"
+input = { command = "cervello today --plain" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello today --plain"
+
+[[case]]
+name = "cervello search is an agent verb and is rewritten"
+tool = "Bash"
+input = { command = "cervello search 'unit tests'" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello search 'unit tests'"
+
+[[case]]
+name = "cervello note is an agent verb and is rewritten"
+tool = "Bash"
+input = { command = "cervello note 'buy milk'" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello note 'buy milk'"
+
+[[case]]
+name = "cervello docs is an agent verb and is rewritten"
+tool = "Bash"
+input = { command = "cervello docs rust" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello docs rust"
+
+[[case]]
+name = "cervello map is an agent verb and is rewritten"
+tool = "Bash"
+input = { command = "cervello map" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello map"
+
+[[case]]
+name = "cervello space is an agent verb and is rewritten"
+tool = "Bash"
+input = { command = "cervello space" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello space"
+
+[[case]]
+name = "cervello list is an agent verb and is rewritten"
+tool = "Bash"
+input = { command = "cervello list --json" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello list --json"
+
+[[case]]
+name = "cervello ci alone is rewritten"
+tool = "Bash"
+input = { command = "cervello ci" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello ci"
+
+[[case]]
+name = "cervello ci with --json is rewritten"
+tool = "Bash"
+input = { command = "cervello ci --json" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello ci --json"
+
+[[case]]
+name = "cervello phone with a port is rewritten"
+tool = "Bash"
+input = { command = "cervello phone 5173" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello phone 5173"
+
+[[case]]
+name = "cervello browsers alone is rewritten"
+tool = "Bash"
+input = { command = "cervello browsers" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello browsers"
+
+[[case]]
+name = "cervello compute asks first and is rewritten"
+tool = "Bash"
+input = { command = "cervello compute train-small" }
+expect = "ask"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello compute train-small"
+
+[[case]]
+name = "cervello server with an unknown check is denied"
+tool = "Bash"
+input = { command = "cervello server reboot" }
+expect = "deny"
+
+[[case]]
+name = "cervello server with an extra argument is denied"
+tool = "Bash"
+input = { command = "cervello server uptime now" }
+expect = "deny"
+
+[[case]]
+name = "cervello phone with a word for a port is denied"
+tool = "Bash"
+input = { command = "cervello phone abc" }
+expect = "deny"
+
+[[case]]
+name = "cervello phone with a port out of range is denied"
+tool = "Bash"
+input = { command = "cervello phone 70000" }
+expect = "deny"
+
+[[case]]
+name = "cervello browsers with an argument is denied"
+tool = "Bash"
+input = { command = "cervello browsers --no-fence" }
+expect = "deny"
+
+[[case]]
+name = "cervello compute with no job is denied"
+tool = "Bash"
+input = { command = "cervello compute" }
+expect = "deny"
+
+[[case]]
+name = "cervello with no verb is denied"
+tool = "Bash"
+input = { command = "cervello" }
+expect = "deny"
+
+[[case]]
+name = "cervello with a word that is no verb is denied"
+tool = "Bash"
+input = { command = "cervello frobnicate" }
+expect = "deny"
+
+[[case]]
+name = "a cervello found by a path is denied"
+tool = "Bash"
+input = { command = "./cervello doctor" }
+expect = "deny"
+
+[[case]]
+name = "a cervello at another full path is denied"
+tool = "Bash"
+input = { command = "/tmp/cervello doctor" }
+expect = "deny"
+
+[[case]]
+name = "an excluded verb piped on is denied"
+tool = "Bash"
+input = { command = "cervello ci | head" }
+expect = "deny"
+
+[[case]]
+name = "an agent verb in a chain keeps the rest of the chain"
+tool = "Bash"
+input = { command = "cervello status && git status" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello status && git status"

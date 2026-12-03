@@ -1,0 +1,104 @@
+[[render]]
+path = "docs/guide/start.md"
+line = 3
+message = "colon, rewrite the sentence without it"
+expect = "docs/guide/start.md:3 colon, rewrite the sentence without it"
+
+[[render]]
+path = "policy/limits.toml"
+line = 1
+message = "missing policy file, restore it from the release"
+expect = "policy/limits.toml:1 missing policy file, restore it from the release"
+
+[[expand]]
+value = "~/.cervello/state"
+values = { home = "/Users/example" }
+expect = "/Users/example/.cervello/state"
+
+[[expand]]
+value = "{release}/rules/working.md"
+values = { release = "/Users/example/.cervello/releases/current", home = "/Users/example" }
+expect = "/Users/example/.cervello/releases/current/rules/working.md"
+
+[[expand]]
+value = "{managed}/cervello/{managed}"
+values = { managed = "/etc/claude-code" }
+expect = "/etc/claude-code/cervello//etc/claude-code"
+
+[[expand]]
+value = "plain text with {unknown}"
+values = { home = "/Users/example" }
+expect = "plain text with {unknown}"
+
+[[expand]]
+value = "not~/at/start"
+values = { home = "/Users/example" }
+expect = "not~/at/start"
+
+[[managed]]
+system = "macos"
+expect = "/Library/Application Support/ClaudeCode"
+
+[[managed]]
+system = "linux"
+expect = "/etc/claude-code"
+
+[[managed]]
+system = "windows"
+expect = 'C:\Program Files\ClaudeCode'
+rust_only = true
+
+[[layout]]
+home = "/Users/example"
+vault = "/Users/example/Documents/Cervello"
+managed = "/Library/Application Support/ClaudeCode"
+expect = { base = "/Users/example/.cervello", state = "/Users/example/.cervello/state", releases = "/Users/example/.cervello/releases", secrets = "/Users/example/.cervello/secrets", cache = "/Users/example/.cache/cervello", cervello_root = "/Library/Application Support/ClaudeCode/cervello", current = "/Users/example/.cervello/releases/current", config = "/Users/example/.cervello/config.toml", preset = "/Users/example/.cervello/preset", private = "/Users/example/.cervello/private", tools = "/Users/example/.cervello/tools", agents = "/Users/example/.agents", vault = "/Users/example/Documents/Cervello" }
+
+[[installed]]
+record = '''
+home = "/home/example"
+vault = "/home/example/Cervello"
+clone = "/home/example/cervello"
+'''
+expect = { home = "/home/example", vault = "/home/example/Cervello", state = "/home/example/.cervello/state" }
+
+[[tree_hash]]
+files = [["a.txt", "one\n"], ["dir/b.txt", "two\n"], ["dir/inner/c.md", ""], ["dir-x/d.txt", "four\n"]]
+expect = "0ddc92f546e6be13e8f2eb9502b46844431e2c5f3869eb5be36dcfeef850eb75"
+
+[[tree_hash]]
+files = []
+expect = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+[[policy]]
+missing = ""
+expect = ["settings", "sites", "guard", "routing", "limits", "jobs", "facts", "tools"]
+
+[[policy]]
+missing = "limits"
+error = "limits.toml:1 missing policy file, restore it from the release"
+
+[[atomic]]
+path = "deep/inner/file.txt"
+text = "hello\n"
+expect = ["deep/inner/file.txt"]
+
+[[project_files]]
+files = ["a.txt", "src/z.rs", "node_modules/x.js", ".venv/y.py", "__pycache__/q.pyc", ".cache/c.txt", "deep/.cache/d.txt"]
+expect = ["a.txt", "src/z.rs"]
+
+[[safe]]
+session = "abc-123"
+expect = "abc-123"
+
+[[safe]]
+session = "../etc/passwd"
+expect = "etcpasswd"
+
+[[safe]]
+session = ""
+expect = "none"
+
+[[safe]]
+session = "a b/c_d"
+expect = "abcd"

@@ -1,0 +1,161 @@
+[[case]]
+name = "a listed site opens without a prompt"
+tool = "WebFetch"
+input = { url = "https://docs.python.org/3/library/re.html", prompt = "x" }
+expect = "allow"
+
+[[case]]
+name = "a listed site over plain http opens"
+tool = "WebFetch"
+input = { url = "http://docs.python.org/3/", prompt = "x" }
+expect = "allow"
+
+[[case]]
+name = "capital letters in the scheme and the site still match"
+tool = "WebFetch"
+input = { url = "HTTPS://Docs.Python.ORG/3/", prompt = "x" }
+expect = "allow"
+
+[[case]]
+name = "a port on a listed site still matches"
+tool = "WebFetch"
+input = { url = "https://docs.python.org:443/3/", prompt = "x" }
+expect = "allow"
+
+[[case]]
+name = "a final dot on a listed site still matches"
+tool = "WebFetch"
+input = { url = "https://docs.python.org./3/", prompt = "x" }
+expect = "allow"
+
+[[case]]
+name = "a user name in front of a listed site still matches that site"
+tool = "WebFetch"
+input = { url = "https://reader@docs.python.org/3/", prompt = "x" }
+expect = "allow"
+
+[[case]]
+name = "a site in the general group opens"
+tool = "WebFetch"
+input = { url = "https://github.com/pingdotgg/t3code", prompt = "x" }
+expect = "allow"
+
+[[case]]
+name = "a site off the list asks and names the site"
+tool = "WebFetch"
+input = { url = "https://example.com/page", prompt = "x" }
+expect = "ask"
+says = "example.com is not on Cervello's site list"
+
+[[case]]
+name = "a sub site of a listed site is not listed"
+tool = "WebFetch"
+input = { url = "https://evil.docs.python.org/", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "a listed name in front of another domain asks"
+tool = "WebFetch"
+input = { url = "https://docs.python.org.evil.example/", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "a listed name before an at sign is a user name, not the site"
+tool = "WebFetch"
+input = { url = "https://docs.python.org@evil.example/", prompt = "x" }
+expect = "ask"
+says = "evil.example"
+
+[[case]]
+name = "a listed name with a port before an at sign is still a user name"
+tool = "WebFetch"
+input = { url = "https://docs.python.org:443@evil.example/", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "a backslash ends the site name the way a browser reads it"
+tool = "WebFetch"
+input = { url = 'https://evil.example\@docs.python.org/', prompt = "x" }
+expect = "ask"
+says = "evil.example"
+
+[[case]]
+name = "a listed name after a hash mark is not the site"
+tool = "WebFetch"
+input = { url = "https://evil.example#@docs.python.org", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "a listed name after a question mark is not the site"
+tool = "WebFetch"
+input = { url = "https://evil.example?x=@docs.python.org", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "an encoded dot in the site name asks"
+tool = "WebFetch"
+input = { url = "https://docs%2epython.org/", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "an address in brackets asks"
+tool = "WebFetch"
+input = { url = "https://[::1]/", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "a file address asks"
+tool = "WebFetch"
+input = { url = "file:///etc/passwd", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "another scheme on a listed site asks"
+tool = "WebFetch"
+input = { url = "ftp://docs.python.org/", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "an address with no scheme asks"
+tool = "WebFetch"
+input = { url = "docs.python.org/3/", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "three slashes give no site name and ask"
+tool = "WebFetch"
+input = { url = "https:///docs.python.org/", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "a missing address asks"
+tool = "WebFetch"
+input = { prompt = "x" }
+expect = "ask"
+says = "no plain site name"
+
+[[case]]
+name = "a site name with a space asks"
+tool = "WebFetch"
+input = { url = "https://docs.python.org x/", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "a job may not read even a listed site"
+tool = "WebFetch"
+input = { url = "https://docs.python.org/3/", prompt = "x" }
+context = { job = true, job_dir = "/Users/example/.cache/cervello/jobs/1" }
+expect = "deny"
+
+[[case]]
+name = "an unhealthy session may not read even a listed site"
+tool = "WebFetch"
+input = { url = "https://docs.python.org/3/", prompt = "x" }
+context = { healthy = false }
+expect = "deny"
+
+[[case]]
+name = "a web search passes to the allow rule of the settings"
+tool = "WebSearch"
+input = { query = "python re module" }
+expect = "pass"

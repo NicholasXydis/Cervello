@@ -1,0 +1,21 @@
+[[case]]
+quote = "Spaced practice beats massed practice"
+page = 1
+found = true
+
+[[case]]
+quote = "students who test themselves remember more a week later"
+page = 2
+found = true
+
+[[case]]
+quote = "Retrieval practice works better than rereading"
+page = 1
+found = false
+elsewhere = [2]
+
+[[case]]
+quote = "Sleep is the only thing that matters"
+page = 2
+found = false
+elsewhere = []

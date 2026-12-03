@@ -1,0 +1,13 @@
+[[case]]
+tree = "good"
+expect = []
+
+[[case]]
+tree = "bad"
+expect = [
+  "docs/PLAN.md:3 plan section 3 does not exist",
+  "docs/PLAN.md:3 catalog section 9 does not exist",
+  "docs/CATALOG.md:3 plan section 7 does not exist",
+  "AGENTS.md:1 plan section 4 does not exist",
+  "AGENTS.md:2 catalog section 5 does not exist",
+]

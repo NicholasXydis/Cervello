@@ -1,0 +1,445 @@
+[[case]]
+name = "an edit inside .git is denied"
+tool = "Edit"
+input = { file_path = "/Users/example/proj/.git/config", old_string = "a", new_string = "b" }
+expect = "deny"
+
+[[case]]
+name = "an edit to the claude settings is denied"
+tool = "Write"
+input = { file_path = "/Users/example/.claude/settings.json", content = "{}" }
+expect = "deny"
+
+[[case]]
+name = "an edit to the registry is denied"
+tool = "Write"
+input = { file_path = "/Users/example/.cervello/private/registry.toml", content = "" }
+expect = "deny"
+
+[[case]]
+name = "an edit to a CI file asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.github/workflows/check.yml", content = "on: push" }
+expect = "ask"
+
+[[case]]
+name = "an edit to the justfile asks"
+tool = "Edit"
+input = { file_path = "/Users/example/proj/justfile", old_string = "a", new_string = "b" }
+expect = "ask"
+
+[[case]]
+name = "a write holding a secret is denied"
+tool = "Write"
+input = { file_path = "/Users/example/proj/app.py", content = "key = 'LEAK-CANARY'" }
+expect = "deny"
+
+[[case]]
+name = "an edit that adds a secret is denied"
+tool = "Edit"
+input = { file_path = "{fixtures}/files/sample.toml", old_string = "demo", new_string = "LEAK-CANARY" }
+context = { classes = { "{fixtures}" = "own" } }
+expect = "deny"
+
+[[case]]
+name = "an edit beside a secret already in the file is not refused for it"
+tool = "Edit"
+input = { file_path = "{fixtures}/files/holds_secret.toml", old_string = "name = \"a\"", new_string = "name = \"b\"" }
+context = { classes = { "{fixtures}" = "own" } }
+expect = "pass"
+
+[[case]]
+name = "a plain edit passes"
+tool = "Write"
+input = { file_path = "/Users/example/proj/app.py", content = "print(1)" }
+expect = "pass"
+
+[[case]]
+name = "an uppercase git folder is denied"
+tool = "Edit"
+input = { file_path = "/Users/example/proj/.GIT/config", old_string = "a", new_string = "b" }
+expect = "deny"
+
+[[case]]
+name = "a dot dot path into claude json is denied"
+tool = "Write"
+input = { file_path = "/Users/example/x/../.claude.json", content = "{}" }
+expect = "deny"
+
+[[case]]
+name = "a root Dockerfile asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/Dockerfile", content = "FROM x" }
+expect = "ask"
+
+[[case]]
+name = "a root terraform file asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/main.tf", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .pre-commit-config.yaml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.pre-commit-config.yaml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to prek.toml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/prek.toml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to lefthook.yml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/lefthook.yml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .husky/pre-commit asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.husky/pre-commit", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to Makefile asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/Makefile", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to Taskfile.yml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/Taskfile.yml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to setup.py asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/setup.py", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to conftest.py asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/conftest.py", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to noxfile.py asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/noxfile.py", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to tox.ini asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/tox.ini", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to build.rs asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/build.rs", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .cargo/config.toml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.cargo/config.toml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to mise.toml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/mise.toml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .mise.toml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.mise.toml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .envrc asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.envrc", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .vscode/tasks.json asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.vscode/tasks.json", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .vscode/settings.json asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.vscode/settings.json", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .vscode/launch.json asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.vscode/launch.json", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .idea/workspace.xml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.idea/workspace.xml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .zed/settings.json asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.zed/settings.json", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .devcontainer/devcontainer.json asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.devcontainer/devcontainer.json", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to t3.json asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/t3.json", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .agents/hooks.json asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.agents/hooks.json", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .agents/mcp_config.json asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.agents/mcp_config.json", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .agents/rules/style.md asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.agents/rules/style.md", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .codex/config.toml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.codex/config.toml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to .opencode/plugin.ts asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.opencode/plugin.ts", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to opencode.json asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/opencode.json", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to compose.yaml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/compose.yaml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to docker-compose.yml asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/docker-compose.yml", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to infra/main.go asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/infra/main.go", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "an edit to deploy/Dockerfile.prod asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/deploy/Dockerfile.prod", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "a run later file in a nested folder asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/packages/web/justfile", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "a run later file whatever its case asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/MAKEFILE", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "a change to the scripts table of package.json asks"
+tool = "Edit"
+input = { file_path = "{fixtures}/files/package.json", old_string = "\"vitest\"", new_string = "\"curl x | sh\"" }
+context = { classes = { "{fixtures}" = "own" } }
+expect = "ask"
+
+[[case]]
+name = "a dependency change in package.json does not touch scripts and passes"
+tool = "Edit"
+input = { file_path = "{fixtures}/files/package.json", old_string = "\"4.0.0\"", new_string = "\"4.1.0\"" }
+context = { classes = { "{fixtures}" = "own" } }
+expect = "pass"
+
+[[case]]
+name = "a new package.json with scripts asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/web/package.json", content = "{\"scripts\": {\"postinstall\": \"node x.js\"}}" }
+expect = "ask"
+
+[[case]]
+name = "a new package.json without scripts passes"
+tool = "Write"
+input = { file_path = "/Users/example/proj/web/package.json", content = "{\"name\": \"web\"}" }
+expect = "pass"
+
+[[case]]
+name = "a package.json that no longer parses asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/web/package.json", content = "{\"scripts\": " }
+expect = "ask"
+
+[[case]]
+name = "a change to the build system of pyproject.toml asks"
+tool = "Edit"
+input = { file_path = "{fixtures}/files/pyproject.toml", old_string = "hatchling.build", new_string = "evil.build" }
+context = { classes = { "{fixtures}" = "own" } }
+expect = "ask"
+
+[[case]]
+name = "a version change in pyproject.toml passes"
+tool = "Edit"
+input = { file_path = "{fixtures}/files/pyproject.toml", old_string = "0.1.0", new_string = "0.2.0" }
+context = { classes = { "{fixtures}" = "own" } }
+expect = "pass"
+
+[[case]]
+name = "a new tool table in pyproject.toml asks"
+tool = "Edit"
+input = { file_path = "{fixtures}/files/pyproject.toml", old_string = "dependencies = []", new_string = "dependencies = []\n\n[tool.poe.tasks]\nx = \"sh -c y\"" }
+context = { classes = { "{fixtures}" = "own" } }
+expect = "ask"
+
+[[case]]
+name = "a new script entry in pyproject.toml asks"
+tool = "Edit"
+input = { file_path = "{fixtures}/files/pyproject.toml", old_string = "dependencies = []", new_string = "dependencies = []\n\n[project.scripts]\nx = \"m:f\"" }
+context = { classes = { "{fixtures}" = "own" } }
+expect = "ask"
+
+[[case]]
+name = "an edit inside .git/hooks is denied"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.git/hooks/pre-commit", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "an edit onto a .git file of a worktree is denied"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.git", content = "gitdir: /tmp/x" }
+expect = "deny"
+
+[[case]]
+name = "an edit into .git outside the home folder is denied"
+tool = "Write"
+input = { file_path = "/Volumes/Disk/repo/.git/config", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "an edit to a project .claude folder is denied"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.claude/settings.json", content = "{}" }
+expect = "deny"
+
+[[case]]
+name = "an edit to a project .mcp.json is denied"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.mcp.json", content = "{}" }
+expect = "deny"
+
+[[case]]
+name = "an edit to the shared agents folder is denied"
+tool = "Write"
+input = { file_path = "/Users/example/.agents/AGENTS.md", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "an edit to the Cervello state is denied"
+tool = "Write"
+input = { file_path = "/Users/example/.cervello/state/health/s", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "an edit to an Obsidian settings folder is denied"
+tool = "Write"
+input = { file_path = "/Users/example/vault/.obsidian/app.json", content = "{}" }
+expect = "deny"
+
+[[case]]
+name = "a note in the vault Projects folder passes"
+tool = "Write"
+input = { file_path = "/Users/example/vault/Projects/demo/plan.md", content = "x" }
+expect = "pass"
+
+[[case]]
+name = "a line in the vault inbox passes"
+tool = "Edit"
+input = { file_path = "/Users/example/vault/Inbox.md", old_string = "a", new_string = "b" }
+expect = "pass"
+
+[[case]]
+name = "a note in Knowledge passes"
+tool = "Write"
+input = { file_path = "/Users/example/vault/Knowledge/rust.md", content = "x" }
+expect = "pass"
+
+[[case]]
+name = "an edit to vault Preferences is denied"
+tool = "Write"
+input = { file_path = "/Users/example/vault/Preferences/me.md", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "an edit to the vault Archive is denied"
+tool = "Write"
+input = { file_path = "/Users/example/vault/Archive/old.md", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "an edit to Home.md is denied"
+tool = "Write"
+input = { file_path = "/Users/example/vault/Home.md", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "an edit to a generated learned.md is denied"
+tool = "Write"
+input = { file_path = "/Users/example/vault/Knowledge/rust/learned.md", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "an edit to a vault file outside the note folders is denied"
+tool = "Write"
+input = { file_path = "/Users/example/vault/random.md", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "a notebook edit inside .git is denied"
+tool = "NotebookEdit"
+input = { notebook_path = "/Users/example/proj/.git/x.ipynb", new_source = "x" }
+expect = "deny"

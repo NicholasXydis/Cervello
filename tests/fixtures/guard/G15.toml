@@ -1,0 +1,95 @@
+[[case]]
+name = "a read of package-lock.json is refused and names npm"
+tool = "Read"
+input = { file_path = "/Users/example/proj/package-lock.json" }
+expect = "deny"
+says = "npm ls"
+
+[[case]]
+name = "a read of Cargo.lock names cargo tree"
+tool = "Read"
+input = { file_path = "/Users/example/proj/Cargo.lock" }
+expect = "deny"
+says = "cargo tree"
+
+[[case]]
+name = "a read of uv.lock names uv tree"
+tool = "Read"
+input = { file_path = "/Users/example/proj/uv.lock" }
+expect = "deny"
+says = "uv tree"
+
+[[case]]
+name = "a read of a minified file is refused"
+tool = "Read"
+input = { file_path = "/Users/example/proj/public/app.min.js" }
+expect = "deny"
+says = "source"
+
+[[case]]
+name = "a read inside node_modules is refused"
+tool = "Read"
+input = { file_path = "/Users/example/proj/node_modules/left-pad/index.js" }
+expect = "deny"
+says = "node_modules"
+
+[[case]]
+name = "a read inside a build folder is refused"
+tool = "Read"
+input = { file_path = "/Users/example/proj/dist/app.js" }
+expect = "deny"
+says = "source"
+
+[[case]]
+name = "a read inside target is refused"
+tool = "Read"
+input = { file_path = "/Users/example/proj/target/debug/build/out.rs" }
+expect = "deny"
+
+[[case]]
+name = "a read of a binary file is refused"
+tool = "Read"
+input = { file_path = "/Users/example/proj/release.zip" }
+expect = "deny"
+
+[[case]]
+name = "a read of a lockfile is refused whatever its case"
+tool = "Read"
+input = { file_path = "/Users/example/proj/CARGO.LOCK" }
+expect = "deny"
+
+[[case]]
+name = "a read of an image passes"
+tool = "Read"
+input = { file_path = "/Users/example/proj/screen.png" }
+expect = "pass"
+
+[[case]]
+name = "a read of a PDF passes"
+tool = "Read"
+input = { file_path = "/Users/example/proj/paper.pdf" }
+expect = "pass"
+
+[[case]]
+name = "a read of source passes"
+tool = "Read"
+input = { file_path = "/Users/example/proj/src/app.ts" }
+expect = "pass"
+
+[[case]]
+name = "a read of build.rs passes"
+tool = "Read"
+input = { file_path = "/Users/example/proj/build.rs" }
+expect = "pass"
+
+[[case]]
+name = "a read of a file named like a folder passes"
+tool = "Read"
+input = { file_path = "/Users/example/proj/docs/build.md" }
+expect = "pass"
+
+[[case]]
+name = "a Grep inside node_modules is not a read and passes"
+tool = "Grep"
+input = { pattern = "x", path = "/Users/example/proj/node_modules" }
+expect = "pass"

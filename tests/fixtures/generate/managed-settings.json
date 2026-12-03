@@ -1,0 +1,374 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(//**/.git/**)",
+      "Edit(//**/.obsidian/**)",
+      "Edit(//Users/example/.cervello/**)",
+      "Edit(//Users/example/.agents/**)",
+      "Edit(//Users/example/.claude/**)",
+      "Edit(//Users/example/.claude.json)",
+      "Edit(//**/.claude/**)",
+      "Edit(//**/.mcp.json)",
+      "Edit(//Users/example/vault/Preferences/**)",
+      "Edit(//Users/example/vault/Archive/**)",
+      "Edit(//Users/example/vault/Home.md)",
+      "Edit(//Users/example/vault/**/learned.md)",
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(//Users/example/.ssh/**)",
+      "Read(//Users/example/.cervello/secrets/**)",
+      "Read(//Users/example/.cargo/credentials*)",
+      "Read(//Users/example/.kube/**)",
+      "Read(//Users/example/.azure/**)",
+      "Read(//Users/example/.gnupg/**)",
+      "Read(//Users/example/.op/**)",
+      "Read(//Users/example/.config/op/**)",
+      "Read(//Users/example/.config/.op/**)",
+      "Read(//Users/example/Library/Group Containers/2BUA8C4S2C.com.1password/**)",
+      "Read(//Users/example/Library/Application Support/Bitwarden/**)",
+      "Read(//Users/example/Library/Application Support/Bitwarden CLI/**)",
+      "Read(//Users/example/Library/Containers/com.bitwarden.desktop/**)",
+      "Read(//Users/example/vault/Archive/**)",
+      "Read(//Users/example/Library/Keychains/**)",
+      "Read(//Users/example/Library/Application Support/GitHub Desktop/**)",
+      "Read(//Users/example/.config/gh/**)",
+      "Read(//Users/example/.wrangler/**)",
+      "Read(//Users/example/Library/Preferences/.wrangler/**)",
+      "Read(//Users/example/.netlify/**)",
+      "Read(//Users/example/.vercel/**)",
+      "Read(//Users/example/.aws/**)",
+      "Read(//Users/example/.config/gcloud/**)",
+      "Read(//Users/example/.docker/**)",
+      "Read(//Library/Tailscale/**)",
+      "Read(//Users/example/Library/Application Support/Google/Chrome/**)",
+      "Read(//Users/example/Library/Application Support/Chromium/**)",
+      "Read(//Users/example/Library/Application Support/Firefox/**)",
+      "Read(//Users/example/Library/Application Support/BraveSoftware/**)",
+      "Read(//Users/example/Library/Application Support/Arc/**)",
+      "Read(//Users/example/Library/Application Support/Microsoft Edge/**)",
+      "Read(//Users/example/Library/Application Support/Vivaldi/**)",
+      "Read(//Users/example/Library/Application Support/com.operasoftware.Opera/**)",
+      "Read(//Users/example/Library/Application Support/zen/**)",
+      "Read(//Users/example/Library/Application Support/Orion/**)",
+      "Read(//Users/example/Library/Safari/**)",
+      "Read(//Users/example/Library/Containers/com.apple.Safari/**)",
+      "Read(//Users/example/Library/Cookies/**)",
+      "Read(//Users/example/Library/HTTPStorages/**)",
+      "Read(//Users/example/.npmrc)",
+      "Read(//Users/example/.pypirc)",
+      "Read(//Users/example/.netrc)",
+      "Read(//Users/example/.git-credentials)",
+      "Read(//Users/example/.claude.json)",
+      "Read(//Users/example/.claude/.credentials.json)",
+      "Read(//Users/example/Library/Application Support/Claude/claude_desktop_config.json)",
+      "Agent(model:haiku)",
+      "Agent(claude-code-guide)"
+    ],
+    "allow": [
+      "WebSearch",
+      "Bash(cervello ci *)",
+      "Bash(cervello server *)",
+      "Bash(cervello phone *)",
+      "Bash(cervello browsers *)",
+      "Bash(cervello compute *)"
+    ],
+    "additionalDirectories": [
+      "/Users/example/vault"
+    ],
+    "disableBypassPermissionsMode": "disable",
+    "defaultMode": "auto"
+  },
+  "allowManagedHooksOnly": true,
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "cervello ci *",
+      "cervello server *",
+      "cervello phone *",
+      "cervello browsers *",
+      "cervello compute *"
+    ],
+    "filesystem": {
+      "denyWrite": [
+        "/**/.git/**",
+        "/**/.obsidian/**",
+        "/Users/example/.cervello/**",
+        "/Users/example/.agents/**",
+        "/Users/example/.claude/**",
+        "/Users/example/.claude.json",
+        "/**/.claude/**",
+        "/**/.mcp.json",
+        "/Users/example/vault/Preferences/**",
+        "/Users/example/vault/Archive/**",
+        "/Users/example/vault/Home.md",
+        "/Users/example/vault/**/learned.md"
+      ],
+      "allowWrite": [
+        "/Users/example/vault",
+        "/Users/example/.cache/cervello"
+      ],
+      "denyRead": [
+        "/**/.env",
+        "/**/.env.*",
+        "/Users/example/.ssh",
+        "/Users/example/.cervello/secrets",
+        "/Users/example/.cargo/credentials*",
+        "/Users/example/.kube",
+        "/Users/example/.azure",
+        "/Users/example/.gnupg",
+        "/Users/example/.op",
+        "/Users/example/.config/op",
+        "/Users/example/.config/.op",
+        "/Users/example/Library/Group Containers/2BUA8C4S2C.com.1password",
+        "/Users/example/Library/Application Support/Bitwarden",
+        "/Users/example/Library/Application Support/Bitwarden CLI",
+        "/Users/example/Library/Containers/com.bitwarden.desktop",
+        "/Users/example/vault/Archive",
+        "/Users/example/Library/Keychains",
+        "/Users/example/Library/Application Support/GitHub Desktop",
+        "/Users/example/.config/gh",
+        "/Users/example/.wrangler",
+        "/Users/example/Library/Preferences/.wrangler",
+        "/Users/example/.netlify",
+        "/Users/example/.vercel",
+        "/Users/example/.aws",
+        "/Users/example/.config/gcloud",
+        "/Users/example/.docker",
+        "/Library/Tailscale",
+        "/Users/example/Library/Application Support/Google/Chrome",
+        "/Users/example/Library/Application Support/Chromium",
+        "/Users/example/Library/Application Support/Firefox",
+        "/Users/example/Library/Application Support/BraveSoftware",
+        "/Users/example/Library/Application Support/Arc",
+        "/Users/example/Library/Application Support/Microsoft Edge",
+        "/Users/example/Library/Application Support/Vivaldi",
+        "/Users/example/Library/Application Support/com.operasoftware.Opera",
+        "/Users/example/Library/Application Support/zen",
+        "/Users/example/Library/Application Support/Orion",
+        "/Users/example/Library/Safari",
+        "/Users/example/Library/Containers/com.apple.Safari",
+        "/Users/example/Library/Cookies",
+        "/Users/example/Library/HTTPStorages",
+        "/Users/example/.npmrc",
+        "/Users/example/.pypirc",
+        "/Users/example/.netrc",
+        "/Users/example/.git-credentials",
+        "/Users/example/.claude.json",
+        "/Users/example/.claude/.credentials.json",
+        "/Users/example/Library/Application Support/Claude/claude_desktop_config.json"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "registry.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "crates.io",
+        "index.crates.io",
+        "static.crates.io",
+        "static.rust-lang.org",
+        "proxy.golang.org",
+        "sum.golang.org",
+        "repo.maven.apache.org",
+        "repo1.maven.org",
+        "api.nuget.org",
+        "nodejs.org",
+        "mise-versions.jdx.dev",
+        "mise-java.jdx.dev",
+        "dl.google.com",
+        "releases.astral.sh",
+        "github.com",
+        "release-assets.githubusercontent.com"
+      ],
+      "allowLocalBinding": true,
+      "strictAllowlist": true
+    }
+  },
+  "forceLoginMethod": "claudeai",
+  "availableModels": [
+    "opus",
+    "sonnet",
+    "fable"
+  ],
+  "model": "opus[1m]",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "high"
+    }
+  },
+  "autoCompactWindow": 1000000,
+  "env": {
+    "DISABLE_AUTOUPDATER": "1",
+    "GIT_OPTIONAL_LOCKS": "0",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "npm_config_cache": "/Users/example/.cache/cervello/npm",
+    "UV_CACHE_DIR": "/Users/example/.cache/cervello/uv",
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-sonnet-5-5"
+  },
+  "attribution": false,
+  "bashOutputMaxChars": 8000,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Library/Application Support/ClaudeCode/cervello/bin/cervello-guard",
+            "args": [],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "args": [
+              "-I",
+              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "args": [
+              "-I",
+              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "args": [
+              "-I",
+              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "args": [
+              "-I",
+              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "args": [
+              "-I",
+              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "args": [
+              "-I",
+              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "args": [
+              "-I",
+              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "args": [
+              "-I",
+              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Library/Application Support/ClaudeCode/cervello/python/bin/python3",
+            "args": [
+              "-I",
+              "/Users/example/.cervello/releases/current/src/cervello/dispatcher/main.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "\"/Library/Application Support/ClaudeCode/cervello/python/bin/python3\" -I \"/Users/example/.cervello/releases/current/src/cervello/statusline.py\""
+  }
+}

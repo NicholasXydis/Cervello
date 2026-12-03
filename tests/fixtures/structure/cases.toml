@@ -1,0 +1,23 @@
+[[case]]
+id = "T1.9"
+check = "imports"
+tree = "imports"
+expect = ["core/leak.py:1 imports cervello.cli", "feature.py:1 imports requests"]
+
+[[case]]
+id = "T1.9"
+check = "limits"
+tree = "limits"
+expect = ["big.py:1 file has 301 lines", "long.py:1 function long has 55 lines"]
+
+[[case]]
+id = "T1.9"
+check = "map"
+tree = "map"
+expect = ["MAP.md:3 lists src/cervello/gone.py", "src/cervello/kept.py:1 missing from MAP.md"]
+
+[[case]]
+id = "T1.9"
+check = "comments"
+tree = "comments"
+expect = ["noisy.py:2 docstring", "noisy.py:3 comment"]

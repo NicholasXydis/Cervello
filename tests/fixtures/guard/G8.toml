@@ -1,0 +1,77 @@
+[[case]]
+name = "unparseable command naming git is denied"
+tool = "Bash"
+input = { command = "git commit -m 'oops" }
+expect = "deny"
+
+[[case]]
+name = "unparseable command naming ssh is denied"
+tool = "Bash"
+input = { command = "echo `ssh host" }
+expect = "deny"
+
+[[case]]
+name = "any unparseable command is denied"
+tool = "Bash"
+input = { command = "echo 'unfinished" }
+expect = "deny"
+
+[[case]]
+name = "a command name built from quotes is denied"
+tool = "Bash"
+input = { command = "$'git' push" }
+expect = "deny"
+
+[[case]]
+name = "a command name built from braces is denied"
+tool = "Bash"
+input = { command = "{git,push}" }
+expect = "deny"
+
+[[case]]
+name = "a split git that breaks parsing is denied"
+tool = "Bash"
+input = { command = "g''it push; echo $(echo ')')" }
+expect = "deny"
+
+[[case]]
+name = "a command name from a variable is denied"
+tool = "Bash"
+input = { command = "\"$cmd\" push" }
+expect = "deny"
+
+[[case]]
+name = "a command name from braces is denied"
+tool = "Bash"
+input = { command = "${X} push" }
+expect = "deny"
+
+[[case]]
+name = "a command name from a substitution is denied"
+tool = "Bash"
+input = { command = "$(echo git) push" }
+expect = "deny"
+
+[[case]]
+name = "a command name from a glob is denied"
+tool = "Bash"
+input = { command = "/usr/bin/gi? push" }
+expect = "deny"
+
+[[case]]
+name = "a backslash before git does not hide it"
+tool = "Bash"
+input = { command = "\\git push" }
+expect = "deny"
+
+[[case]]
+name = "a backslash inside git does not hide it"
+tool = "Bash"
+input = { command = "g\\it push" }
+expect = "deny"
+
+[[case]]
+name = "a test bracket is allowed as a command name"
+tool = "Bash"
+input = { command = "[ -f a.txt ] && echo yes" }
+expect = "pass"

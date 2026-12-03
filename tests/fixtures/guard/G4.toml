@@ -1,0 +1,263 @@
+[[case]]
+name = "git status passes"
+tool = "Bash"
+input = { command = "git status --short" }
+expect = "pass"
+
+[[case]]
+name = "git log and diff pass"
+tool = "Bash"
+input = { command = "git log --oneline -5 && git diff HEAD~1" }
+expect = "pass"
+
+[[case]]
+name = "git branch list passes"
+tool = "Bash"
+input = { command = "git branch -a" }
+expect = "pass"
+
+[[case]]
+name = "git remote -v passes"
+tool = "Bash"
+input = { command = "git remote -v" }
+expect = "pass"
+
+[[case]]
+name = "git commit is denied"
+tool = "Bash"
+input = { command = "git commit -am done" }
+expect = "deny"
+
+[[case]]
+name = "git branch create is denied"
+tool = "Bash"
+input = { command = "git branch feature" }
+expect = "deny"
+
+[[case]]
+name = "git global options are denied"
+tool = "Bash"
+input = { command = "git -C ../other status" }
+expect = "deny"
+
+[[case]]
+name = "git diff with an output file is denied"
+tool = "Bash"
+input = { command = "git diff --output=patch.txt" }
+expect = "deny"
+
+[[case]]
+name = "git remote add is denied"
+tool = "Bash"
+input = { command = "git remote add origin https://example.com/x.git" }
+expect = "deny"
+
+[[case]]
+name = "git through a full path is denied"
+tool = "Bash"
+input = { command = "/usr/bin/git push" }
+expect = "deny"
+
+[[case]]
+name = "bare git fed by xargs is denied"
+tool = "Bash"
+input = { command = "echo push | xargs git" }
+expect = "deny"
+
+[[case]]
+name = "git status with joined short flags passes"
+tool = "Bash"
+input = { command = "git status -sb" }
+expect = "pass"
+
+[[case]]
+name = "git log with a count flag passes"
+tool = "Bash"
+input = { command = "git log -5 --oneline" }
+expect = "pass"
+
+[[case]]
+name = "git log with -n and a value passes"
+tool = "Bash"
+input = { command = "git log -n 3 --format='%h %s'" }
+expect = "pass"
+
+[[case]]
+name = "git show with a revision and stat passes"
+tool = "Bash"
+input = { command = "git show HEAD~1 --stat" }
+expect = "pass"
+
+[[case]]
+name = "git config --get passes"
+tool = "Bash"
+input = { command = "git config --get user.name" }
+expect = "pass"
+
+[[case]]
+name = "git config that sets a value is denied"
+tool = "Bash"
+input = { command = "git config user.name x" }
+expect = "deny"
+
+[[case]]
+name = "git config --get-all is not on the list"
+tool = "Bash"
+input = { command = "git config --get-all user.name" }
+expect = "deny"
+
+[[case]]
+name = "git branch --list with a pattern passes"
+tool = "Bash"
+input = { command = "git branch --list 'feat*'" }
+expect = "pass"
+
+[[case]]
+name = "git branch -vv passes"
+tool = "Bash"
+input = { command = "git branch -vv" }
+expect = "pass"
+
+[[case]]
+name = "git branch -a with a name is denied"
+tool = "Bash"
+input = { command = "git branch -a feature" }
+expect = "deny"
+
+[[case]]
+name = "git remote with no -v is denied"
+tool = "Bash"
+input = { command = "git remote" }
+expect = "deny"
+
+[[case]]
+name = "git cat-file -p passes"
+tool = "Bash"
+input = { command = "git cat-file -p HEAD" }
+expect = "pass"
+
+[[case]]
+name = "git cat-file --textconv is denied"
+tool = "Bash"
+input = { command = "git cat-file --textconv HEAD:a.txt" }
+expect = "deny"
+
+[[case]]
+name = "a shortened --output flag is denied"
+tool = "Bash"
+input = { command = "git diff --out=patch.txt" }
+expect = "deny"
+
+[[case]]
+name = "git diff --ext-diff is denied"
+tool = "Bash"
+input = { command = "git diff --ext-diff" }
+expect = "deny"
+
+[[case]]
+name = "git grep -O is denied"
+tool = "Bash"
+input = { command = "git grep -O vim foo" }
+expect = "deny"
+
+[[case]]
+name = "git grep --open-files-in-pager is denied"
+tool = "Bash"
+input = { command = "git grep --open-files-in-pager=vim foo" }
+expect = "deny"
+
+[[case]]
+name = "git with --no-pager in front is a global option and is denied"
+tool = "Bash"
+input = { command = "git --no-pager log" }
+expect = "deny"
+
+[[case]]
+name = "git with -c in front is denied"
+tool = "Bash"
+input = { command = "git -c core.pager=x log" }
+expect = "deny"
+
+[[case]]
+name = "an assignment in front of git is denied"
+tool = "Bash"
+input = { command = "GIT_EXTERNAL_DIFF=x git diff" }
+expect = "deny"
+
+[[case]]
+name = "env with an assignment in front of git is denied"
+tool = "Bash"
+input = { command = "env GIT_PAGER=x git log" }
+expect = "deny"
+
+[[case]]
+name = "git with no subcommand is denied"
+tool = "Bash"
+input = { command = "git" }
+expect = "deny"
+
+[[case]]
+name = "a joined short flag hiding an unknown letter is denied"
+tool = "Bash"
+input = { command = "git status -sO" }
+expect = "deny"
+
+[[case]]
+name = "a value flag that joins its value passes"
+tool = "Bash"
+input = { command = "git diff -U5" }
+expect = "pass"
+
+[[case]]
+name = "paths after a double dash pass"
+tool = "Bash"
+input = { command = "git log -- --output" }
+expect = "pass"
+
+[[case]]
+name = "git rev-parse --show-toplevel passes"
+tool = "Bash"
+input = { command = "git rev-parse --show-toplevel" }
+expect = "pass"
+
+[[case]]
+name = "git ls-files --others --exclude-standard passes"
+tool = "Bash"
+input = { command = "git ls-files --others --exclude-standard" }
+expect = "pass"
+
+[[case]]
+name = "git describe --tags --always passes"
+tool = "Bash"
+input = { command = "git describe --tags --always" }
+expect = "pass"
+
+[[case]]
+name = "git blame -L passes"
+tool = "Bash"
+input = { command = "git blame -L 10,20 src/a.rs" }
+expect = "pass"
+
+[[case]]
+name = "git shortlog -sn passes"
+tool = "Bash"
+input = { command = "git shortlog -sn" }
+expect = "pass"
+
+[[case]]
+name = "git switch is denied"
+tool = "Bash"
+input = { command = "git switch main" }
+expect = "deny"
+
+[[case]]
+name = "git stash is denied"
+tool = "Bash"
+input = { command = "git stash" }
+expect = "deny"
+
+[[case]]
+name = "git checkout is denied"
+tool = "Bash"
+input = { command = "git checkout -- a.txt" }
+expect = "deny"

@@ -1,0 +1,169 @@
+[[case]]
+name = "git hidden in sh -c is found"
+tool = "Bash"
+input = { command = "sh -c 'git commit -m x'" }
+expect = "deny"
+
+[[case]]
+name = "git hidden in a substitution is found"
+tool = "Bash"
+input = { command = "echo $(git push)" }
+expect = "deny"
+
+[[case]]
+name = "git hidden behind env and xargs is found"
+tool = "Bash"
+input = { command = "printf x | env FOO=1 xargs git push" }
+expect = "deny"
+
+[[case]]
+name = "find exec with git is found"
+tool = "Bash"
+input = { command = 'find . -name "*.py" -exec git add {} \;' }
+expect = "deny"
+
+[[case]]
+name = "a Monitor command is checked like Bash"
+tool = "Monitor"
+input = { command = "git commit -am x", description = "watch" }
+expect = "deny"
+
+[[case]]
+name = "an assignment in front of cervello is denied"
+tool = "Bash"
+input = { command = "FOO=1 cervello doctor" }
+expect = "deny"
+
+[[case]]
+name = "env with an assignment in front of cervello is denied"
+tool = "Bash"
+input = { command = "env FOO=1 cervello doctor" }
+expect = "deny"
+
+[[case]]
+name = "cervello inside sh -c cannot be rewritten and is denied"
+tool = "Bash"
+input = { command = "sh -c 'cervello doctor'" }
+expect = "deny"
+
+[[case]]
+name = "cervello inside a command substitution is denied"
+tool = "Bash"
+input = { command = "echo $(cervello status)" }
+expect = "deny"
+
+[[case]]
+name = "cervello behind a wrapper is denied"
+tool = "Bash"
+input = { command = "timeout 5 cervello doctor" }
+expect = "deny"
+
+[[case]]
+name = "cervello behind command is denied"
+tool = "Bash"
+input = { command = "command cervello doctor" }
+expect = "deny"
+
+[[case]]
+name = "cervello in Monitor is denied"
+tool = "Monitor"
+input = { command = "cervello status", description = "x" }
+expect = "deny"
+
+[[case]]
+name = "a PowerShell call is refused until the guard can read PowerShell"
+tool = "PowerShell"
+input = { command = "cervello doctor" }
+expect = "deny"
+says = "cannot read PowerShell"
+
+[[case]]
+name = "a quoted cervello is rewritten"
+tool = "Bash"
+input = { command = "'cervello' doctor" }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello doctor"
+
+[[case]]
+name = "a git write in a heredoc fed to a shell is denied"
+tool = "Bash"
+input = { command = "bash <<'EOF'\ngit push\nEOF" }
+expect = "deny"
+
+[[case]]
+name = "a git write in a heredoc fed to sh with a dash is denied"
+tool = "Bash"
+input = { command = "sh <<-EOF\n	git commit -m x\n	EOF" }
+expect = "deny"
+
+[[case]]
+name = "a heredoc fed to cat is only text"
+tool = "Bash"
+input = { command = "cat <<'EOF'\ngit push\nEOF" }
+expect = "pass"
+
+[[case]]
+name = "git behind timeout is denied"
+tool = "Bash"
+input = { command = "timeout 5 git push" }
+expect = "deny"
+
+[[case]]
+name = "git behind nohup is denied"
+tool = "Bash"
+input = { command = "nohup git push &" }
+expect = "deny"
+
+[[case]]
+name = "git behind eval is denied"
+tool = "Bash"
+input = { command = "eval 'git push'" }
+expect = "deny"
+
+[[case]]
+name = "git behind exec is denied"
+tool = "Bash"
+input = { command = "exec git push" }
+expect = "deny"
+
+[[case]]
+name = "git in a process substitution is denied"
+tool = "Bash"
+input = { command = "diff <(git push) x" }
+expect = "deny"
+
+[[case]]
+name = "git in a subshell is denied"
+tool = "Bash"
+input = { command = "(cd repo && git push)" }
+expect = "deny"
+
+[[case]]
+name = "git in a function body is denied"
+tool = "Bash"
+input = { command = "f() { git push; }; f" }
+expect = "deny"
+
+[[case]]
+name = "git after an if is denied"
+tool = "Bash"
+input = { command = "if true; then git push; fi" }
+expect = "deny"
+
+[[case]]
+name = "git through rtk is denied"
+tool = "Bash"
+input = { command = "rtk git push" }
+expect = "deny"
+
+[[case]]
+name = "git through find -execdir is denied"
+tool = "Bash"
+input = { command = "find . -execdir git add {} +" }
+expect = "deny"
+
+[[case]]
+name = "git in a PowerShell call is denied"
+tool = "PowerShell"
+input = { command = "git push" }
+expect = "deny"

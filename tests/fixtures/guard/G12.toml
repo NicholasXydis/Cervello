@@ -1,0 +1,69 @@
+[[case]]
+name = "a job may not fetch the web"
+tool = "WebFetch"
+input = { url = "https://example.com", prompt = "x" }
+context = { job = true, job_dir = "/Users/example/.cache/cervello/jobs/1" }
+expect = "deny"
+
+[[case]]
+name = "a job may not use MCP tools"
+tool = "mcp__stage__search_postings"
+input = { }
+context = { job = true, job_dir = "/Users/example/.cache/cervello/jobs/1" }
+expect = "deny"
+
+[[case]]
+name = "a job may not edit outside its folder"
+tool = "Write"
+input = { file_path = "/Users/example/proj/a.txt", content = "x" }
+context = { job = true, job_dir = "/Users/example/.cache/cervello/jobs/1" }
+expect = "deny"
+
+[[case]]
+name = "a job may write its own output"
+tool = "Write"
+input = { file_path = "/Users/example/.cache/cervello/jobs/1/out.toml", content = "x" }
+context = { job = true, job_dir = "/Users/example/.cache/cervello/jobs/1" }
+expect = "pass"
+
+[[case]]
+name = "a dot dot path out of the job folder is denied"
+tool = "Write"
+input = { file_path = "/Users/example/.cache/cervello/jobs/1/../../../../.zshrc", content = "x" }
+context = { job = true, job_dir = "/Users/example/.cache/cervello/jobs/1" }
+expect = "deny"
+
+[[case]]
+name = "a web search in a job is denied"
+tool = "WebSearch"
+input = { query = "x" }
+context = { job = true, job_dir = "/Users/example/.cache/cervello/jobs/1" }
+expect = "deny"
+
+[[case]]
+name = "a plugin connector tool in a job is denied even when listed as read"
+tool = "mcp__plugin_x_github__get_issue"
+input = {  }
+context = { job = true, job_dir = "/Users/example/.cache/cervello/jobs/1", tiers = { mcp__github__get_issue = "read" } }
+expect = "deny"
+
+[[case]]
+name = "an edit in a job with no output folder is denied"
+tool = "Write"
+input = { file_path = "/Users/example/proj/a.txt", content = "x" }
+context = { job = true }
+expect = "deny"
+
+[[case]]
+name = "a shell command in a job passes to the sandbox"
+tool = "Bash"
+input = { command = "npm test" }
+context = { job = true, job_dir = "/Users/example/.cache/cervello/jobs/1" }
+expect = "pass"
+
+[[case]]
+name = "a job may not send a notification"
+tool = "PushNotification"
+input = { message = "x" }
+context = { job = true, job_dir = "/Users/example/.cache/cervello/jobs/1" }
+expect = "deny"

@@ -1,0 +1,4 @@
+[[case]]
+file = "bad.md"
+expect = ["bad.md:8 colon", "bad.md:9 semicolon", "bad.md:10 em or en dash", "bad.md:11 dash used as punctuation"]
+clean_lines = [7, 12, 13, 16]

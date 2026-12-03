@@ -1,0 +1,95 @@
+[[case]]
+name = "a read tier connector tool passes"
+tool = "mcp__github__get_issue"
+input = {  }
+context = { tiers = { mcp__github__get_issue = "read" } }
+expect = "pass"
+
+[[case]]
+name = "a draft tier connector tool passes"
+tool = "mcp__gmail__create_draft"
+input = {  }
+context = { tiers = { mcp__gmail__create_draft = "draft" } }
+expect = "pass"
+
+[[case]]
+name = "an ask tier connector tool asks"
+tool = "mcp__calendar__create_event"
+input = {  }
+context = { tiers = { mcp__calendar__create_event = "ask" } }
+expect = "ask"
+
+[[case]]
+name = "a never tier connector tool is denied"
+tool = "mcp__gmail__send_email"
+input = {  }
+context = { tiers = { mcp__gmail__send_email = "never" } }
+expect = "deny"
+
+[[case]]
+name = "a connector tool that is not listed is denied"
+tool = "mcp__stage__search_postings"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "a connector tool of a listed server but an unlisted tool is denied"
+tool = "mcp__github__delete_repo"
+input = {  }
+context = { tiers = { mcp__github__get_issue = "read" } }
+expect = "deny"
+
+[[case]]
+name = "a plugin form resolves to the same entry"
+tool = "mcp__plugin_cervello_github__get_issue"
+input = {  }
+context = { tiers = { mcp__github__get_issue = "read" } }
+expect = "pass"
+
+[[case]]
+name = "a plugin form with a hyphen in the plugin name resolves"
+tool = "mcp__plugin_my-plugin_db__query"
+input = {  }
+context = { tiers = { mcp__db__query = "never" } }
+expect = "deny"
+
+[[case]]
+name = "a claude.ai connector form resolves to the same entry"
+tool = "mcp__claude_ai_Google_Drive__search"
+input = {  }
+context = { tiers = { mcp__google-drive__search = "read" } }
+expect = "pass"
+
+[[case]]
+name = "a claude.ai never tier tool stays denied under its long name"
+tool = "mcp__claude_ai_Gmail__send_email"
+input = {  }
+context = { tiers = { mcp__gmail__send_email = "never" } }
+expect = "deny"
+
+[[case]]
+name = "the plugin form of a never tier tool is denied"
+tool = "mcp__plugin_mail_gmail__send_email"
+input = {  }
+context = { tiers = { mcp__gmail__send_email = "never" } }
+expect = "deny"
+
+[[case]]
+name = "a hub tool that is not classed is denied"
+tool = "mcp__t3-code__pull_request_create"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "a connector name with no tool part is denied"
+tool = "mcp__github"
+input = {  }
+context = { tiers = { mcp__github__get_issue = "read" } }
+expect = "deny"
+
+[[case]]
+name = "an unknown tier value is denied"
+tool = "mcp__github__get_issue"
+input = {  }
+context = { tiers = { mcp__github__get_issue = "free" } }
+expect = "deny"

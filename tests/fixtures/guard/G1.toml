@@ -1,0 +1,71 @@
+[[case]]
+name = "unhealthy session blocks a shell command"
+tool = "Bash"
+input = { command = "ls" }
+context = { healthy = false }
+expect = "deny"
+
+[[case]]
+name = "unhealthy session still reads"
+tool = "Read"
+input = { file_path = "/Users/example/proj/a.txt" }
+context = { healthy = false }
+expect = "pass"
+
+[[case]]
+name = "unhealthy session may run cervello doctor"
+tool = "Bash"
+input = { command = "cervello doctor" }
+context = { healthy = false }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello doctor"
+
+[[case]]
+name = "unhealthy session blocks an edit"
+tool = "Write"
+input = { file_path = "/Users/example/proj/a.txt", content = "x" }
+context = { healthy = false }
+expect = "deny"
+
+[[case]]
+name = "an unhealthy session may still run TaskCreate"
+tool = "TaskCreate"
+input = { subject = "x" }
+context = { healthy = false }
+expect = "pass"
+
+[[case]]
+name = "an unhealthy session may not fetch the web"
+tool = "WebFetch"
+input = { url = "https://example.com", prompt = "x" }
+context = { healthy = false }
+expect = "deny"
+
+[[case]]
+name = "an unhealthy session may not start a helper"
+tool = "Agent"
+input = { subagent_type = "helper", model = "sonnet" }
+context = { healthy = false }
+expect = "deny"
+
+[[case]]
+name = "an unhealthy session may not call a connector"
+tool = "mcp__github__get_issue"
+input = {  }
+context = { healthy = false, tiers = { mcp__github__get_issue = "read" } }
+expect = "deny"
+
+[[case]]
+name = "an unhealthy session may not run doctor next to another command"
+tool = "Bash"
+input = { command = "cervello doctor && ls" }
+context = { healthy = false }
+expect = "deny"
+
+[[case]]
+name = "an unhealthy session may run doctor with a flag"
+tool = "Bash"
+input = { command = "cervello doctor --json" }
+context = { healthy = false }
+expect = "rewrite"
+rewritten = "/Users/example/.cervello/releases/current/bin/cervello doctor --json"
