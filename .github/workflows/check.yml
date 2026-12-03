@@ -1,0 +1,45 @@
+name: check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: runner.os == 'macOS'
+        run: brew install just
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y just
+      - if: runner.os != 'Windows'
+        run: just check
+      - if: runner.os == 'Windows'
+        run: cargo test --quiet --workspace
+  commits:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          CREATED: ${{ github.event.created }}
+        run: |
+          set -eu
+          range=HEAD
+          if [ "$EVENT" = push ] && [ "$CREATED" != true ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..HEAD"
+          fi
+          for commit in $(git rev-list "$range"); do
+            PYTHONPATH=src python3 -m cervello.commits "$commit^!"
+          done
