@@ -1,0 +1,9 @@
+{
+  "author": {
+    "name": "Cervello"
+  },
+  "description": "Cervello's session hooks and its helper and checker agents",
+  "license": "MIT",
+  "name": "cervello",
+  "version": "0.1.0"
+}

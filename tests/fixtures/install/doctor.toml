@@ -28,10 +28,16 @@ says = ["the secret scanner is missing"]
 exit = 1
 
 [[case]]
-name = "a missing GitHub token is named"
-remove = ["{home}/.cervello/secrets/github"]
-says = ["no read only GitHub token yet"]
+name = "a secret scanner built for another system is named"
+before = [{ file = "{root}/bin/betterleaks", text = "not a program for this system" }]
+says = ["the secret scanner does not start on this system"]
 exit = 1
+
+[[case]]
+name = "a missing GitHub token is not a problem before phase 2"
+remove = ["{home}/.cervello/secrets/github"]
+says = ["cervello doctor found nothing to fix"]
+exit = 0
 
 [[case]]
 name = "a GitHub token close to its end is named"

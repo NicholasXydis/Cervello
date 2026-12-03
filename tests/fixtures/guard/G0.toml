@@ -229,11 +229,11 @@ expect = "deny"
 [[case]]
 name = "a helper with remote isolation is denied"
 tool = "Agent"
-input = { subagent_type = "helper", model = "sonnet", isolation = "remote" }
+input = { subagent_type = "cervello:helper", model = "sonnet", isolation = "remote" }
 expect = "deny"
 
 [[case]]
 name = "a helper in its own worktree is denied"
 tool = "Agent"
-input = { subagent_type = "helper", model = "sonnet", isolation = "worktree" }
+input = { subagent_type = "cervello:helper", model = "sonnet", isolation = "worktree" }
 expect = "deny"

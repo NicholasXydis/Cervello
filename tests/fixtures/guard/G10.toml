@@ -1,19 +1,19 @@
 [[case]]
 name = "the helper on sonnet passes"
 tool = "Agent"
-input = { subagent_type = "helper", model = "sonnet", prompt = "x" }
+input = { subagent_type = "cervello:helper", model = "sonnet", prompt = "x" }
 expect = "pass"
 
 [[case]]
 name = "the helper on opus is denied"
 tool = "Agent"
-input = { subagent_type = "helper", model = "opus", prompt = "x" }
+input = { subagent_type = "cervello:helper", model = "opus", prompt = "x" }
 expect = "deny"
 
 [[case]]
 name = "the checker on fable passes"
 tool = "Agent"
-input = { subagent_type = "checker", model = "fable", prompt = "x" }
+input = { subagent_type = "cervello:checker", model = "fable", prompt = "x" }
 expect = "pass"
 
 [[case]]
@@ -31,7 +31,7 @@ expect = "deny"
 [[case]]
 name = "a fourth helper is denied"
 tool = "Agent"
-input = { subagent_type = "helper", model = "sonnet", prompt = "x" }
+input = { subagent_type = "cervello:helper", model = "sonnet", prompt = "x" }
 context = { helpers = 3 }
 expect = "deny"
 
@@ -62,13 +62,13 @@ expect = "pass"
 [[case]]
 name = "the checker on Sonnet is denied"
 tool = "Agent"
-input = { subagent_type = "checker", model = "sonnet", prompt = "x" }
+input = { subagent_type = "cervello:checker", model = "sonnet", prompt = "x" }
 expect = "deny"
 
 [[case]]
 name = "the helper on Haiku is denied"
 tool = "Agent"
-input = { subagent_type = "helper", model = "haiku", prompt = "x" }
+input = { subagent_type = "cervello:helper", model = "haiku", prompt = "x" }
 expect = "deny"
 
 [[case]]
@@ -86,6 +86,12 @@ expect = "deny"
 [[case]]
 name = "a third helper still passes when two run"
 tool = "Agent"
-input = { subagent_type = "helper", model = "sonnet", prompt = "x" }
+input = { subagent_type = "cervello:helper", model = "sonnet", prompt = "x" }
 context = { helpers = 2 }
 expect = "pass"
+
+[[case]]
+name = "a helper name without the plugin prefix is denied, since only the plugin's helper exists"
+tool = "Agent"
+input = { subagent_type = "helper", model = "sonnet", prompt = "x" }
+expect = "deny"

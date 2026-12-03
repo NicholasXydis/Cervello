@@ -1,5 +1,5 @@
 [[case]]
-name = "a healthy start writes the health record and shows the project and its handoff"
+name = "T1.7 a healthy start writes the health record and shows the project and its handoff"
 event = { hook_event_name = "SessionStart", source = "startup" }
 says = ["Cervello is on. Project proj, class own.", "Next write the tests"]
 after = [{ file = "{state}/health/s1.json", has = "\"floor\":\"ok\"" }]
@@ -175,3 +175,13 @@ line = "ctx 10% | guard on"
 name = "broken input shows that the status is unavailable"
 raw = "{not json"
 line = "cervello status unavailable"
+
+[[case]]
+name = "a compaction prints nothing, since its output would become instructions to Claude"
+event = { hook_event_name = "PreCompact", trigger = "auto", custom_instructions = "" }
+silent = true
+
+[[case]]
+name = "a broken compaction event still prints nothing"
+raw = "{\"hook_event_name\": \"PreCompact\", \"session_id\": "
+silent = true

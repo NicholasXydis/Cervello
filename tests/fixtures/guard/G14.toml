@@ -260,3 +260,23 @@ name = "an owner only flag with a joined value is denied"
 tool = "Bash"
 input = { command = "cervello test --live=1" }
 expect = "deny"
+
+[[case]]
+name = "cervello doctor --fix is owner only"
+tool = "Bash"
+input = { command = "cervello doctor --fix" }
+expect = "deny"
+says = "owner"
+
+[[case]]
+name = "cervello doctor alone stays allowed"
+tool = "Bash"
+input = { command = "cervello doctor" }
+expect = "rewrite"
+
+[[case]]
+name = "cervello config set and lessons approve are owner only"
+tool = "Bash"
+input = { command = "cervello config set haiku allowed; cervello lessons approve --all" }
+expect = "deny"
+says = "owner"

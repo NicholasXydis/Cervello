@@ -10,6 +10,9 @@
   ],
   "bashOutputMaxChars": 8000,
   "cleanupPeriodDays": 30,
+  "enabledPlugins": {
+    "cervello@cervello": true
+  },
   "env": {
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-sonnet-5-5",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
@@ -20,48 +23,28 @@
     "UV_CACHE_DIR": "/Users/example/.cache/cervello/uv",
     "npm_config_cache": "/Users/example/.cache/cervello/npm"
   },
+  "extraKnownMarketplaces": {
+    "cervello": {
+      "source": {
+        "path": "/Library/Application Support/ClaudeCode/cervello/marketplace",
+        "source": "directory"
+      }
+    }
+  },
   "forceLoginMethod": "claudeai",
   "hooks": {
-    "PostToolUse": [
+    "PreSkillShellCommand": [
       {
         "hooks": [
           {
-            "args": [
-              "hook"
-            ],
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "timeout": 30,
+            "args": [],
+            "command": "/Library/Application Support/ClaudeCode/cervello/bin/cervello-guard",
+            "onFailure": "block",
+            "timeout": 10,
             "type": "command"
           }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "hooks": [
-          {
-            "args": [
-              "hook"
-            ],
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "timeout": 30,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "args": [
-              "hook"
-            ],
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "timeout": 30,
-            "type": "command"
-          }
-        ]
+        ],
+        "matcher": "Bash|PowerShell"
       }
     ],
     "PreToolUse": [
@@ -72,90 +55,6 @@
             "command": "/Library/Application Support/ClaudeCode/cervello/bin/cervello-guard",
             "onFailure": "block",
             "timeout": 10,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "args": [
-              "hook"
-            ],
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "timeout": 30,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "args": [
-              "hook"
-            ],
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "timeout": 30,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "args": [
-              "hook"
-            ],
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "timeout": 30,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "args": [
-              "hook"
-            ],
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "timeout": 30,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "args": [
-              "hook"
-            ],
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "timeout": 30,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "args": [
-              "hook"
-            ],
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "timeout": 30,
             "type": "command"
           }
         ]
@@ -256,6 +155,7 @@
     ],
     "disableBypassPermissionsMode": "disable"
   },
+  "requiredMinimumVersion": "2.1.332",
   "sandbox": {
     "allowUnsandboxedCommands": false,
     "enabled": true,

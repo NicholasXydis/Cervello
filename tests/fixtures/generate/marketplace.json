@@ -1,0 +1,14 @@
+{
+  "description": "Cervello's own plugin, installed from the root owned folder",
+  "name": "cervello",
+  "owner": {
+    "name": "Cervello"
+  },
+  "plugins": [
+    {
+      "description": "Cervello's session hooks and helper agents",
+      "name": "cervello",
+      "source": "./plugins/cervello"
+    }
+  ]
+}

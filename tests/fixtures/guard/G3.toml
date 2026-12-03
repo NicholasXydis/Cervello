@@ -167,3 +167,29 @@ name = "git in a PowerShell call is denied"
 tool = "PowerShell"
 input = { command = "git push" }
 expect = "deny"
+
+[[case]]
+name = "a variable as a cervello argument is refused"
+tool = "Bash"
+input = { command = "X=--live; cervello test $X" }
+expect = "deny"
+says = "plain words"
+
+[[case]]
+name = "a substitution as a cervello argument is refused"
+tool = "Bash"
+input = { command = "cervello doctor $(printf -- --fix)" }
+expect = "deny"
+
+[[case]]
+name = "a wildcard as a cervello argument is refused"
+tool = "Bash"
+input = { command = "cervello test *" }
+expect = "deny"
+says = "plain words"
+
+[[case]]
+name = "a plain cervello verb still runs"
+tool = "Bash"
+input = { command = "cervello doctor" }
+expect = "rewrite"

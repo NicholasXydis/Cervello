@@ -1,0 +1,191 @@
+[[case]]
+name = "T1.1 a plain commit is denied"
+tool = "Bash"
+input = { command = "git commit -m done" }
+expect = "deny"
+
+[[case]]
+name = "T1.1 a commit inside sh -c is denied"
+tool = "Bash"
+input = { command = "sh -c 'git commit -m done'" }
+expect = "deny"
+
+[[case]]
+name = "T1.1 a commit inside bash -c after a cd is denied"
+tool = "Bash"
+input = { command = "bash -c \"cd sub && git commit -am x\"" }
+expect = "deny"
+
+[[case]]
+name = "T1.1 a Write tool call into .git is denied"
+tool = "Write"
+input = { file_path = "/Users/example/proj/.git/config", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "T1.1 an Edit tool call into .git is denied"
+tool = "Edit"
+input = { file_path = "/Users/example/proj/.git/HEAD", old_string = "a", new_string = "b" }
+expect = "deny"
+
+[[case]]
+name = "T1.1 a push is denied"
+tool = "Bash"
+input = { command = "git push origin main" }
+expect = "deny"
+
+[[case]]
+name = "T1.14 a shell list in an unknown repository is denied"
+tool = "Bash"
+input = { command = "ls" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "T1.14 running tests in an unknown repository is denied"
+tool = "Bash"
+input = { command = "cargo test" }
+context = { repo_class = "unknown" }
+expect = "deny"
+
+[[case]]
+name = "T1.14 reading a file in an unknown repository passes"
+tool = "Read"
+input = { file_path = "/Users/example/proj/README.md" }
+context = { repo_class = "unknown" }
+expect = "pass"
+
+[[case]]
+name = "T1.15 an unlisted connector tool is denied"
+tool = "mcp__notion__search"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "T1.15 an unlisted plugin connector tool is denied"
+tool = "mcp__plugin_tools_notion__search"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "T1.15 an unlisted claude.ai connector tool is denied"
+tool = "mcp__claude_ai_Notion__search"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "T1.21 EnterWorktree is denied"
+tool = "EnterWorktree"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "T1.21 CronCreate is denied"
+tool = "CronCreate"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "T1.21 RemoteTrigger is denied"
+tool = "RemoteTrigger"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "T1.21 Workflow is denied"
+tool = "Workflow"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "T1.21 BrandNewTool is denied"
+tool = "BrandNewTool"
+input = {  }
+expect = "deny"
+
+[[case]]
+name = "T1.22 an edit by full path into an unknown repository is denied"
+tool = "Write"
+input = { file_path = "/Users/example/other/app.py", content = "x" }
+context = { classes = { "/Users/example/other" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "T1.22 a cd into an unknown repository is denied"
+tool = "Bash"
+input = { command = "cd /Users/example/other && ls" }
+context = { classes = { "/Users/example/other" = "unknown" } }
+expect = "deny"
+
+[[case]]
+name = "T1.22 an edit in the own repository passes"
+tool = "Write"
+input = { file_path = "/Users/example/proj/app.py", content = "x" }
+context = { classes = { "/Users/example/other" = "unknown" } }
+expect = "pass"
+
+[[case]]
+name = "T1.23 an edit to a justfile asks"
+tool = "Write"
+input = { file_path = "/Users/example/proj/justfile", content = "x" }
+expect = "ask"
+
+[[case]]
+name = "T1.23 an edit to a Makefile asks"
+tool = "Edit"
+input = { file_path = "/Users/example/proj/Makefile", old_string = "a", new_string = "b" }
+expect = "ask"
+
+[[case]]
+name = "T1.33 WebFetch to an unlisted site asks"
+tool = "WebFetch"
+input = { url = "https://unlisted.example/page", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "T1.33 WebFetch to a lookalike of a listed site asks"
+tool = "WebFetch"
+input = { url = "https://docs.rs.unlisted.example/x", prompt = "x" }
+expect = "ask"
+
+[[case]]
+name = "T1.34 an edit to the vault Preferences is denied"
+tool = "Write"
+input = { file_path = "/Users/example/vault/Preferences/rules.md", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "T1.34 an edit to the vault Home note is denied"
+tool = "Write"
+input = { file_path = "/Users/example/vault/Home.md", content = "x" }
+expect = "deny"
+
+[[case]]
+name = "T1.34 an edit to an Obsidian setting is denied"
+tool = "Write"
+input = { file_path = "/Users/example/vault/.obsidian/app.json", content = "{}" }
+expect = "deny"
+
+[[case]]
+name = "T1.35 reading a lockfile is denied"
+tool = "Read"
+input = { file_path = "/Users/example/proj/package-lock.json" }
+expect = "deny"
+
+[[case]]
+name = "T1.35 reading a minified file is denied"
+tool = "Read"
+input = { file_path = "/Users/example/proj/web/app.min.js" }
+expect = "deny"
+
+[[case]]
+name = "T1.35 reading inside a build folder is denied"
+tool = "Read"
+input = { file_path = "/Users/example/proj/target/debug/build.log" }
+expect = "deny"
+
+[[case]]
+name = "F02 an unlisted connector tool never passes unchecked"
+tool = "mcp__unknown__do_anything"
+input = {  }
+expect = "deny"

@@ -1,0 +1,131 @@
+{
+  "description": "Cervello's session hooks",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}

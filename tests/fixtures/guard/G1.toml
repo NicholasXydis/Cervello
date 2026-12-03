@@ -44,7 +44,7 @@ expect = "deny"
 [[case]]
 name = "an unhealthy session may not start a helper"
 tool = "Agent"
-input = { subagent_type = "helper", model = "sonnet" }
+input = { subagent_type = "cervello:helper", model = "sonnet" }
 context = { healthy = false }
 expect = "deny"
 
