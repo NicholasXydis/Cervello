@@ -62,17 +62,19 @@ secret_files = ["~/.npmrc", "~/.pypirc", "~/.netrc", "~/.git-credentials", "~/.c
 disable_bypass = "disable"
 default_mode = "auto"
 deny_extra = ["Agent(model:haiku)", "Agent(claude-code-guide)"]
-allow = ["WebSearch", "Bash(cervello ci *)", "Bash(cervello server *)", "Bash(cervello phone *)", "Bash(cervello browsers *)", "Bash(cervello compute *)"]
+allow = ["WebSearch", "Bash({release}/bin/cervello ci *)", "Bash({release}/bin/cervello server *)", "Bash({release}/bin/cervello phone *)", "Bash({release}/bin/cervello browsers *)", "Bash({release}/bin/cervello compute *)"]
 additional_directories = ["{vault}"]
 
 [sandbox]
 enabled = true
 fail_if_unavailable = true
 allow_unsandboxed_commands = false
-excluded_commands = ["cervello ci *", "cervello server *", "cervello phone *", "cervello browsers *", "cervello compute *"]
+excluded_commands = ["{release}/bin/cervello ci *", "{release}/bin/cervello server *", "{release}/bin/cervello phone *", "{release}/bin/cervello browsers *", "{release}/bin/cervello compute *"]
 allow_write = ["{vault}", "~/.cache/cervello"]
 allow_local_binding = true
 strict_allowlist = true
+allow_managed_domains_only = true
+allow_managed_read_paths_only = true
 allowed_domains = [
   "registry.npmjs.org",
   "pypi.org",
@@ -117,6 +119,8 @@ auto_compact_window = 1000000
 bash_output_max_chars = 8000
 attribution = false
 allow_managed_hooks_only = true
+allow_managed_permission_rules_only = true
+cleanup_period_days = 30
 
 [hooks]
 guard_timeout = 10

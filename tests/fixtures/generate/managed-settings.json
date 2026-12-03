@@ -1,5 +1,192 @@
 {
+  "allowManagedHooksOnly": true,
+  "allowManagedPermissionRulesOnly": true,
+  "attribution": false,
+  "autoCompactWindow": 1000000,
+  "availableModels": [
+    "opus",
+    "sonnet",
+    "fable"
+  ],
+  "bashOutputMaxChars": 8000,
+  "cleanupPeriodDays": 30,
+  "env": {
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-sonnet-5-5",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_TELEMETRY": "1",
+    "GIT_OPTIONAL_LOCKS": "0",
+    "UV_CACHE_DIR": "/Users/example/.cache/cervello/uv",
+    "npm_config_cache": "/Users/example/.cache/cervello/npm"
+  },
+  "forceLoginMethod": "claudeai",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "args": [],
+            "command": "/Library/Application Support/ClaudeCode/cervello/bin/cervello-guard",
+            "onFailure": "block",
+            "timeout": 10,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook"
+            ],
+            "command": "/Users/example/.cervello/releases/current/bin/cervello",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  },
+  "model": "opus[1m]",
+  "modelSettings": {
+    "claude-fable-5-2": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "medium"
+    }
+  },
   "permissions": {
+    "additionalDirectories": [
+      "/Users/example/vault"
+    ],
+    "allow": [
+      "WebSearch",
+      "Bash(/Users/example/.cervello/releases/current/bin/cervello ci *)",
+      "Bash(/Users/example/.cervello/releases/current/bin/cervello server *)",
+      "Bash(/Users/example/.cervello/releases/current/bin/cervello phone *)",
+      "Bash(/Users/example/.cervello/releases/current/bin/cervello browsers *)",
+      "Bash(/Users/example/.cervello/releases/current/bin/cervello compute *)"
+    ],
+    "defaultMode": "auto",
     "deny": [
       "Edit(//**/.git/**)",
       "Edit(//**/.obsidian/**)",
@@ -64,47 +251,21 @@
       "Agent(model:haiku)",
       "Agent(claude-code-guide)"
     ],
-    "allow": [
-      "WebSearch",
-      "Bash(cervello ci *)",
-      "Bash(cervello server *)",
-      "Bash(cervello phone *)",
-      "Bash(cervello browsers *)",
-      "Bash(cervello compute *)"
-    ],
-    "additionalDirectories": [
-      "/Users/example/vault"
-    ],
-    "disableBypassPermissionsMode": "disable",
-    "defaultMode": "auto"
+    "disableBypassPermissionsMode": "disable"
   },
-  "allowManagedHooksOnly": true,
   "sandbox": {
-    "enabled": true,
-    "failIfUnavailable": true,
     "allowUnsandboxedCommands": false,
+    "enabled": true,
     "excludedCommands": [
-      "cervello ci *",
-      "cervello server *",
-      "cervello phone *",
-      "cervello browsers *",
-      "cervello compute *"
+      "/Users/example/.cervello/releases/current/bin/cervello ci *",
+      "/Users/example/.cervello/releases/current/bin/cervello server *",
+      "/Users/example/.cervello/releases/current/bin/cervello phone *",
+      "/Users/example/.cervello/releases/current/bin/cervello browsers *",
+      "/Users/example/.cervello/releases/current/bin/cervello compute *"
     ],
+    "failIfUnavailable": true,
     "filesystem": {
-      "denyWrite": [
-        "/**/.git/**",
-        "/**/.obsidian/**",
-        "/Users/example/.cervello/**",
-        "/Users/example/.agents/**",
-        "/Users/example/.claude/**",
-        "/Users/example/.claude.json",
-        "/**/.claude/**",
-        "/**/.mcp.json",
-        "/Users/example/vault/Preferences/**",
-        "/Users/example/vault/Archive/**",
-        "/Users/example/vault/Home.md",
-        "/Users/example/vault/**/learned.md"
-      ],
+      "allowManagedReadPathsOnly": true,
       "allowWrite": [
         "/Users/example/vault",
         "/Users/example/.cache/cervello"
@@ -158,9 +319,25 @@
         "/Users/example/.claude.json",
         "/Users/example/.claude/.credentials.json",
         "/Users/example/Library/Application Support/Claude/claude_desktop_config.json"
+      ],
+      "denyWrite": [
+        "/**/.git/**",
+        "/**/.obsidian/**",
+        "/Users/example/.cervello/**",
+        "/Users/example/.agents/**",
+        "/Users/example/.claude/**",
+        "/Users/example/.claude.json",
+        "/**/.claude/**",
+        "/**/.mcp.json",
+        "/Users/example/vault/Preferences/**",
+        "/Users/example/vault/Archive/**",
+        "/Users/example/vault/Home.md",
+        "/Users/example/vault/**/learned.md"
       ]
     },
     "network": {
+      "allowLocalBinding": true,
+      "allowManagedDomainsOnly": true,
       "allowedDomains": [
         "registry.npmjs.org",
         "pypi.org",
@@ -182,184 +359,11 @@
         "github.com",
         "release-assets.githubusercontent.com"
       ],
-      "allowLocalBinding": true,
       "strictAllowlist": true
     }
   },
-  "forceLoginMethod": "claudeai",
-  "availableModels": [
-    "opus",
-    "sonnet",
-    "fable"
-  ],
-  "model": "opus[1m]",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "high"
-    },
-    "claude-sonnet-5-5": {
-      "effortLevel": "medium"
-    },
-    "claude-fable-5-2": {
-      "effortLevel": "high"
-    }
-  },
-  "autoCompactWindow": 1000000,
-  "env": {
-    "DISABLE_AUTOUPDATER": "1",
-    "GIT_OPTIONAL_LOCKS": "0",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
-    "npm_config_cache": "/Users/example/.cache/cervello/npm",
-    "UV_CACHE_DIR": "/Users/example/.cache/cervello/uv",
-    "DISABLE_TELEMETRY": "1",
-    "DISABLE_ERROR_REPORTING": "1",
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-sonnet-5-5"
-  },
-  "attribution": false,
-  "bashOutputMaxChars": 8000,
-  "hooks": {
-    "PreToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Library/Application Support/ClaudeCode/cervello/bin/cervello-guard",
-            "args": [],
-            "timeout": 10,
-            "onFailure": "block"
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "args": [
-              "hook"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "args": [
-              "hook"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "args": [
-              "hook"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "args": [
-              "hook"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "args": [
-              "hook"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "args": [
-              "hook"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "args": [
-              "hook"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "args": [
-              "hook"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/example/.cervello/releases/current/bin/cervello",
-            "args": [
-              "hook"
-            ],
-            "timeout": 30
-          }
-        ]
-      }
-    ]
-  },
   "statusLine": {
-    "type": "command",
-    "command": "\"/Users/example/.cervello/releases/current/bin/cervello\" status-line"
+    "command": "'/Users/example/.cervello/releases/current/bin/cervello' status-line",
+    "type": "command"
   }
 }

@@ -21,4 +21,4 @@ stress:
     @cargo test --quiet --release --test stress
 
 regenerate:
-    @PYTHONPATH=src python3 -m cervello.generate --write
+    @CERVELLO_REGENERATE=1 cargo test --quiet --test generate
