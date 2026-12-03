@@ -35,6 +35,10 @@ impl Root {
         root
     }
 
+    pub fn base(&self) -> &Path {
+        self.dir.path()
+    }
+
     pub fn path(&self, text: &str) -> String {
         let base = self.dir.path().to_string_lossy().replace('\\', "/");
         let home = format!("{base}/home");

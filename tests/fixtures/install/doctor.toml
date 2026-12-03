@@ -1,0 +1,58 @@
+[[case]]
+name = "a healthy install has nothing to fix"
+says = ["cervello doctor found nothing to fix"]
+exit = 0
+
+[[case]]
+name = "T1.2 an API key in the environment is named"
+env = { ANTHROPIC_API_KEY = "sk-test" }
+says = ["ANTHROPIC_API_KEY is set"]
+exit = 1
+
+[[case]]
+name = "a changed floor file is named"
+before = [{ file = "{root}/policy/guard.toml", text = "changed" }]
+says = ["guard.toml:1 changed since install"]
+exit = 1
+
+[[case]]
+name = "a sandbox that is not required is named"
+before = [{ file = "{managed}/managed-settings.json", text = "{\"sandbox\": {\"enabled\": false, \"failIfUnavailable\": true}}" }]
+says = ["the sandbox is not required"]
+exit = 1
+
+[[case]]
+name = "a missing secret scanner is named"
+remove = ["{root}/bin/betterleaks"]
+says = ["the secret scanner is missing"]
+exit = 1
+
+[[case]]
+name = "a missing GitHub token is named"
+remove = ["{home}/.cervello/secrets/github"]
+says = ["no read only GitHub token yet"]
+exit = 1
+
+[[case]]
+name = "a GitHub token close to its end is named"
+token_days_old = 80
+says = ["the GitHub token runs out in about", "make a new one"]
+exit = 1
+
+[[case]]
+name = "a fresh GitHub token passes"
+token_days_old = 10
+says = ["cervello doctor found nothing to fix"]
+exit = 0
+
+[[case]]
+name = "a tool at another version is named"
+versions = { claude = "2.0.0 (Claude Code)" }
+says = ["claude-code is not"]
+exit = 1
+
+[[case]]
+name = "a missing tool is named"
+versions = { just = "" }
+says = ["just is not"]
+exit = 1

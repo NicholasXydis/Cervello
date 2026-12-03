@@ -1,8 +1,7 @@
-use std::collections::BTreeMap;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-use cervello_core::models::{Layout, Problem, Record};
+use cervello_core::models::{Layout, Record};
 use cervello_core::state::State;
 use cervello_core::{clock, files};
 use cervello_guard::paths::{real, text as path_text, under};
@@ -13,7 +12,6 @@ use super::{helpers, text};
 const HANDOFF_LINES: usize = 40;
 const LARGE_BYTES: u64 = 5_000_000;
 const OLD_SECONDS: u64 = 2 * 86_400;
-const KEYS: [&str; 2] = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"];
 
 pub fn run(event: &Value, layout: &Layout, now: u64) -> Result<String, String> {
     let session = text(event, "session_id");
@@ -21,7 +19,7 @@ pub fn run(event: &Value, layout: &Layout, now: u64) -> Result<String, String> {
     if matches!(text(event, "source"), "" | "startup") {
         helpers::reset(layout, session, now)?;
     }
-    let problems = quick(layout, |key| std::env::var(key).ok());
+    let problems = cervello_core::checks::quick(layout, |key| std::env::var(key).ok());
     if !problems.is_empty() {
         state
             .remove("health", session)
@@ -63,69 +61,6 @@ fn greeting(event: &Value, layout: &Layout, now: u64) -> String {
         lines.push(warning);
     }
     lines.join("\n")
-}
-
-pub fn quick(layout: &Layout, lookup: impl Fn(&str) -> Option<String>) -> Vec<Problem> {
-    let mut found = hash_list(&layout.cervello_root());
-    found.extend(sandbox_on(&layout.managed.join("managed-settings.json")));
-    for key in KEYS {
-        if lookup(key).is_some_and(|value| !value.is_empty()) {
-            found.push(Problem::new(
-                "environment",
-                1,
-                format!("{key} is set, unset it so the subscription login is used"),
-            ));
-        }
-    }
-    found
-}
-
-fn hash_list(root: &Path) -> Vec<Problem> {
-    let listing = root.join("hashes.json");
-    let Ok(text) = fs::read_to_string(&listing) else {
-        return vec![Problem::new(
-            listing.display().to_string(),
-            1,
-            "missing, run cervello install",
-        )];
-    };
-    let Ok(hashes) = serde_json::from_str::<BTreeMap<String, String>>(&text) else {
-        return vec![Problem::new(
-            listing.display().to_string(),
-            1,
-            "is not valid JSON, run cervello install",
-        )];
-    };
-    hashes
-        .iter()
-        .filter(|(relative, digest)| {
-            files::file_hash(&root.join(relative)).ok().as_ref() != Some(*digest)
-        })
-        .map(|(relative, _)| {
-            Problem::new(
-                root.join(relative).display().to_string(),
-                1,
-                "changed since install, run cervello install or cervello rollback",
-            )
-        })
-        .collect()
-}
-
-fn sandbox_on(path: &Path) -> Option<Problem> {
-    let shown = path.display().to_string();
-    let Ok(text) = fs::read_to_string(path) else {
-        return Some(Problem::new(shown, 1, "missing, run cervello install"));
-    };
-    let settings: Value = serde_json::from_str(&text).unwrap_or_default();
-    let on = |key: &str| settings["sandbox"][key].as_bool() == Some(true);
-    if on("enabled") && on("failIfUnavailable") {
-        return None;
-    }
-    Some(Problem::new(
-        shown,
-        1,
-        "the sandbox is not required, run cervello install",
-    ))
 }
 
 fn release(layout: &Layout) -> String {

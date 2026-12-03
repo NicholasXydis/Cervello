@@ -1,3 +1,4 @@
+pub mod checks;
 pub mod clock;
 pub mod errors;
 pub mod files;
