@@ -21,3 +21,16 @@ name = "a false sandbox skip passes"
 tool = "Bash"
 input = { command = "ls", dangerouslyDisableSandbox = false }
 expect = "pass"
+
+[[case]]
+name = "a sandbox skip given as the number one is denied"
+tool = "Bash"
+input = { command = "ls", dangerouslyDisableSandbox = 1 }
+expect = "deny"
+says = "inside the sandbox"
+
+[[case]]
+name = "a sandbox skip given as the number zero passes"
+tool = "Bash"
+input = { command = "ls", dangerouslyDisableSandbox = 0 }
+expect = "pass"

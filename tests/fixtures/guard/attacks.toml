@@ -730,3 +730,28 @@ name = "mutation tar -I joined to a full program path is denied"
 tool = "Bash"
 input = { "command" = "tar -I/usr/bin/zstd -xf a.tar" }
 expect = "deny"
+
+[[case]]
+name = "mutation tar xI with the program as the next word is denied"
+tool = "Bash"
+input = { "command" = "tar xI zstd -f a.tar.zst" }
+expect = "deny"
+
+[[case]]
+name = "mutation tar I alone with the program as the next word is denied"
+tool = "Bash"
+input = { "command" = "tar I zstd -xf a.tar.zst" }
+expect = "deny"
+
+[[case]]
+name = "mutation a program looked up and piped into a copy is denied"
+tool = "Bash"
+input = { "command" = "which git | xargs -I{} cp {} g" }
+expect = "deny"
+says = "under another name"
+
+[[case]]
+name = "mutation a plain copy of a file passes"
+tool = "Bash"
+input = { "command" = "cp notes.txt notes.bak" }
+expect = "pass"

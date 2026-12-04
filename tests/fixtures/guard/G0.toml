@@ -237,3 +237,10 @@ name = "a helper in its own worktree is denied"
 tool = "Agent"
 input = { subagent_type = "cervello:helper", model = "sonnet", isolation = "worktree" }
 expect = "deny"
+
+[[case]]
+name = "a connector name with no tool part is not a classed tool"
+tool = "mcp__notes__"
+input = {}
+expect = "deny"
+says = "not a tool Cervello has classed"

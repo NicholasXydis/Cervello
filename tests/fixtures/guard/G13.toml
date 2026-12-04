@@ -93,3 +93,18 @@ tool = "mcp__github__get_issue"
 input = {  }
 context = { tiers = { mcp__github__get_issue = "free" } }
 expect = "deny"
+
+[[case]]
+name = "a tier for one server does not cover the same tool on another"
+tool = "mcp__notes__search"
+input = {  }
+context = { tiers = { mcp__other__search = "read" } }
+expect = "deny"
+says = "has no tier yet"
+
+[[case]]
+name = "a claude ai connector matches its tier by its plain server name"
+tool = "mcp__claude_ai_Google_Drive__search"
+input = {  }
+context = { tiers = { mcp__google-drive__search = "read" } }
+expect = "pass"

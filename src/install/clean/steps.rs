@@ -7,7 +7,7 @@ use cervello_core::{clock, personal};
 
 use super::archive::{self, Entry, Manifest};
 use super::scan::{Item, shown_size};
-use super::{Asked, import};
+use super::{Asked, import, secrets};
 
 const SHOWN: usize = 30;
 
@@ -38,17 +38,35 @@ fn picked<'a>(items: &'a [Item], groups: &[&str]) -> Vec<&'a Item> {
         .collect()
 }
 
-fn write_archive(layout: &Layout, chosen: &[&Item], folder: &Path) -> Result<(), String> {
+fn write_archive(
+    layout: &Layout,
+    chosen: &[&Item],
+    folder: &Path,
+    asked: &Asked,
+) -> Result<Vec<PathBuf>, String> {
     let mut manifest = Manifest::default();
+    let mut held = Vec::new();
     for item in chosen {
         let stored = PathBuf::from("files").join(archive::stored_name(layout, &item.path));
         let target = folder.join(&stored);
-        if item.path == memory_file(layout) {
-            let text = import::own_lines(&item.path).unwrap_or_default();
-            cervello_core::files::atomic_write(&target, &text)
-                .map_err(|error| error.to_string())?;
-        } else {
-            archive::copy_tree(&item.path, &target)?;
+        let memory = (item.path == memory_file(layout))
+            .then(|| import::own_lines(&item.path).unwrap_or_default());
+        let found = secrets::found_in(layout, &item.path, memory.as_deref())?;
+        if !found.is_empty() {
+            for file in &found {
+                (asked.say)(&format!(
+                    "{} holds what looks like a secret, so {} is not archived and stays where it is",
+                    file.display(),
+                    item.path.display()
+                ));
+            }
+            held.push(item.path.clone());
+            continue;
+        }
+        match &memory {
+            Some(text) => cervello_core::files::atomic_write(&target, text)
+                .map_err(|error| error.to_string())?,
+            None => archive::copy_tree(&item.path, &target)?,
         }
         manifest.entry.push(Entry {
             group: item.group.to_string(),
@@ -56,7 +74,17 @@ fn write_archive(layout: &Layout, chosen: &[&Item], folder: &Path) -> Result<(),
             stored: stored.to_string_lossy().replace('\\', "/"),
         });
     }
-    archive::write(folder, &manifest)
+    if !manifest.entry.is_empty() {
+        archive::write(folder, &manifest)?;
+    }
+    Ok(held)
+}
+
+#[derive(Default)]
+pub struct Archived {
+    pub groups: Vec<String>,
+    pub folder: Option<PathBuf>,
+    pub held: Vec<PathBuf>,
 }
 
 pub fn archive(
@@ -64,10 +92,10 @@ pub fn archive(
     items: &[Item],
     groups: &[&str],
     asked: &Asked,
-) -> Result<(Vec<String>, Option<PathBuf>), String> {
+) -> Result<Archived, String> {
     let chosen = picked(items, groups);
     if chosen.is_empty() {
-        return Ok((Vec::new(), None));
+        return Ok(Archived::default());
     }
     let folder = archive::new_folder(layout, asked.machine, &clock::day(asked.now));
     let mut lines = vec![format!(
@@ -78,18 +106,28 @@ pub fn archive(
     (asked.say)(&lines.join("\n"));
     if !yes(&(asked.ask)("Write the archive, yes or no", "no")) {
         (asked.say)("Nothing was archived, so nothing of those groups moves away");
-        return Ok((Vec::new(), None));
+        return Ok(Archived::default());
     }
-    let written = write_archive(layout, &chosen, &folder);
-    if let Err(error) = written {
-        let _ = fs::remove_dir_all(&folder);
-        return Err(format!(
-            "the archive could not be written, {error}. Nothing moved"
-        ));
-    }
+    let held = match write_archive(layout, &chosen, &folder, asked) {
+        Ok(held) => held,
+        Err(error) => {
+            let _ = fs::remove_dir_all(&folder);
+            return Err(format!(
+                "the archive could not be written, {error}. Nothing moved"
+            ));
+        }
+    };
+    let written: Vec<&&Item> = chosen
+        .iter()
+        .filter(|item| !held.contains(&item.path))
+        .collect();
     let mut done: Vec<String> = groups.iter().map(|group| (*group).to_string()).collect();
-    done.retain(|group| chosen.iter().any(|item| item.group == group));
-    Ok((done, Some(folder)))
+    done.retain(|group| written.iter().any(|item| item.group == group));
+    Ok(Archived {
+        groups: done,
+        folder: (!written.is_empty()).then_some(folder),
+        held,
+    })
 }
 
 fn save_lessons(layout: &Layout, statements: &[String], asked: &Asked) -> Result<(), String> {
@@ -173,9 +211,13 @@ pub fn remove(
     layout: &Layout,
     items: &[Item],
     groups: &[&str],
+    held: &[PathBuf],
     asked: &Asked,
 ) -> Result<usize, String> {
-    let chosen = picked(items, groups);
+    let chosen: Vec<&Item> = picked(items, groups)
+        .into_iter()
+        .filter(|item| !held.contains(&item.path))
+        .collect();
     if chosen.is_empty() {
         return Ok(0);
     }

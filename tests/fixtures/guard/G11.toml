@@ -11,6 +11,7 @@ tool = "Bash"
 input = { command = "npm test" }
 context = { repo_class = "unknown" }
 expect = "deny"
+says = "only the file read tools run here"
 
 [[case]]
 name = "editing in an unknown repository is denied"
@@ -260,3 +261,49 @@ tool = "Bash"
 input = { command = "z hostile && make" }
 expect = "deny"
 says = "zoxide"
+
+[[case]]
+name = "a relative path after a cd is checked from the new folder"
+tool = "Bash"
+input = { command = "cd {fixtures}/files && cat ../hostile/run.sh" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+says = "not in the registry"
+
+[[case]]
+name = "a long option value after a cd is checked from the new folder"
+tool = "Bash"
+input = { command = "cd {fixtures}/files && cat --file=../hostile/run.sh" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+says = "not in the registry"
+
+[[case]]
+name = "a joined short option value after a cd is checked from the new folder"
+tool = "Bash"
+input = { command = "cd {fixtures}/files && cat -f../hostile/run.sh" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+says = "not in the registry"
+
+[[case]]
+name = "a cd with a flag still moves to its folder"
+tool = "Bash"
+input = { command = "cd -P {fixtures}/files && cat ../hostile/run.sh" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+says = "not in the registry"
+
+[[case]]
+name = "a cd back to the last folder is denied"
+tool = "Bash"
+input = { command = "cd - && ls" }
+expect = "deny"
+says = "built at run time"
+
+[[case]]
+name = "a cd to a folder with a dollar sign is denied"
+tool = "Bash"
+input = { command = "cd 'a$b' && ls" }
+expect = "deny"
+says = "built at run time"

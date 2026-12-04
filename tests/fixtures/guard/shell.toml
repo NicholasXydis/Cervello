@@ -204,3 +204,53 @@ error = true
 name = "a line break after && keeps the command going"
 command = "ls &&\ngit status"
 expect = [["ls"], ["git", "status"]]
+
+[[case]]
+name = "every simple escape in a dollar quote is decoded"
+command = '''echo $'n\nt\tr\ra\ab\be\eE\Ef\fv\vs\\q\'d\"x\?' z'''
+expect = [["echo", "n\nt\tr\ra\u0007b\be\u001BE\u001Bf\fv\u000Bs\\q'd\"x?", "z"]]
+
+[[case]]
+name = "numbered escapes in a dollar quote read only their own digits"
+command = '''echo $'ab\x41B' $'\u00670' $'\U000000680' $'\1010' $'\7' z'''
+expect = [["echo", "abAB", "g0", "h0", "A0", "\u0007", "z"]]
+
+[[case]]
+name = "a dollar quote that ends inside a number is an error"
+command = '''echo $'\x41'''
+error = true
+
+[[case]]
+name = "a dollar quote that ends on a backslash is an error"
+command = '''echo $'ab\'''
+error = true
+
+[[case]]
+name = "six nested substitutions are still read"
+command = "echo $(echo $(echo $(echo $(echo $(echo $(echo x))))))"
+expect = [["echo", "_"], ["echo", "_"], ["echo", "_"], ["echo", "_"], ["echo", "_"], ["echo", "_"], ["echo", "x"]]
+
+[[case]]
+name = "seven nested substitutions are too deep"
+command = "echo $(echo $(echo $(echo $(echo $(echo $(echo $(echo x)))))))"
+error = true
+
+[[case]]
+name = "a find flag that starts like the fd exec flag is only a flag"
+command = "find . -xdev -name x"
+expect = [["find", ".", "-xdev", "-name", "x"]]
+
+[[case]]
+name = "fd with a joined batch exec flag is unwrapped"
+command = "fd x -Xrm"
+expect = [["fd", "x", "-Xrm"], ["rm"]]
+
+[[case]]
+name = "a trap that resets a signal runs no code"
+command = "trap - EXIT"
+expect = [["trap", "-", "EXIT"]]
+
+[[case]]
+name = "a trap with one word only resets that signal"
+command = "trap 'git push'"
+expect = [["trap", "git push"]]

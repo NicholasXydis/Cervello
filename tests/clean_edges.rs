@@ -154,3 +154,63 @@ fn memory_notes_become_whole_sentences_without_headers_links_or_labels() {
         ]
     );
 }
+
+fn scanner(home: &Home, script: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    let path = home.setup.layout().cervello_root().join("bin/betterleaks");
+    let _ = fs::remove_file(&path);
+    fs::write(&path, script).unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+#[test]
+fn a_file_with_a_secret_is_never_archived_and_stays_where_it_is() {
+    let home = Home::new();
+    scanner(&home, "#!/bin/sh\ngrep -q LEAK-CANARY && exit 1\nexit 0\n");
+    let note = home.claude("projects/-code-app/memory/MEMORY.md");
+    write(&note, "- The token is LEAK-CANARY\n");
+    write(
+        &home.claude("settings.json"),
+        "{\"key\": \"LEAK-CANARY\"}\n",
+    );
+    assert_eq!(home.run(&OWNER, &READY).unwrap(), 0);
+    let said = home.all();
+    assert!(said.contains("holds what looks like a secret"), "{said}");
+    assert!(note.exists());
+    assert!(home.claude("settings.json").exists());
+    let folder = clean::archive::dated(&home.setup.layout(), clean_support::machine())
+        .pop()
+        .unwrap();
+    let stored: Vec<String> = clean::archive::read(&folder)
+        .unwrap()
+        .entry
+        .into_iter()
+        .map(|entry| entry.path)
+        .collect();
+    assert!(
+        stored.iter().any(|path| path.ends_with("skills/mine")),
+        "{stored:?}"
+    );
+    assert!(
+        !stored
+            .iter()
+            .any(|path| path.contains("memory") || path.ends_with("settings.json")),
+        "{stored:?}"
+    );
+    assert!(
+        !fs::read_to_string(folder.join("manifest.toml"))
+            .unwrap()
+            .contains("LEAK")
+    );
+}
+
+#[test]
+fn a_scanner_that_fails_stops_the_archive_and_moves_nothing() {
+    let home = Home::new();
+    scanner(&home, "#!/bin/sh\nexit 2\n");
+    let error = home.run(&OWNER, &READY).unwrap_err();
+    assert!(error.contains("the secret scanner ended"), "{error}");
+    assert!(home.claude("projects/-code-app/memory/MEMORY.md").exists());
+    assert!(home.claude("skills/mine/SKILL.md").exists());
+    assert!(clean::archive::dated(&home.setup.layout(), clean_support::machine()).is_empty());
+}

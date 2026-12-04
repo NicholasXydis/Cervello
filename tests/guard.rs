@@ -93,3 +93,72 @@ fn g15_heavy_reads() {
 fn g16_web_sites() {
     run("G16");
 }
+
+fn layout(folder: &Path) -> cervello_core::models::Layout {
+    cervello_core::models::Layout::new(
+        folder.join("home"),
+        folder.join("vault"),
+        folder.join("managed"),
+    )
+}
+
+#[test]
+fn the_off_switch_takes_one_to_sixty_minutes_and_needs_sudo() {
+    let folder = tempfile::tempdir().unwrap();
+    let layout = layout(folder.path());
+    for minutes in [0, 61] {
+        let error = cervello_guard::off::switch_off(&layout, minutes, 0).unwrap_err();
+        assert!(error.contains("between 1 and 60"), "{error}");
+    }
+    let probe = folder.path().join("probe");
+    std::fs::write(&probe, "").unwrap();
+    if cervello_guard::off::owned_by_root(&probe) {
+        return;
+    }
+    let error = cervello_guard::off::switch_off(&layout, 30, 0).unwrap_err();
+    assert!(error.contains("needs sudo"), "{error}");
+    let state = cervello_core::state::State::new(layout.state());
+    assert!(!state.path("guard-off", "").exists());
+}
+
+#[test]
+fn a_helper_counts_against_the_limit_while_it_runs() {
+    let folder = tempfile::tempdir().unwrap();
+    let layout = layout(folder.path());
+    let event = |id: &str| cervello_guard::context::Event {
+        tool_name: "Agent".to_string(),
+        tool_input: serde_json::json!({}),
+        cwd: String::new(),
+        session_id: "s".to_string(),
+        tool_use_id: id.to_string(),
+    };
+    let reserve = |id: &str, limit| {
+        cervello_guard::hook::record::reserve_helper(&layout, &event(id), limit, 0).unwrap()
+    };
+    assert!(reserve("a", 2));
+    assert!(reserve("b", 2));
+    assert!(!reserve("c", 2));
+    let state = cervello_core::state::State::new(layout.state());
+    let running = cervello_core::models::Record::Helpers {
+        session: "s".to_string(),
+        pending: Vec::new(),
+        running: vec!["a".to_string()],
+        at: "2026-12-04T10:00:00Z".to_string(),
+    };
+    state.write("helpers", "s", &running).unwrap();
+    assert!(!reserve("d", 1));
+    assert!(reserve("d", 2));
+}
+
+#[test]
+fn a_question_mark_matches_one_character_but_never_a_slash() {
+    assert!(cervello_guard::glob::matches("/a?c", "/abc"));
+    assert!(!cervello_guard::glob::matches("/a?c", "/a/c"));
+    assert!(!cervello_guard::glob::matches("/a?", "/a"));
+}
+
+#[test]
+fn a_command_that_cannot_be_parsed_says_why() {
+    let error = cervello_guard::shell::split("echo 'open").unwrap_err();
+    assert!(!error.to_string().is_empty());
+}

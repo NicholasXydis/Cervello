@@ -159,3 +159,16 @@ name = "a web search passes to the allow rule of the settings"
 tool = "WebSearch"
 input = { query = "python re module" }
 expect = "pass"
+
+[[case]]
+name = "a listed site with a dash in its name is allowed"
+tool = "WebFetch"
+input = { url = "https://json-schema.org/learn", prompt = "x" }
+expect = "allow"
+
+[[case]]
+name = "a site name with an underscore is not plain"
+tool = "WebFetch"
+input = { url = "https://exa_mple.com/", prompt = "x" }
+expect = "ask"
+says = "no plain site name"

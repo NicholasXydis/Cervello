@@ -95,3 +95,27 @@ name = "a helper name without the plugin prefix is denied, since only the plugin
 tool = "Agent"
 input = { subagent_type = "helper", model = "sonnet", prompt = "x" }
 expect = "deny"
+
+[[case]]
+name = "the helper on a full sonnet model name passes"
+tool = "Agent"
+input = { subagent_type = "cervello:helper", model = "claude-sonnet-5-5", prompt = "x" }
+expect = "pass"
+
+[[case]]
+name = "the helper on a full sonnet model name with the long context passes"
+tool = "Agent"
+input = { subagent_type = "cervello:helper", model = "claude-sonnet-5-5[1m]", prompt = "x" }
+expect = "pass"
+
+[[case]]
+name = "a sonnet model name with no version is denied"
+tool = "Agent"
+input = { subagent_type = "cervello:helper", model = "claude-sonnet-", prompt = "x" }
+expect = "deny"
+
+[[case]]
+name = "a sonnet model name with a word for a version is denied"
+tool = "Agent"
+input = { subagent_type = "cervello:helper", model = "claude-sonnet-haiku", prompt = "x" }
+expect = "deny"

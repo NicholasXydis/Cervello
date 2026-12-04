@@ -261,3 +261,9 @@ name = "git checkout is denied"
 tool = "Bash"
 input = { command = "git checkout -- a.txt" }
 expect = "deny"
+
+[[case]]
+name = "git log with a short flag outside its list is denied even though it takes counts"
+tool = "Bash"
+input = { command = "git log -O/tmp/order" }
+expect = "deny"

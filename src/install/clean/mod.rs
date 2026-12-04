@@ -3,6 +3,7 @@ pub mod import;
 mod notes;
 pub mod restore;
 pub mod scan;
+mod secrets;
 mod steps;
 
 use std::collections::BTreeMap;
@@ -193,15 +194,15 @@ pub fn run(layout: &Layout, asked: &Asked) -> Result<u8, String> {
         );
         return Ok(1);
     }
-    let (archived, folder) = steps::archive(layout, &items, &wants("archive"), asked)?;
+    let archived = steps::archive(layout, &items, &wants("archive"), asked)?;
     let imported = steps::import(layout, &items, &wants("import"), asked)?;
-    let leaving = leaving(&wants("archive"), &wants("remove"), &archived);
-    let removed = steps::remove(layout, &items, &leaving, asked)?;
-    if archived.is_empty() && !imported && removed == 0 {
+    let leaving = leaving(&wants("archive"), &wants("remove"), &archived.groups);
+    let removed = steps::remove(layout, &items, &leaving, &archived.held, asked)?;
+    if archived.groups.is_empty() && !imported && removed == 0 {
         (asked.say)("The clean start changed nothing, so cervello init offers it again next time");
         return Ok(1);
     }
-    steps::finish(layout, asked, folder.as_deref())?;
+    steps::finish(layout, asked, archived.folder.as_deref())?;
     let groups = |count: usize| {
         if count == 1 {
             "1 group".to_string()
@@ -211,7 +212,7 @@ pub fn run(layout: &Layout, asked: &Asked) -> Result<u8, String> {
     };
     (asked.say)(&format!(
         "The clean start is done. {} archived, {} moved away. cervello init --restore puts the archive back",
-        groups(archived.len()),
+        groups(archived.groups.len()),
         groups(removed)
     ));
     Ok(0)

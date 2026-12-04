@@ -225,3 +225,10 @@ tool = "Bash"
 input = { command = "cervello status && git status" }
 expect = "rewrite"
 rewritten = "/Users/example/.cervello/releases/current/bin/cervello status && git status"
+
+[[case]]
+name = "cervello compute with capitals in the name is denied"
+tool = "Bash"
+input = { command = "cervello compute tRAIN" }
+expect = "deny"
+says = "fixed arguments"

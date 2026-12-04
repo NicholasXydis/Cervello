@@ -81,17 +81,16 @@ fn runs_programs(part: &Part, policy: &GuardPolicy, name: &str) -> Vec<Decision>
         )
     });
     if matches!(name, "cp" | "ln" | "install" | "ditto")
-        && part.argv.iter().skip(1).any(|arg| {
-            let base = basename(arg);
-            let pattern = classes_as_any(&base);
-            let named = |tool: &str| {
-                base == tool
-                    || (base.contains(['*', '?', '[']) && crate::glob::matches(&pattern, tool))
-            };
-            named("git")
-                || policy.blocked.tools.iter().any(|tool| named(tool))
-                || (arg == "_" && looked_up)
-        })
+        && (looked_up
+            || part.argv.iter().skip(1).any(|arg| {
+                let base = basename(arg);
+                let pattern = classes_as_any(&base);
+                let named = |tool: &str| {
+                    base == tool
+                        || (base.contains(['*', '?', '[']) && crate::glob::matches(&pattern, tool))
+                };
+                named("git") || policy.blocked.tools.iter().any(|tool| named(tool))
+            }))
     {
         found.push(Decision::deny(
             "G5",
@@ -122,8 +121,7 @@ fn tar_runs(arg: &str, first: bool) -> bool {
             .trim_start_matches('-')
             .chars()
             .all(|char| char.is_ascii_alphabetic())
-        && arg.trim_start_matches('-').contains('I')
-        && arg.len() > 2;
+        && arg.trim_start_matches('-').contains('I');
     exact || short || cluster || TAR_PREFIXES.iter().any(|prefix| arg.starts_with(prefix))
 }
 

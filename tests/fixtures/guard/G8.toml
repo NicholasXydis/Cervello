@@ -75,3 +75,22 @@ name = "a test bracket is allowed as a command name"
 tool = "Bash"
 input = { command = "[ -f a.txt ] && echo yes" }
 expect = "pass"
+
+[[case]]
+name = "a plain command run by find is not built at run time"
+tool = "Bash"
+input = { command = "find . -name x -exec ls {} \\;" }
+expect = "pass"
+
+[[case]]
+name = "a redirect alone after a chain still parses"
+tool = "Bash"
+input = { command = "ls && > out.txt" }
+expect = "pass"
+
+[[case]]
+name = "a shell given a flag and then a script built at run time is denied"
+tool = "Bash"
+input = { command = "bash -x $(echo run.sh)" }
+expect = "deny"
+says = "would run commands built at run time"

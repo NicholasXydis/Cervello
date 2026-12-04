@@ -443,3 +443,10 @@ name = "a notebook edit inside .git is denied"
 tool = "NotebookEdit"
 input = { notebook_path = "/Users/example/proj/.git/x.ipynb", new_source = "x" }
 expect = "deny"
+
+[[case]]
+name = "a secret in a notebook cell is refused"
+tool = "NotebookEdit"
+input = { notebook_path = "/Users/example/proj/a.ipynb", new_source = "key = 'LEAK-CANARY'" }
+expect = "deny"
+says = "holds a secret"
