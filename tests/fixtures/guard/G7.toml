@@ -134,3 +134,49 @@ tool = "Bash"
 input = { command = "pio upload && npm install left-pad" }
 expect = "ask"
 says = "writes to a board"
+
+[[case]]
+name = "mutation python3 -Im pip install requests asks"
+tool = "Bash"
+input = { "command" = "python3 -Im pip install requests" }
+expect = "ask"
+says = "adds a dependency"
+
+[[case]]
+name = "mutation python3 -W ignore -m pip install requests asks"
+tool = "Bash"
+input = { "command" = "python3 -W ignore -m pip install requests" }
+expect = "ask"
+says = "adds a dependency"
+
+[[case]]
+name = "mutation python3 -bm pip install requests asks"
+tool = "Bash"
+input = { "command" = "python3 -bm pip install requests" }
+expect = "ask"
+says = "adds a dependency"
+
+[[case]]
+name = "mutation python3 -X dev -m pip install requests asks"
+tool = "Bash"
+input = { "command" = "python3 -X dev -m pip install requests" }
+expect = "ask"
+says = "adds a dependency"
+
+[[case]]
+name = "mutation python3 -c 'import sys' -m pip install requests passes"
+tool = "Bash"
+input = { "command" = "python3 -c 'import sys' -m pip install requests" }
+expect = "pass"
+
+[[case]]
+name = "mutation python3 - -m pip install requests passes"
+tool = "Bash"
+input = { "command" = "python3 - -m pip install requests" }
+expect = "pass"
+
+[[case]]
+name = "mutation python3 -m pip list passes"
+tool = "Bash"
+input = { "command" = "python3 -m pip list" }
+expect = "pass"

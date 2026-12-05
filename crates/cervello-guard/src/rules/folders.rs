@@ -70,9 +70,10 @@ fn candidates(part: &Part) -> Vec<&str> {
     for arg in part.argv.iter().skip(1) {
         match arg.split_once('=') {
             Some((_, value)) if arg.starts_with('-') => found.push(value),
-            _ if !arg.starts_with('-') => found.push(arg.as_str()),
-            _ if !arg.starts_with("--") => found.extend(after_two(arg)),
-            _ => {}
+            Some((_, value)) => found.extend([arg.as_str(), value]),
+            None if !arg.starts_with('-') => found.push(arg.as_str()),
+            None if !arg.starts_with("--") => found.extend(after_two(arg)),
+            None => {}
         }
     }
     found

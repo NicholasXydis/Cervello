@@ -755,3 +755,27 @@ name = "mutation a plain copy of a file passes"
 tool = "Bash"
 input = { "command" = "cp notes.txt notes.bak" }
 expect = "pass"
+
+[[case]]
+name = "mutation script -F hides git behind its flag is denied"
+tool = "Bash"
+input = { "command" = "script -F pipe git push" }
+expect = "deny"
+
+[[case]]
+name = "mutation script -c after its file hides git is denied"
+tool = "Bash"
+input = { "command" = "script out.log -c 'git push'" }
+expect = "deny"
+
+[[case]]
+name = "mutation a zsh equals path to git is denied"
+tool = "Bash"
+input = { "command" = "=/usr/bin/git push" }
+expect = "deny"
+
+[[case]]
+name = "mutation a bare brace inside a value that hides a command in bash is denied"
+tool = "Bash"
+input = { "command" = "echo ${x:-a{b}; git push; echo }" }
+expect = "deny"

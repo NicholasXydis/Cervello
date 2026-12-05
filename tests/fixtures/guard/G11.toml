@@ -307,3 +307,18 @@ tool = "Bash"
 input = { command = "cd 'a$b' && ls" }
 expect = "deny"
 says = "built at run time"
+
+[[case]]
+name = "a name=value argument after a cd is checked from the new folder"
+tool = "Bash"
+input = { command = "cd {fixtures}/files && dd if=../hostile/run.sh" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+says = "not in the registry"
+
+[[case]]
+name = "a name=value argument inside an own folder passes"
+tool = "Bash"
+input = { command = "cd {fixtures}/files && dd if=notes.txt of=copy.txt" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "pass"

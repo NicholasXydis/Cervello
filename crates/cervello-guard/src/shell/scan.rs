@@ -66,9 +66,14 @@ pub fn find_brace(src: &str, from: usize) -> Result<usize, ParseError> {
             '\\' => index += 1 + char_at(src, index + 1).map_or(0, char::len_utf8),
             '\'' => index = skip_single(src, index)?,
             '"' => index = skip_double(src, index)?,
-            '{' => {
+            '{' if src[..index].ends_with('$') => {
                 depth += 1;
                 index += 1;
+            }
+            '{' => {
+                return Err(ParseError::new(
+                    "a brace inside a ${...} value is read differently by bash and zsh. Write the value plainly",
+                ));
             }
             '}' => {
                 depth -= 1;

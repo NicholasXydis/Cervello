@@ -97,16 +97,24 @@ fn xcrun(words: &[Word], after: usize) -> Option<Step> {
 }
 
 fn script(words: &[Word], after: usize) -> Step {
-    match value_of(words, after, &["-c", "--command"]) {
-        Some(script) => Step::Nested(script),
-        None => Step::At(
-            skip_options(
-                words,
-                after,
-                &["-F", "-t", "-T", "-I", "-O", "-B", "-E", "-m"],
-            ) + 1,
-        ),
+    if let Some(script) = value_of(words, after, &["-c", "--command"]) {
+        return Step::Nested(script);
     }
+    let unclear = words.iter().skip(after).any(|word| {
+        matches!(word.text.as_str(), "-c" | "--command" | "-t")
+            || word.text.starts_with("--command=")
+    });
+    if unclear {
+        return Step::Refuse(
+            "this program runs another command in a way the guard cannot check. Run the command directly",
+        );
+    }
+    let file = skip_options(words, after, &["-T", "-I", "-O", "-B", "-E", "-m", "-o"]);
+    Step::At(if text_at(words, file + 1) == "--" {
+        file + 2
+    } else {
+        file + 1
+    })
 }
 
 pub(super) fn wrapper(head: &str, words: &[Word], index: usize, raw: &Raw) -> Option<Step> {

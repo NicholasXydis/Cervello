@@ -231,9 +231,7 @@ impl Lexer<'_> {
             }),
             "<<<" => self.current.stdin.push(target.text),
             _ => {
-                let quiet = target.text == "/dev/null"
-                    || target.text == "-"
-                    || target.text.chars().all(|char| char.is_ascii_digit());
+                let quiet = target.text == "/dev/null" || target.text == "-";
                 if WRITES.contains(&op) && !quiet {
                     self.current.writes = true;
                 }
