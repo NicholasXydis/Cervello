@@ -14,5 +14,6 @@ dist/
 /docs/PLAN.md
 /docs/CATALOG.md
 /docs/HANDOFF.md
+/docs/HISTORY.md
 /docs/STATUS.md
 !tests/fixtures/generate/CLAUDE.md

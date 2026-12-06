@@ -4,7 +4,7 @@ Cervello is a program that sits next to Claude Code and turns it into a safe hub
 
 ## Status
 
-Cervello is not ready to install. Building has started. The safety core is now written in Rust, including the guard, which checks every action an agent tries before it runs, the hooks, the health report, the installer and the checks. The start-up check, the first run setup, upgrade, rollback, uninstall and the Cervello plugin are written too, along with settings, presets, lessons, safe repairs and the clean start that archives what agents set up before. A full rehearsal on a test Mac, with live Claude sessions, comes before the first real install.
+Cervello is not ready to install. Building has started. The safety core is now written in Rust, including the guard, which checks every action an agent tries before it runs, the hooks, the health report, the installer and the checks. The start-up check, the first run setup, upgrade, rollback, uninstall and the Cervello plugin are written too, along with settings, presets, lessons, safe repairs and the clean start that archives what agents set up before. Modules have begun, with stacks for Rust, Python, TypeScript and shell that `cervello list`, `add`, `remove`, `update` and `sync` manage, and `cervello setup` installs the core and terminal tools through mise and applies your dotfiles through chezmoi, each after a preview and your yes. A full rehearsal on a test Mac and a test Linux machine, with live Claude sessions, comes before the first real install.
 
 ## What it will give you
 
@@ -25,7 +25,9 @@ Cervello is not ready to install. Building has started. The safety core is now w
 |---|---|
 | `src/` | The cervello program and its library, with the hooks, checks, installer and server check |
 | `crates/` | The Rust libraries, the core and the guard |
-| `policy/` | The default settings |
+| `policy/` | The default settings, with the setup groups in `setup.toml` |
+| `stacks/` | One folder per stack, with its manifest and its short rule sheet |
+| `presets/` | The starter preset every new user begins with |
 | `rules/`, `skills/`, `agents/` | The rules, skills and helper agents Cervello installs for every agent |
 | `starter/` | The clean private folder and notes a new user starts from |
 | `tests/` | The tests, which Cervello also runs to prove its safety works on your machine |

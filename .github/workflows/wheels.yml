@@ -1,0 +1,42 @@
+name: wheels
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheel:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - { runner: macos-15, target: aarch64-apple-darwin, venv: bin }
+          - { runner: macos-15-intel, target: x86_64-apple-darwin, venv: bin }
+          - { runner: ubuntu-24.04, target: x86_64-unknown-linux-gnu, venv: bin }
+          - { runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, venv: bin }
+          - { runner: windows-2025, target: x86_64-pc-windows-msvc, venv: Scripts }
+          - { runner: windows-11-arm, target: aarch64-pc-windows-msvc, venv: Scripts }
+    runs-on: ${{ matrix.platform.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
+        with:
+          maturin-version: v1.16.0
+          target: ${{ matrix.platform.target }}
+          manylinux: auto
+          args: --release --locked --out dist
+      - shell: bash
+        env:
+          VENV: ${{ matrix.platform.venv }}
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/wheel" || python -m venv "$RUNNER_TEMP/wheel"
+          "$RUNNER_TEMP/wheel/$VENV/python" -m pip install --no-index dist/*.whl
+          "$RUNNER_TEMP/wheel/$VENV/cervello" --version
+          "$RUNNER_TEMP/wheel/$VENV/cervello-guard" --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wheel-${{ matrix.platform.target }}
+          path: dist/*.whl
+          if-no-files-found: error
