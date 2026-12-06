@@ -5,6 +5,7 @@ mod known;
 mod lex;
 mod runners;
 mod scan;
+mod script;
 mod unwrap;
 mod word;
 mod wrappers;
@@ -17,7 +18,6 @@ use lex::{Raw, Script};
 
 const MAX_DEPTH: usize = 6;
 const EXEC_FLAGS: [&str; 4] = ["-exec", "-execdir", "-ok", "-okdir"];
-const FD_EXEC_FLAGS: [&str; 4] = ["-x", "--exec", "-X", "--exec-batch"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseError(String);
@@ -39,6 +39,8 @@ pub struct Part {
     pub argv: Vec<String>,
     pub dynamic_name: bool,
     pub dynamic_args: bool,
+    pub runtime: Vec<bool>,
+    pub inputs: Vec<String>,
     pub name_span: Option<(usize, usize)>,
     pub depth: usize,
     pub wrapped: bool,
@@ -126,51 +128,98 @@ fn expand(script: Script, depth: usize) -> Result<Vec<Part>, ParseError> {
 
 fn exec_parts(part: &Part, depth: usize) -> Result<Vec<Part>, ParseError> {
     let name = part.name();
-    let flags: &[&str] = match name.as_str() {
-        "find" => &EXEC_FLAGS,
-        "fd" | "fdfind" => &FD_EXEC_FLAGS,
-        _ => return Ok(Vec::new()),
-    };
+    let find = name == "find";
+    if !find && name != "fd" && name != "fdfind" {
+        return Ok(Vec::new());
+    }
+    if depth > MAX_DEPTH {
+        return Err(ParseError::new("the command nests too deeply"));
+    }
+    let argv = &part.argv;
     let mut found = Vec::new();
-    for (index, arg) in part.argv.iter().enumerate() {
-        let attached = attached_exec(&name, arg);
-        if flags.contains(&arg.as_str()) || attached.is_some() {
-            let mut rest: Vec<String> = attached.into_iter().collect();
-            rest.extend(part.argv[index + 1..].iter().cloned());
-            let end = rest
-                .iter()
-                .position(|item| item == ";" || item == "+")
-                .unwrap_or(rest.len());
-            let words: Vec<Word> = rest[..end]
-                .iter()
-                .map(|text| {
-                    let mut word = Word::plain(text);
-                    word.dynamic = text.contains(['$', '`']) || text == "_";
-                    word
-                })
-                .collect();
-            let raw = Raw {
-                words,
-                ..Raw::default()
-            };
-            for mut inner in unwrap::unwrap(&raw, depth + 1)? {
-                inner.wrapped = true;
-                inner.name_span = None;
-                found.push(inner);
-            }
+    let mut index = 1;
+    while let Some(arg) = argv.get(index) {
+        let flag = if find {
+            EXEC_FLAGS.contains(&arg.as_str()).then_some(None)
+        } else {
+            fd_exec(arg)
+        };
+        let Some(attached) = flag else {
+            index += 1;
+            continue;
+        };
+        let start = index + 1;
+        let end = exec_end(argv, start, find);
+        let marks: Vec<bool> = (start..end)
+            .map(|at| part.runtime.get(at).copied().unwrap_or(false))
+            .collect();
+        let attached_mark = part.runtime.get(index).copied().unwrap_or(false);
+        let raw = exec_raw(
+            attached.as_deref().map(|text| (text, attached_mark)),
+            &argv[start..end],
+            &marks,
+        );
+        for mut inner in unwrap::unwrap(&raw, depth + 1)? {
+            inner.wrapped = true;
+            inner.name_span = None;
+            let deeper = exec_parts(&inner, depth + 1)?;
+            found.push(inner);
+            found.extend(deeper);
         }
+        index = end + 1;
     }
     Ok(found)
 }
 
-fn attached_exec(name: &str, arg: &str) -> Option<String> {
-    if name != "fd" && name != "fdfind" {
-        return None;
+fn exec_end(argv: &[String], start: usize, find: bool) -> usize {
+    (start..argv.len())
+        .find(|&at| {
+            argv[at] == ";" || (find && argv[at] == "+" && at > start && argv[at - 1] == "{}")
+        })
+        .unwrap_or(argv.len())
+}
+
+fn exec_raw(attached: Option<(&str, bool)>, rest: &[String], marks: &[bool]) -> Raw {
+    let words = attached
+        .into_iter()
+        .chain(rest.iter().map(String::as_str).zip(marks.iter().copied()))
+        .map(|(text, mark)| {
+            let mut word = Word::plain(text);
+            word.dynamic =
+                text.contains(['$', '`', '*', '?', '[']) || text.contains("{}") || text == "_";
+            word.runtime = mark || text.contains(['$', '`']) || text.contains("{}");
+            word
+        })
+        .collect();
+    Raw {
+        words,
+        ..Raw::default()
     }
-    let value = arg
+}
+
+const FD_VALUED: [char; 9] = ['d', 't', 'e', 'E', 'S', 'c', 'j', 'o', 'C'];
+
+fn fd_exec(arg: &str) -> Option<Option<String>> {
+    if arg == "--exec" || arg == "--exec-batch" {
+        return Some(None);
+    }
+    if let Some(value) = arg
         .strip_prefix("--exec=")
         .or_else(|| arg.strip_prefix("--exec-batch="))
-        .or_else(|| arg.strip_prefix("-x").filter(|rest| !rest.is_empty()))
-        .or_else(|| arg.strip_prefix("-X").filter(|rest| !rest.is_empty()))?;
-    Some(value.to_string())
+    {
+        return Some(Some(value.to_string()));
+    }
+    let cluster = arg
+        .strip_prefix('-')
+        .filter(|rest| !rest.starts_with('-'))?;
+    for (at, char) in cluster.char_indices() {
+        if char == 'x' || char == 'X' {
+            let rest = &cluster[at + 1..];
+            return Some((!rest.is_empty()).then(|| rest.to_string()));
+        }
+        if FD_VALUED.contains(&char) {
+            return None;
+        }
+    }
+    None
 }

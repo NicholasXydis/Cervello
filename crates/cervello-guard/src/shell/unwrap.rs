@@ -19,6 +19,7 @@ fn segment(raw: &Raw, words: Vec<Word>) -> Raw {
         redirected: raw.redirected,
         subs: Vec::new(),
         stdin: raw.stdin.clone(),
+        inputs: raw.inputs.clone(),
     }
 }
 
@@ -87,13 +88,15 @@ fn unwrap_one(raw: &Raw, depth: usize) -> Result<Vec<Part>, ParseError> {
     if index >= words.len() && heads.is_empty() && !assigned.is_empty() {
         return Ok(vec![exported(assigned, depth)]);
     }
-    Ok(part(
-        &words[index.min(words.len())..],
-        depth,
-        wrapped,
-        assigns,
-        heads,
-    ))
+    let rest = &words[index.min(words.len())..];
+    Ok(with_inputs(part(rest, depth, wrapped, assigns, heads), raw))
+}
+
+fn with_inputs(mut found: Vec<Part>, raw: &Raw) -> Vec<Part> {
+    for one in &mut found {
+        one.inputs.clone_from(&raw.inputs);
+    }
+    found
 }
 
 fn part(
@@ -120,6 +123,7 @@ fn part(
             .collect(),
         dynamic_name: first.dynamic,
         dynamic_args: words.iter().skip(1).any(|word| word.dynamic),
+        runtime: words.iter().map(|word| word.runtime).collect(),
         name_span: Some((first.start, first.end)),
         depth,
         wrapped,

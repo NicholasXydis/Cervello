@@ -32,7 +32,7 @@ fn context() -> Context {
     let home = cervello_guard::paths::real(&root.join("home"));
     let vault = cervello_guard::paths::real(&root.join("home/vault"));
     let settings: Settings = read_toml(&policy.join("settings.toml")).unwrap();
-    let sites: Sites = read_toml(&policy.join("sites.toml")).unwrap();
+    let sites: Sites = cervello_guard::policy::read_sites(&policy).unwrap();
     let values = vec![
         ("home".to_string(), home.to_string_lossy().to_string()),
         ("vault".to_string(), vault.to_string_lossy().to_string()),

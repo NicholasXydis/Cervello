@@ -58,7 +58,9 @@ pub fn context(layout: &Layout, event: &Event, now: u64) -> Result<Context, Stri
             .map(|dir| paths::real(&PathBuf::from(dir))),
         helpers,
         tiers: tiers(&layout.preset().join("connectors.toml"))?,
-        scanner: Some(scanner(root.join("bin").join("betterleaks"))),
+        scanner: Some(scanner(
+            root.join("bin").join(cervello_core::files::SCANNER),
+        )),
     })
 }
 
@@ -66,8 +68,7 @@ fn sites(root: &Path, event: &Event) -> Result<HashSet<String>, String> {
     if event.tool_name != "WebFetch" {
         return Ok(HashSet::new());
     }
-    let sites: Sites = files::read_toml(&root.join("policy").join("sites.toml"))
-        .map_err(|error| error.to_string())?;
+    let sites: Sites = crate::policy::read_sites(&root.join("policy"))?;
     Ok(sites.into_values().flatten().collect())
 }
 

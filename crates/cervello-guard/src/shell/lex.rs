@@ -12,6 +12,7 @@ const WRITES: [&str; 6] = [">", ">>", ">|", "&>", "&>>", "<>"];
 pub struct Word {
     pub text: String,
     pub dynamic: bool,
+    pub runtime: bool,
     pub quoted: bool,
     pub start: usize,
     pub end: usize,
@@ -35,6 +36,7 @@ pub struct Raw {
     pub redirected: bool,
     pub subs: Vec<String>,
     pub stdin: Vec<String>,
+    pub inputs: Vec<String>,
 }
 
 #[derive(Debug, Default)]
@@ -231,6 +233,9 @@ impl Lexer<'_> {
             }),
             "<<<" => self.current.stdin.push(target.text),
             _ => {
+                if matches!(op, "<" | "<>") {
+                    self.current.inputs.push(target.text.clone());
+                }
                 let quiet = target.text == "/dev/null" || target.text == "-";
                 if WRITES.contains(&op) && !quiet {
                     self.current.writes = true;

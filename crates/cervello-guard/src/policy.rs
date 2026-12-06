@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use serde::Deserialize;
 
@@ -102,6 +103,20 @@ pub struct Settings {
 }
 
 pub type Sites = BTreeMap<String, Vec<String>>;
+
+pub const SITE_FILES: [&str; 3] = ["sites.toml", "sites-stacks.toml", "sites-languages.toml"];
+
+pub fn read_sites(policy: &Path) -> Result<Sites, String> {
+    let mut all = Sites::new();
+    for name in SITE_FILES {
+        let part: Sites = cervello_core::files::read_toml(&policy.join(name))
+            .map_err(|error| error.to_string())?;
+        for (group, sites) in part {
+            all.entry(group).or_default().extend(sites);
+        }
+    }
+    Ok(all)
+}
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Lists {

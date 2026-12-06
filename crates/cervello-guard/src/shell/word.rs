@@ -114,6 +114,7 @@ impl Lexer<'_> {
                 .extend(collect_subs(&self.src[self.pos + 3..end])?);
             word.text.push_str(&self.src[self.pos..end]);
             word.dynamic = true;
+            word.runtime = true;
             self.pos = end;
         } else if rest.starts_with("$(") {
             self.substitution(word, 2)?;
@@ -134,6 +135,7 @@ impl Lexer<'_> {
                 .extend(collect_subs(&self.src[self.pos + 2..end - 1])?);
             word.text.push_str(&self.src[self.pos..end]);
             word.dynamic = true;
+            word.runtime = true;
             self.pos = end;
         } else if rest.starts_with("$'") && !in_quotes {
             self.pos += 1;
@@ -153,6 +155,7 @@ impl Lexer<'_> {
         let Some(next) = self.peek() else { return };
         if next.is_ascii_alphabetic() || next == '_' {
             word.dynamic = true;
+            word.runtime = true;
             while let Some(char) = self
                 .peek()
                 .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
@@ -162,6 +165,7 @@ impl Lexer<'_> {
             }
         } else if next.is_ascii_digit() || "@*#?$!-".contains(next) {
             word.dynamic = true;
+            word.runtime = true;
             word.text.push(next);
             self.pos += 1;
         }
@@ -174,6 +178,7 @@ impl Lexer<'_> {
             .push(self.src[self.pos + open..end - 1].to_string());
         word.text.push('_');
         word.dynamic = true;
+        word.runtime = true;
         self.pos = end;
         Ok(())
     }
@@ -183,6 +188,7 @@ impl Lexer<'_> {
         self.current.subs.push(inner);
         word.text.push('_');
         word.dynamic = true;
+        word.runtime = true;
         self.pos = end;
         Ok(())
     }

@@ -24,10 +24,12 @@ pub fn quick(layout: &Layout, lookup: impl Fn(&str) -> Option<String>) -> Vec<Pr
     found
 }
 
-const REQUIRED: [&str; 4] = [
+const REQUIRED: [&str; 6] = [
     "policy/guard.toml",
     "policy/settings.toml",
     "policy/sites.toml",
+    "policy/sites-stacks.toml",
+    "policy/sites-languages.toml",
     "install.toml",
 ];
 

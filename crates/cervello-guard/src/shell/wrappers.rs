@@ -2,6 +2,7 @@ use super::input::{from_input, source, trap};
 use super::known::{REFUSED, SHELL_VALUED, SHELLS, SIMPLE};
 use super::lex::{Raw, Word};
 use super::runners::{package_runner, powershell, runner};
+use super::script::script;
 
 pub(super) enum Step {
     At(usize),
@@ -94,27 +95,6 @@ fn xcrun(words: &[Word], after: usize) -> Option<Step> {
         .iter()
         .any(|word| matches!(word.text.as_str(), "-f" | "--find" | "-find"));
     (!finds).then_some(Step::At(start))
-}
-
-fn script(words: &[Word], after: usize) -> Step {
-    if let Some(script) = value_of(words, after, &["-c", "--command"]) {
-        return Step::Nested(script);
-    }
-    let unclear = words.iter().skip(after).any(|word| {
-        matches!(word.text.as_str(), "-c" | "--command" | "-t")
-            || word.text.starts_with("--command=")
-    });
-    if unclear {
-        return Step::Refuse(
-            "this program runs another command in a way the guard cannot check. Run the command directly",
-        );
-    }
-    let file = skip_options(words, after, &["-T", "-I", "-O", "-B", "-E", "-m", "-o"]);
-    Step::At(if text_at(words, file + 1) == "--" {
-        file + 2
-    } else {
-        file + 1
-    })
 }
 
 pub(super) fn wrapper(head: &str, words: &[Word], index: usize, raw: &Raw) -> Option<Step> {

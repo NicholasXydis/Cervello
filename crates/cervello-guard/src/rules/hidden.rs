@@ -80,22 +80,9 @@ fn runs_programs(part: &Part, policy: &GuardPolicy, name: &str) -> Vec<Decision>
             "which" | "command" | "type" | "whereis" | "realpath" | "readlink"
         )
     });
-    if matches!(name, "cp" | "ln" | "install" | "ditto")
-        && (looked_up
-            || part.argv.iter().skip(1).any(|arg| {
-                let base = basename(arg);
-                let pattern = classes_as_any(&base);
-                let named = |tool: &str| {
-                    base == tool
-                        || (base.contains(['*', '?', '[']) && crate::glob::matches(&pattern, tool))
-                };
-                named("git") || policy.blocked.tools.iter().any(|tool| named(tool))
-            }))
-    {
-        found.push(Decision::deny(
-            "G5",
-            "copying or linking git or a blocked program under another name hides it from the guard",
-        ));
+    found.extend(super::copies::inputs(part, policy));
+    if matches!(name, "cp" | "ln" | "install" | "ditto") {
+        found.extend(super::copies::copies(part, policy, looked_up, name));
     }
     found
 }
@@ -123,21 +110,4 @@ fn tar_runs(arg: &str, first: bool) -> bool {
             .all(|char| char.is_ascii_alphabetic())
         && arg.trim_start_matches('-').contains('I');
     exact || short || cluster || TAR_PREFIXES.iter().any(|prefix| arg.starts_with(prefix))
-}
-
-fn classes_as_any(text: &str) -> String {
-    let mut found = String::new();
-    let mut inside = false;
-    for char in text.chars() {
-        match char {
-            '[' if !inside => {
-                inside = true;
-                found.push('?');
-            }
-            ']' if inside => inside = false,
-            _ if inside => {}
-            _ => found.push(char),
-        }
-    }
-    found
 }

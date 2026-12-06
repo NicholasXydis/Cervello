@@ -13,6 +13,12 @@ use crate::platform;
 const SKIP: [&str; 5] = [".git", "node_modules", ".venv", "__pycache__", ".cache"];
 static TEMPORARY: AtomicU64 = AtomicU64::new(0);
 
+pub const SCANNER: &str = if cfg!(windows) {
+    "betterleaks.exe"
+} else {
+    "betterleaks"
+};
+
 pub fn read_text(path: &Path) -> Result<String> {
     fs::read_to_string(path).map_err(|source| CoreError::Read {
         path: path.to_path_buf(),
