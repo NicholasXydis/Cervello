@@ -35,6 +35,24 @@ url = "https://github.com/betterleaks/betterleaks/releases/download/v1.10.0/bett
 sha256 = "9d9ad503cd5d80d18a939352266c3fcca52f10da9b83cd5cfe646989b13940fe"
 
 [[tool]]
+name = "betterleaks"
+job = "secret scan at edit time and in CI"
+version = "1.10.0"
+phase = "1a"
+platform = "windows-arm64"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v1.10.0/betterleaks_1.10.0_windows_arm64.zip"
+sha256 = "0799fdc4588a934fd5d727920117a5e0d5d24d2cdead55445e84c5619d201d9c"
+
+[[tool]]
+name = "betterleaks"
+job = "secret scan at edit time and in CI"
+version = "1.10.0"
+phase = "1a"
+platform = "windows-x64"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v1.10.0/betterleaks_1.10.0_windows_x64.zip"
+sha256 = "bafd52abcb440c2a06ea36d5e1fff217315db0aac517e60d74e64b2bb9f18468"
+
+[[tool]]
 name = "claude-code"
 job = "the agent"
 version = "2.1.335"

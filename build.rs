@@ -2,7 +2,9 @@ use std::fmt::Write;
 use std::fs;
 use std::path::Path;
 
-const FOLDERS: [&str; 6] = ["policy", "presets", "rules", "skills", "agents", "starter"];
+const FOLDERS: [&str; 7] = [
+    "policy", "presets", "rules", "skills", "agents", "starter", "stacks",
+];
 
 fn walk(root: &Path, relative: &str, found: &mut Vec<String>) {
     let Ok(entries) = fs::read_dir(root.join(relative)) else {

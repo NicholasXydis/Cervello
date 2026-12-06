@@ -1,5 +1,6 @@
 [lines]
 code_file = 300
+other_file = 500
 function = 50
 pack = 60
 

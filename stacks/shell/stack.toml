@@ -1,0 +1,13 @@
+name = "shell"
+version = "1"
+kind = "stack"
+state = "in"
+detect = ["*.sh", "**/*.sh"]
+paths = ["**/*.sh", "**/*.bash"]
+check = "shellcheck **/*.sh && shfmt -d ."
+rules = "rules.md"
+
+[tools.mise]
+shellcheck = "0.11.0"
+shfmt = "3.14.1"
+bats = "1.14.0"

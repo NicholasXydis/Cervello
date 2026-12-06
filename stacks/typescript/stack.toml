@@ -1,0 +1,13 @@
+name = "typescript"
+version = "1"
+kind = "stack"
+state = "in"
+detect = ["package.json", "tsconfig.json"]
+paths = ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.mjs", "**/package.json", "**/tsconfig.json"]
+check = "pnpm exec biome check && pnpm exec tsc --noEmit && pnpm test"
+rules = "rules.md"
+
+[tools.mise]
+node = "26.13.1"
+pnpm = "12.24.0"
+biome = "2.6.9"

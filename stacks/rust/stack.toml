@@ -1,0 +1,13 @@
+name = "rust"
+version = "1"
+kind = "stack"
+state = "in"
+detect = ["Cargo.toml"]
+paths = ["**/*.rs", "**/Cargo.toml"]
+check = "cargo clippy --all-targets -- -D warnings && cargo test"
+rules = "rules.md"
+
+[tools.mise]
+rust = "1.100.1"
+cargo-nextest = "0.9.152"
+cargo-deny = "0.22.2"
