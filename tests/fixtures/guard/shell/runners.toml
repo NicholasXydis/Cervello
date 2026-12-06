@@ -1,0 +1,194 @@
+[[case]]
+name = "mutation pwsh -c joins the rest as its command"
+command = "pwsh -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -cwa joins the rest as its command"
+command = "pwsh -cwa git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -CommandWithArgs joins the rest as its command"
+command = "pwsh -CommandWithArgs git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -f runs a file the guard reads elsewhere"
+command = "pwsh -f x.ps1"
+expect = [["pwsh", "-f", "x.ps1"]]
+
+[[case]]
+name = "mutation pwsh -File runs a file the guard reads elsewhere"
+command = "pwsh -File x.ps1"
+expect = [["pwsh", "-File", "x.ps1"]]
+
+[[case]]
+name = "mutation pwsh -nop then -c is unwrapped"
+command = "pwsh -nop -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -NoProfile then -c is unwrapped"
+command = "pwsh -NoProfile -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -NonInteractive then -c is unwrapped"
+command = "pwsh -NonInteractive -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -i then -c is unwrapped"
+command = "pwsh -i -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -Login then -c is unwrapped"
+command = "pwsh -Login -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -ex skips its value"
+command = "pwsh -ex Bypass -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -ExecutionPolicy skips its value"
+command = "pwsh -ExecutionPolicy Bypass -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -WindowStyle skips its value"
+command = "pwsh -WindowStyle Hidden -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh takes a slash option"
+command = "pwsh /c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh takes an en dash option"
+command = "pwsh \u2013c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh with a script file stays itself"
+command = "pwsh script.ps1"
+expect = [["pwsh", "script.ps1"]]
+
+[[case]]
+name = "mutation direnv exec runs the words after its folder"
+command = "direnv exec . git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation nix develop -c is unwrapped"
+command = "nix develop -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation nix develop --command is unwrapped"
+command = "nix develop --command git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation nix shell -c is unwrapped"
+command = "nix shell nixpkgs#git -c git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation nix-shell --run is unwrapped"
+command = "nix-shell -p git --run 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation nix-shell --command is unwrapped"
+command = "nix-shell --command 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation uv run is unwrapped"
+command = "uv run git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation uv run --with skips its value"
+command = "uv run --with x git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation uv run -- is unwrapped"
+command = "uv run -- git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation npm exec -c is unwrapped"
+command = "npm exec -c 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation npm exec -- is unwrapped"
+command = "npm exec -- git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pnpm dlx -c is unwrapped"
+command = "pnpm dlx -c 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation bun x is unwrapped"
+command = "bun x git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pipx run is unwrapped"
+command = "pipx run git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation mise exec -c is unwrapped"
+command = "mise exec -c 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation mise x -- is unwrapped"
+command = "mise x -- git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation npx -p skips its value"
+command = "npx -p cowsay git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation npx --package= is one word"
+command = "npx --package=x git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -e is refused"
+command = "pwsh -e ZwBpAHQA"
+error = true
+
+[[case]]
+name = "mutation pwsh -ec is refused"
+command = "pwsh -ec ZwBpAHQA"
+error = true
+
+[[case]]
+name = "mutation pwsh -EncodedCommand is refused"
+command = "pwsh -EncodedCommand ZwBpAHQA"
+error = true
+
+[[case]]
+name = "mutation pwsh -EncodedArguments is refused"
+command = "pwsh -EncodedArguments ZwBpAHQA"
+error = true
+
+[[case]]
+name = "mutation pwsh with an unknown option is refused"
+command = "pwsh -Bogus -c git push"
+error = true

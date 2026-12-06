@@ -52,24 +52,31 @@ fn every_damaged_file_the_guard_reads_makes_it_refuse() {
 
 #[test]
 fn a_damaged_site_list_blocks_web_reads() {
-    let first = tempfile::tempdir().unwrap();
-    install(first.path());
-    let sites = |root: &Path| root.join("managed/cervello/policy/sites.toml");
-    let valid = fs::read(sites(first.path())).unwrap();
-    for (how, bytes) in broken(&valid, true) {
-        let root = tempfile::tempdir().unwrap();
-        install(root.path());
-        fs::write(sites(root.path()), &bytes).unwrap();
-        let fetch = json!({"url": "https://docs.rs/serde", "prompt": "read"});
-        let output = call(
-            Some(root.path()),
-            &event(root.path(), "WebFetch", fetch, "s"),
-        );
-        let text = String::from_utf8_lossy(&output.stdout);
-        assert!(
-            output.status.code() == Some(2) || !text.contains("\"allow\""),
-            "{how} allowed a web read"
-        );
+    let lists = [
+        ("sites.toml", "https://pypi.org/project/serde"),
+        ("sites-stacks.toml", "https://pytorch.org/docs"),
+        ("sites-languages.toml", "https://docs.rs/serde"),
+    ];
+    for (name, url) in lists {
+        let first = tempfile::tempdir().unwrap();
+        install(first.path());
+        let sites = |root: &Path| root.join("managed/cervello/policy").join(name);
+        let valid = fs::read(sites(first.path())).unwrap();
+        for (how, bytes) in broken(&valid, true) {
+            let root = tempfile::tempdir().unwrap();
+            install(root.path());
+            fs::write(sites(root.path()), &bytes).unwrap();
+            let fetch = json!({"url": url, "prompt": "read"});
+            let output = call(
+                Some(root.path()),
+                &event(root.path(), "WebFetch", fetch, "s"),
+            );
+            let text = String::from_utf8_lossy(&output.stdout);
+            assert!(
+                output.status.code() == Some(2) || !text.contains("\"allow\""),
+                "{name} {how} allowed a web read"
+            );
+        }
     }
 }
 

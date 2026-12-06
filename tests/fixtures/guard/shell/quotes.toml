@@ -1,0 +1,234 @@
+[[case]]
+name = "mutation a substitution inside double quotes is checked"
+command = "echo \"$(git push)\""
+expect = [["echo", "_"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped quote before a substitution is skipped"
+command = "echo \"a\\\"b $(git push)\""
+expect = [["echo", "a\"b _"], ["git", "push"]]
+
+[[case]]
+name = "mutation a backtick inside double quotes is checked"
+command = "echo \"`git push`\""
+expect = [["echo", "_"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped backslash ends a double quote"
+command = "echo \"a\\\\\" $(git push)"
+expect = [["echo", "a\\", "_"], ["git", "push"]]
+
+[[case]]
+name = "mutation a wide letter before a substitution in quotes"
+command = "echo \"\u00e9$(git push)\""
+expect = [["echo", "\u00e9_"], ["git", "push"]]
+
+[[case]]
+name = "mutation a quoted bracket does not close a substitution"
+command = "echo $(echo ')'; git push)"
+expect = [["echo", "_"], ["echo", ")"], ["git", "push"]]
+
+[[case]]
+name = "mutation a double quoted bracket does not close a substitution"
+command = "echo $(echo \"a)b\"; git push)"
+expect = [["echo", "_"], ["echo", "a)b"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped bracket does not close a substitution"
+command = "echo $(echo \\); git push)"
+expect = [["echo", "_"], ["echo", ")"], ["git", "push"]]
+
+[[case]]
+name = "mutation a hash inside a word is not a comment"
+command = "echo $(echo a#b); git push"
+expect = [["echo", "_"], ["git", "push"], ["echo", "a#b"]]
+
+[[case]]
+name = "mutation a comment hides a bracket inside a substitution"
+command = "echo $(echo x #)\n git push)"
+expect = [["echo", "_"], ["echo", "x"], ["git", "push"]]
+
+[[case]]
+name = "mutation a comment after a semicolon hides a bracket"
+command = "echo $(echo x;#)\n git push)"
+expect = [["echo", "_"], ["echo", "x"], ["git", "push"]]
+
+[[case]]
+name = "mutation arithmetic is not a substitution"
+command = "echo $((1+2)) && git push"
+expect = [["echo", "$((1+2))"], ["git", "push"]]
+
+[[case]]
+name = "mutation a substitution inside arithmetic is checked"
+command = "echo $(( $(git push) + 1 ))"
+expect = [["echo", "$(( $(git push) + 1 ))"], ["git", "push"]]
+
+[[case]]
+name = "mutation a substitution inside a default value is checked"
+command = "echo ${x:-$(git push)}"
+expect = [["echo", "${x:-$(git push)}"], ["git", "push"]]
+
+[[case]]
+name = "mutation a quoted brace does not close a default value"
+command = "echo ${x:-'}'} && git push"
+expect = [["echo", "${x:-'}'}"], ["git", "push"]]
+
+[[case]]
+name = "mutation a double quoted brace does not close a default value"
+command = "echo ${x:-\"}\"} && git push"
+expect = [["echo", "${x:-\"}\"}"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped brace does not close a default value"
+command = "echo ${x:-\\}} && git push"
+expect = [["echo", "${x:-\\}}"], ["git", "push"]]
+
+[[case]]
+name = "mutation a nested default value closes at its own brace"
+command = "echo ${x:-${y:-a}} && git push"
+expect = [["echo", "${x:-${y:-a}}"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped backslash inside backticks"
+command = "echo `echo \\\\\\\\` && git push"
+expect = [["echo", "_"], ["git", "push"], ["echo", "\\"]]
+
+[[case]]
+name = "mutation an escaped dollar inside backticks"
+command = "echo `echo \\$x` && git push"
+expect = [["echo", "_"], ["git", "push"], ["echo", "$x"]]
+
+[[case]]
+name = "mutation a wide letter inside backticks"
+command = "echo `echo \u00e9` && git push"
+expect = [["echo", "_"], ["git", "push"], ["echo", "\u00e9"]]
+
+[[case]]
+name = "mutation escaped backticks are plain text"
+command = "echo \\`git push\\`"
+expect = [["echo", "`git", "push`"]]
+
+[[case]]
+name = "mutation a substitution inside a substitution is checked"
+command = "echo $(echo \"$(git push)\")"
+expect = [["echo", "_"], ["echo", "_"], ["git", "push"]]
+
+[[case]]
+name = "mutation a quoted substitution inside a quoted one is checked"
+command = "echo \"$(echo \"$(git push)\")\""
+expect = [["echo", "_"], ["echo", "_"], ["git", "push"]]
+
+[[case]]
+name = "mutation a wide letter in single quotes"
+command = "echo '\u00e9' && git push"
+expect = [["echo", "\u00e9"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped wide letter in double quotes stays escaped"
+command = "echo \"\\\u00e9\" && git push"
+expect = [["echo", "\\\u00e9"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped backtick leaves the inner one open"
+command = "echo `echo \\` git push`"
+error = true
+
+[[case]]
+name = "mutation an escaped brace inside a value is plain"
+command = "echo ${x:-\\{} && git push"
+expect = [["echo", "${x:-\\{}"], ["git", "push"]]
+
+[[case]]
+name = "mutation a single quoted brace inside a value is plain"
+command = "echo ${x:-'{'} && git push"
+expect = [["echo", "${x:-'{'}"], ["git", "push"]]
+
+[[case]]
+name = "mutation a double quoted brace inside a value is plain"
+command = "echo ${x:-\"{\"} && git push"
+expect = [["echo", "${x:-\"{\"}"], ["git", "push"]]
+
+[[case]]
+name = "mutation length, trim and replace forms are plain"
+command = "echo ${#x} ${x%%.*} ${x/a/b} && git push"
+expect = [["echo", "${#x}", "${x%%.*}", "${x/a/b}"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped quote inside a quoted substitution"
+command = "echo $(echo \"a\\\")b\"; git push)"
+expect = [["echo", "_"], ["echo", "a\")b"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped backslash ends a quote inside a substitution"
+command = "echo $(echo \"a\\\\\"; git push)"
+expect = [["echo", "_"], ["echo", "a\\"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped wide letter inside a quoted substitution"
+command = "echo $(echo \"\\\u00e9)\"; git push)"
+expect = [["echo", "_"], ["echo", "\\\u00e9)"], ["git", "push"]]
+
+[[case]]
+name = "mutation a quoted substitution with a bracket inside a substitution"
+command = "echo $(echo \"$(echo \")\")\"; git push)"
+expect = [["echo", "_"], ["echo", "_"], ["git", "push"], ["echo", ")"]]
+
+[[case]]
+name = "mutation a variable then a bracket inside a quoted substitution"
+command = "echo $(echo \"a$b)\"; git push)"
+expect = [["echo", "_"], ["echo", "a$b)"], ["git", "push"]]
+
+[[case]]
+name = "mutation a lone dollar inside a quoted substitution"
+command = "echo $(echo \"$\"; git push)"
+expect = [["echo", "_"], ["echo", "$"], ["git", "push"]]
+
+[[case]]
+name = "mutation a wide letter then a bracket inside a quoted substitution"
+command = "echo $(echo \"\u00e9)\"; git push)"
+expect = [["echo", "_"], ["echo", "\u00e9)"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped bracket inside backticks inside a substitution"
+command = "echo $(echo `echo \\)`; git push)"
+expect = [["echo", "_"], ["echo", "_"], ["git", "push"], ["echo", ")"]]
+
+[[case]]
+name = "mutation an escaped wide letter before a substitution"
+command = "echo \\\u00e9$(git push)"
+expect = [["echo", "\u00e9_"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped backtick before a substitution"
+command = "echo \\`$(git push)"
+expect = [["echo", "`_"], ["git", "push"]]
+
+[[case]]
+name = "mutation backticks then a substitution in one word"
+command = "echo `echo a`$(git push)"
+expect = [["echo", "__"], ["echo", "a"], ["git", "push"]]
+
+[[case]]
+name = "mutation a substitution inside arithmetic with no spaces"
+command = "echo $((1+$(git push)))"
+expect = [["echo", "$((1+$(git push)))"], ["git", "push"]]
+
+[[case]]
+name = "mutation brackets inside arithmetic"
+command = "echo $(( (1+2) )) && git push"
+expect = [["echo", "$(( (1+2) ))"], ["git", "push"]]
+
+[[case]]
+name = "mutation a bare brace inside a value hides a command in bash"
+command = "echo ${x:-a{b}; git push; echo }"
+error = true
+
+[[case]]
+name = "mutation a bare brace inside a value is refused"
+command = "echo ${x:-a{b}c}"
+error = true
+
+[[case]]
+name = "mutation a bare brace inside a quoted value is refused"
+command = "echo \"${x:-a{b}; git push; echo }\""
+error = true

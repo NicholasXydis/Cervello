@@ -133,6 +133,24 @@ mod installed {
     }
 
     #[test]
+    fn running_helpers_with_none_pending_still_leave_room() {
+        let root = tempfile::tempdir().unwrap();
+        install(root.path());
+        let folder = root.path().join("home/.cervello/state/helpers");
+        fs::create_dir_all(&folder).unwrap();
+        let record = json!({"kind": "helpers", "session": "s", "pending": [], "running": ["a", "b"], "at": "2026-12-05T10:00:00Z"});
+        fs::write(folder.join("s.json"), record.to_string()).unwrap();
+        let helper = json!({"subagent_type": "cervello:helper", "model": "sonnet", "prompt": "x"});
+        let output = call(Some(root.path()), &event(root.path(), "Agent", helper, "s"));
+        assert_eq!(output.status.code(), Some(0));
+        assert!(
+            output.stdout.is_empty(),
+            "{}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+    }
+
+    #[test]
     fn a_broken_helper_record_refuses_new_helpers() {
         let root = tempfile::tempdir().unwrap();
         install(root.path());

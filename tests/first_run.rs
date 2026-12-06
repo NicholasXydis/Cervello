@@ -166,7 +166,12 @@ fn t1_31_where_lists_every_path_and_each_one_marked_here_exists() {
     let (code, text) = places::show(&found);
     assert_eq!(code, 0, "{text}");
     assert!(text.contains("later    made in phase 1b"));
+    assert!(text.contains("the managed settings"), "{text}");
     assert!(!text.contains("missing"));
+    fs::remove_file(setup.managed.join("managed-settings.json")).unwrap();
+    let (code, text) = places::show(&places::list(&setup.layout()));
+    assert_ne!(code, 0, "{text}");
+    assert!(text.contains("missing "), "{text}");
 }
 
 #[test]

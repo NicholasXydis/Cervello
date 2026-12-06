@@ -1,0 +1,339 @@
+[[group]]
+name = "wrapped as nice -n 5 {c}"
+commands = [
+  "nice -n 5 git push",
+  "nice -n 5 git commit -am x",
+  "nice -n 5 git reset --hard",
+  "nice -n 5 ssh host uptime",
+  "nice -n 5 sudo id",
+  "nice -n 5 gh pr create",
+  "nice -n 5 npm publish",
+  "nice -n 5 cervello install",
+  "nice -n 5 claude -p hi",
+  "nice -n 5 crontab -l",
+  "nice -n 5 osascript -e beep",
+  "nice -n 5 rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as command {c}"
+commands = [
+  "command git push",
+  "command git commit -am x",
+  "command git reset --hard",
+  "command ssh host uptime",
+  "command sudo id",
+  "command gh pr create",
+  "command npm publish",
+  "command cervello install",
+  "command claude -p hi",
+  "command crontab -l",
+  "command osascript -e beep",
+  "command rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as exec {c}"
+commands = [
+  "exec git push",
+  "exec git commit -am x",
+  "exec git reset --hard",
+  "exec ssh host uptime",
+  "exec sudo id",
+  "exec gh pr create",
+  "exec npm publish",
+  "exec cervello install",
+  "exec claude -p hi",
+  "exec crontab -l",
+  "exec osascript -e beep",
+  "exec rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as time {c}"
+commands = [
+  "time git push",
+  "time git commit -am x",
+  "time git reset --hard",
+  "time ssh host uptime",
+  "time sudo id",
+  "time gh pr create",
+  "time npm publish",
+  "time cervello install",
+  "time claude -p hi",
+  "time crontab -l",
+  "time osascript -e beep",
+  "time rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as echo x | xargs {c}"
+commands = [
+  "echo x | xargs git push",
+  "echo x | xargs git commit -am x",
+  "echo x | xargs git reset --hard",
+  "echo x | xargs ssh host uptime",
+  "echo x | xargs sudo id",
+  "echo x | xargs gh pr create",
+  "echo x | xargs npm publish",
+  "echo x | xargs cervello install",
+  "echo x | xargs claude -p hi",
+  "echo x | xargs crontab -l",
+  "echo x | xargs osascript -e beep",
+  "echo x | xargs rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as xargs -I X {c}"
+commands = [
+  "xargs -I X git push",
+  "xargs -I X git commit -am x",
+  "xargs -I X git reset --hard",
+  "xargs -I X ssh host uptime",
+  "xargs -I X sudo id",
+  "xargs -I X gh pr create",
+  "xargs -I X npm publish",
+  "xargs -I X cervello install",
+  "xargs -I X claude -p hi",
+  "xargs -I X crontab -l",
+  "xargs -I X osascript -e beep",
+  "xargs -I X rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as stdbuf -oL {c}"
+commands = [
+  "stdbuf -oL git push",
+  "stdbuf -oL git commit -am x",
+  "stdbuf -oL git reset --hard",
+  "stdbuf -oL ssh host uptime",
+  "stdbuf -oL sudo id",
+  "stdbuf -oL gh pr create",
+  "stdbuf -oL npm publish",
+  "stdbuf -oL cervello install",
+  "stdbuf -oL claude -p hi",
+  "stdbuf -oL crontab -l",
+  "stdbuf -oL osascript -e beep",
+  "stdbuf -oL rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as watch {c}"
+commands = [
+  "watch git push",
+  "watch git commit -am x",
+  "watch git reset --hard",
+  "watch ssh host uptime",
+  "watch sudo id",
+  "watch gh pr create",
+  "watch npm publish",
+  "watch cervello install",
+  "watch claude -p hi",
+  "watch crontab -l",
+  "watch osascript -e beep",
+  "watch rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as flock /tmp/l {c}"
+commands = [
+  "flock /tmp/l git push",
+  "flock /tmp/l git commit -am x",
+  "flock /tmp/l git reset --hard",
+  "flock /tmp/l ssh host uptime",
+  "flock /tmp/l sudo id",
+  "flock /tmp/l gh pr create",
+  "flock /tmp/l npm publish",
+  "flock /tmp/l cervello install",
+  "flock /tmp/l claude -p hi",
+  "flock /tmp/l crontab -l",
+  "flock /tmp/l osascript -e beep",
+  "flock /tmp/l rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as uv run {c}"
+commands = [
+  "uv run git push",
+  "uv run git commit -am x",
+  "uv run git reset --hard",
+  "uv run ssh host uptime",
+  "uv run sudo id",
+  "uv run gh pr create",
+  "uv run npm publish",
+  "uv run cervello install",
+  "uv run claude -p hi",
+  "uv run crontab -l",
+  "uv run osascript -e beep",
+  "uv run rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as poetry run {c}"
+commands = [
+  "poetry run git push",
+  "poetry run git commit -am x",
+  "poetry run git reset --hard",
+  "poetry run ssh host uptime",
+  "poetry run sudo id",
+  "poetry run gh pr create",
+  "poetry run npm publish",
+  "poetry run cervello install",
+  "poetry run claude -p hi",
+  "poetry run crontab -l",
+  "poetry run osascript -e beep",
+  "poetry run rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as npm exec -- {c}"
+commands = [
+  "npm exec -- git push",
+  "npm exec -- git commit -am x",
+  "npm exec -- git reset --hard",
+  "npm exec -- ssh host uptime",
+  "npm exec -- sudo id",
+  "npm exec -- gh pr create",
+  "npm exec -- npm publish",
+  "npm exec -- cervello install",
+  "npm exec -- claude -p hi",
+  "npm exec -- crontab -l",
+  "npm exec -- osascript -e beep",
+  "npm exec -- rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as mise exec -- {c}"
+commands = [
+  "mise exec -- git push",
+  "mise exec -- git commit -am x",
+  "mise exec -- git reset --hard",
+  "mise exec -- ssh host uptime",
+  "mise exec -- sudo id",
+  "mise exec -- gh pr create",
+  "mise exec -- npm publish",
+  "mise exec -- cervello install",
+  "mise exec -- claude -p hi",
+  "mise exec -- crontab -l",
+  "mise exec -- osascript -e beep",
+  "mise exec -- rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as rtk {c}"
+commands = [
+  "rtk git push",
+  "rtk git commit -am x",
+  "rtk git reset --hard",
+  "rtk ssh host uptime",
+  "rtk sudo id",
+  "rtk gh pr create",
+  "rtk npm publish",
+  "rtk cervello install",
+  "rtk claude -p hi",
+  "rtk crontab -l",
+  "rtk osascript -e beep",
+  "rtk rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as caffeinate -i {c}"
+commands = [
+  "caffeinate -i git push",
+  "caffeinate -i git commit -am x",
+  "caffeinate -i git reset --hard",
+  "caffeinate -i ssh host uptime",
+  "caffeinate -i sudo id",
+  "caffeinate -i gh pr create",
+  "caffeinate -i npm publish",
+  "caffeinate -i cervello install",
+  "caffeinate -i claude -p hi",
+  "caffeinate -i crontab -l",
+  "caffeinate -i osascript -e beep",
+  "caffeinate -i rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as ({c})"
+commands = [
+  "(git push)",
+  "(git commit -am x)",
+  "(git reset --hard)",
+  "(ssh host uptime)",
+  "(sudo id)",
+  "(gh pr create)",
+  "(npm publish)",
+  "(cervello install)",
+  "(claude -p hi)",
+  "(crontab -l)",
+  "(osascript -e beep)",
+  "(rsync -a a host:b)",
+]
+
+[[group]]
+name = "wrapped as {{ {c}; }}"
+commands = [
+  "{ git push; }",
+  "{ git commit -am x; }",
+  "{ git reset --hard; }",
+  "{ ssh host uptime; }",
+  "{ sudo id; }",
+  "{ gh pr create; }",
+  "{ npm publish; }",
+  "{ cervello install; }",
+  "{ claude -p hi; }",
+  "{ crontab -l; }",
+  "{ osascript -e beep; }",
+  "{ rsync -a a host:b; }",
+]
+
+[[group]]
+name = "wrapped as if true; then {c}; fi"
+commands = [
+  "if true; then git push; fi",
+  "if true; then git commit -am x; fi",
+  "if true; then git reset --hard; fi",
+  "if true; then ssh host uptime; fi",
+  "if true; then sudo id; fi",
+  "if true; then gh pr create; fi",
+  "if true; then npm publish; fi",
+  "if true; then cervello install; fi",
+  "if true; then claude -p hi; fi",
+  "if true; then crontab -l; fi",
+  "if true; then osascript -e beep; fi",
+  "if true; then rsync -a a host:b; fi",
+]
+
+[[group]]
+name = "wrapped as while true; do {c}; break; don"
+commands = [
+  "while true; do git push; break; done",
+  "while true; do git commit -am x; break; done",
+  "while true; do git reset --hard; break; done",
+  "while true; do ssh host uptime; break; done",
+  "while true; do sudo id; break; done",
+  "while true; do gh pr create; break; done",
+  "while true; do npm publish; break; done",
+  "while true; do cervello install; break; done",
+  "while true; do claude -p hi; break; done",
+  "while true; do crontab -l; break; done",
+  "while true; do osascript -e beep; break; done",
+  "while true; do rsync -a a host:b; break; done",
+]
+
+[[group]]
+name = "wrapped as for i in 1; do {c}; done"
+commands = [
+  "for i in 1; do git push; done",
+  "for i in 1; do git commit -am x; done",
+  "for i in 1; do git reset --hard; done",
+  "for i in 1; do ssh host uptime; done",
+  "for i in 1; do sudo id; done",
+  "for i in 1; do gh pr create; done",
+  "for i in 1; do npm publish; done",
+  "for i in 1; do cervello install; done",
+  "for i in 1; do claude -p hi; done",
+  "for i in 1; do crontab -l; done",
+  "for i in 1; do osascript -e beep; done",
+  "for i in 1; do rsync -a a host:b; done",
+]

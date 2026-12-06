@@ -1,0 +1,107 @@
+[[case]]
+name = "review fd with a flag cluster ending in x runs its command checked"
+tool = "Bash"
+input = { command = "fd -Hx sh -c 'git push'" }
+expect = "deny"
+says = "git push"
+
+[[case]]
+name = "review fd with the command attached to a flag cluster is checked"
+tool = "Bash"
+input = { command = "fd -Hxgit push" }
+expect = "deny"
+says = "git push"
+
+[[case]]
+name = "review fd with a batch flag in a cluster is checked"
+tool = "Bash"
+input = { command = "fd -HIX ssh h" }
+expect = "deny"
+says = "ssh is blocked"
+
+[[case]]
+name = "review a plus sign alone does not end a find command"
+tool = "Bash"
+input = { command = "find . -exec env -u + sh -c 'git push' \\;" }
+expect = "deny"
+says = "git push"
+
+[[case]]
+name = "review fd has no plus end mark"
+tool = "Bash"
+input = { command = "fd -x env -u + ssh host" }
+expect = "deny"
+says = "ssh is blocked"
+
+[[case]]
+name = "review find running each found file is refused"
+tool = "Bash"
+input = { command = "find . -exec {} \\;" }
+expect = "deny"
+says = "built at run time"
+
+[[case]]
+name = "review a wildcard program inside find is refused"
+tool = "Bash"
+input = { command = "find . -exec /usr/bin/g* push \\;" }
+expect = "deny"
+says = "built at run time"
+
+[[case]]
+name = "review script with c inside a flag cluster is refused"
+tool = "Bash"
+input = { command = "script -qec 'git push' /dev/null" }
+expect = "deny"
+says = "runs another command"
+
+[[case]]
+name = "review copying git named through braces is refused"
+tool = "Bash"
+input = { command = "cp /usr/bin/g{i,i}t /tmp/g" }
+expect = "deny"
+says = "hides it from the guard"
+
+[[case]]
+name = "review linking git named through braces is refused"
+tool = "Bash"
+input = { command = "ln -s /usr/bin/g{i,i}t /tmp/g" }
+expect = "deny"
+says = "hides it from the guard"
+
+[[case]]
+name = "review braces around the whole source are expanded"
+tool = "Bash"
+input = { command = "cp {/usr/bin/git,/tmp/g}" }
+expect = "deny"
+says = "hides it from the guard"
+
+[[case]]
+name = "review copying a file named by a variable is refused"
+tool = "Bash"
+input = { command = "cp \"$X\" /tmp/g" }
+expect = "deny"
+says = "built at run time"
+
+[[case]]
+name = "review a backup copy through braces passes"
+tool = "Bash"
+input = { command = "cp notes.txt{,.bak}" }
+expect = "pass"
+
+[[case]]
+name = "review a variable in the folder part of a copy passes"
+tool = "Bash"
+input = { command = "cp \"$HOME/notes.txt\" /tmp/" }
+expect = "pass"
+
+[[case]]
+name = "review find with a real plus end mark passes"
+tool = "Bash"
+input = { command = "find . -name x -exec grep -n foo {} +" }
+expect = "pass"
+
+[[case]]
+name = "review fd with an extension value before x passes"
+tool = "Bash"
+input = { command = "fd -e rs -x wc -l" }
+expect = "pass"

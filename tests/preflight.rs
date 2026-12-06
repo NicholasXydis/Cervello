@@ -212,3 +212,63 @@ fn linux_stops_when_bubblewrap_is_installed_but_blocked() {
     assert!(tools.found.contains("AppArmor"));
     assert!(preflight::blocked(&lines));
 }
+
+#[test]
+fn two_gigabytes_free_is_just_enough() {
+    let disk = |kilobytes: &'static str| {
+        changed(
+            "df",
+            Some((
+                0,
+                Box::leak(
+                    format!(
+                        "Filesystem 1024-blocks Used Available Capacity Mounted\n/dev/disk3 100 1 {kilobytes} 1% /\n"
+                    )
+                    .into_boxed_str(),
+                ),
+            )),
+        )
+    };
+    assert_eq!(
+        mark(&disk("2097151"), System::MacOs, "Disk space"),
+        Mark::Fail
+    );
+    assert_eq!(
+        mark(&disk("2097152"), System::MacOs, "Disk space"),
+        Mark::Pass
+    );
+}
+
+#[test]
+fn a_mac_needs_the_admin_group_and_linux_takes_wheel() {
+    let wheel = changed("id", Some((0, "staff wheel")));
+    assert_eq!(mark(&wheel, System::MacOs, "Admin rights"), Mark::Fail);
+    assert_eq!(mark(&wheel, System::Linux, "Admin rights"), Mark::Pass);
+}
+
+#[test]
+fn obsidian_on_a_mac_is_found_as_an_app_without_a_command() {
+    let probe = Changed {
+        base: &READY,
+        program: "",
+        answer: None,
+        missing: "obsidian",
+    };
+    assert_eq!(mark(&probe, System::MacOs, "Obsidian"), Mark::Pass);
+    assert_eq!(mark(&probe, System::Linux, "Obsidian"), Mark::Fail);
+}
+
+#[test]
+fn an_api_key_login_is_named_as_the_reason() {
+    let probe = Ready {
+        login: "api_key",
+        obsidian: true,
+    };
+    let lines = preflight::run(&probe, System::MacOs, Path::new("/home"));
+    let login = lines
+        .iter()
+        .find(|line| line.name == "Claude login")
+        .unwrap();
+    assert_eq!(login.mark, Mark::Fail);
+    assert!(login.found.contains("API key"), "{}", login.found);
+}

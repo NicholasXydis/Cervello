@@ -214,3 +214,19 @@ fn a_scanner_that_fails_stops_the_archive_and_moves_nothing() {
     assert!(home.claude("skills/mine/SKILL.md").exists());
     assert!(clean::archive::dated(&home.setup.layout(), clean_support::machine()).is_empty());
 }
+
+#[test]
+fn a_pipe_file_and_a_large_file_never_stall_the_secret_scan() {
+    let home = Home::new();
+    scanner(&home, "#!/bin/sh\nexit 0\n");
+    let folder = home.claude("skills/mine");
+    write(&folder.join("big.txt"), &"x".repeat(4 * 1024 * 1024));
+    let made = std::process::Command::new("mkfifo")
+        .arg(folder.join("pipe"))
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let started = std::time::Instant::now();
+    assert_eq!(home.run(&OWNER, &READY).unwrap(), 0);
+    assert!(started.elapsed() < std::time::Duration::from_secs(8));
+}

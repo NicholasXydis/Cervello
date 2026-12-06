@@ -1,0 +1,144 @@
+[[case]]
+name = "mutation a variable as the command name is denied"
+tool = "Bash"
+input = { command = "$HOME push" }
+expect = "deny"
+says = "built at run time"
+
+[[case]]
+name = "mutation a numbered argument as the command name is denied"
+tool = "Bash"
+input = { command = "$1 push" }
+expect = "deny"
+says = "built at run time"
+
+[[case]]
+name = "mutation a trap with quoted variable code is denied"
+tool = "Bash"
+input = { command = "trap \"$CMD\" EXIT" }
+expect = "deny"
+says = "trap whose code is built at run time"
+
+[[case]]
+name = "mutation cervello after another command is rewritten in place"
+tool = "Bash"
+input = { command = "true && cervello doctor" }
+expect = "rewrite"
+rewritten = "true && /Users/example/.cervello/releases/current/bin/cervello doctor"
+
+[[case]]
+name = "mutation cervello ci in the background is not on its own"
+tool = "Bash"
+input = { command = "cervello ci &" }
+expect = "deny"
+says = "on its own"
+
+[[case]]
+name = "mutation a lookup in an earlier pipeline does not feed a later copy"
+tool = "Bash"
+input = { command = "which git; ls | cp a b" }
+expect = "pass"
+
+[[case]]
+name = "mutation a variable before sh -c reaches cervello inside it"
+tool = "Bash"
+input = { command = "X=1 sh -c 'cervello doctor'" }
+expect = "deny"
+says = "a variable in front of cervello"
+
+[[case]]
+name = "mutation python with a two letter flag runs a file, not a module"
+tool = "Bash"
+input = { command = "python3 -OO pip install requests" }
+expect = "pass"
+
+[[case]]
+name = "mutation python with a file named am runs that file"
+tool = "Bash"
+input = { command = "python3 am pip install requests" }
+expect = "pass"
+
+[[case]]
+name = "mutation a path holding an equals sign is checked whole"
+tool = "Bash"
+input = { command = "cd {fixtures}/files && sh ../hostile/a=b.sh" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+says = "not in the registry"
+
+[[case]]
+name = "mutation a long option without a value is not read as a path"
+tool = "Bash"
+input = { command = "cd {fixtures}/files && ls --../hostile" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "pass"
+
+[[case]]
+name = "mutation a short option glued to a path inside a string is checked"
+tool = "Bash"
+input = { command = "echo \"x -I{fixtures}/hostile/run.sh\"" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "deny"
+says = "not in the registry"
+
+[[case]]
+name = "mutation a long option glued to a path inside a string is not a path"
+tool = "Bash"
+input = { command = "echo \"--{fixtures}/hostile/run.sh\"" }
+context = { classes = { "{fixtures}" = "own", "{fixtures}/hostile" = "unknown" } }
+expect = "pass"
+
+[[case]]
+name = "mutation an installed path with a space is quoted in the rewrite"
+tool = "Bash"
+input = { command = "cervello doctor" }
+context = { program = "/Users/example/My Apps/cervello" }
+expect = "rewrite"
+rewritten = "'/Users/example/My Apps/cervello' doctor"
+
+[[case]]
+name = "mutation a GIT_ variable before a command that is not git passes"
+tool = "Bash"
+input = { command = "export GIT_DIR=x && ls" }
+expect = "pass"
+
+[[case]]
+name = "mutation a short git flag takes the next word as its value"
+tool = "Bash"
+input = { command = "git log -n --output=/tmp/x" }
+expect = "pass"
+
+[[case]]
+name = "mutation a lone dash after git branch is a name"
+tool = "Bash"
+input = { command = "git branch -" }
+expect = "deny"
+says = "makes a branch"
+
+[[case]]
+name = "mutation pwsh -e is refused as encoded"
+tool = "Bash"
+input = { command = "pwsh -e x" }
+expect = "deny"
+says = "encoded PowerShell"
+
+[[case]]
+name = "mutation pwsh -EncodedCommand is refused as encoded"
+tool = "Bash"
+input = { command = "pwsh -EncodedCommand x" }
+expect = "deny"
+says = "encoded PowerShell"
+
+[[case]]
+name = "mutation pwsh -EncodedArguments is refused as encoded"
+tool = "Bash"
+input = { command = "pwsh -EncodedArguments x" }
+expect = "deny"
+says = "encoded PowerShell"
+
+[[case]]
+name = "mutation a link named by many stars is checked quickly"
+tool = "Bash"
+input = { command = "ln ./a ************************************************************************************************************************************************git" }
+expect = "deny"
+says = "hides it from the guard"

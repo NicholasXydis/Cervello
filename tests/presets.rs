@@ -142,3 +142,39 @@ fn installing_from_a_preset_folder_keeps_your_rules_and_the_copy_it_replaced() {
         "- Theirs\n"
     );
 }
+
+fn preset_folder(folder: &std::path::Path, rules: &str) {
+    let starter = toml::to_string(&options::starter().unwrap()).unwrap();
+    fs::create_dir_all(folder.join("rules")).unwrap();
+    fs::write(folder.join("preset.toml"), starter).unwrap();
+    fs::write(folder.join("rules/owner.md"), rules).unwrap();
+}
+
+#[test]
+fn rules_carried_over_skip_blank_and_repeated_lines_and_start_on_a_new_line() {
+    let base = tempfile::tempdir().unwrap();
+    let target = base.path().join("cervello/preset");
+    let source = base.path().join("mine");
+    preset_folder(&target, "- Kept\n\n- Shared\n");
+    preset_folder(&source, "- Shared\n- New");
+    preset::adopt(&source, &target).unwrap();
+    assert_eq!(
+        fs::read_to_string(target.join("rules/owner.md")).unwrap(),
+        "- Shared\n- New\n- Kept\n"
+    );
+}
+
+#[test]
+fn a_preset_folder_inside_or_around_the_installed_copy_is_refused() {
+    let base = tempfile::tempdir().unwrap();
+    let target = base.path().join("cervello/preset");
+    preset_folder(&target, "- Kept\n");
+    let inside = target.join("mine");
+    preset_folder(&inside, "- Inside\n");
+    let error = preset::adopt(&inside, &target).unwrap_err();
+    assert!(error.contains("Cervello's own copy"), "{error}");
+    let around = base.path().join("cervello");
+    preset_folder(&around, "- Around\n");
+    let error = preset::adopt(&around, &target).unwrap_err();
+    assert!(error.contains("Cervello's own copy"), "{error}");
+}

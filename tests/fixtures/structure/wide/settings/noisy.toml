@@ -1,0 +1,11 @@
+# a note
+name = "x" # kept
+text = """
+# not a note
+"""
+other = '''
+  # also not a note
+'''
+# a """ hidden quote
+last = 1
+# found later

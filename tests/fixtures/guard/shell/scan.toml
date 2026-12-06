@@ -1,0 +1,94 @@
+[[case]]
+name = "mutation a single quote inside a substitution hides a bracket"
+command = "echo $(echo 'ab)'; git push)"
+expect = [["echo", "_"], ["echo", "ab)"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped quote inside a quoted value in a substitution"
+command = "echo $(echo \"a\\\")b\"; git push)"
+expect = [["echo", "_"], ["echo", "a\")b"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped wide letter inside a quoted value in a substitution"
+command = "echo $(echo \"a\\é)\"; git push)"
+expect = [["echo", "_"], ["echo", "a\\é)"], ["git", "push"]]
+
+[[case]]
+name = "mutation a backtick inside a quoted value in a substitution hides a bracket"
+command = "echo $(echo \"`echo \")\"`\"; git push)"
+expect = [["echo", "_"], ["echo", "_"], ["git", "push"], ["echo", ")"]]
+
+[[case]]
+name = "mutation a substitution inside a quoted value in a substitution"
+command = "echo $(echo \"$(echo \")\")\"; git push)"
+expect = [["echo", "_"], ["echo", "_"], ["git", "push"], ["echo", ")"]]
+
+[[case]]
+name = "mutation a plain variable inside a quoted value in a substitution"
+command = "echo $(echo \"$HOME\"; git push)"
+expect = [["echo", "_"], ["echo", "$HOME"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped wide letter inside a substitution"
+command = "echo $(echo a\\é; git push)"
+expect = [["echo", "_"], ["echo", "aé"], ["git", "push"]]
+
+[[case]]
+name = "mutation a comment inside backticks inside a substitution"
+command = "echo $(echo `echo a #`; git push)"
+expect = [["echo", "_"], ["echo", "_"], ["git", "push"], ["echo", "a"]]
+
+[[case]]
+name = "mutation a comment inside a substitution swallows its bracket"
+command = "echo $(echo a # x)"
+error = true
+
+[[case]]
+name = "mutation an escaped brace inside a default value"
+command = "echo ${x:-a\\}b}; git push"
+expect = [["echo", "${x:-a\\}b}"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped wide letter inside a default value"
+command = "echo ${x:-\\é}; git push"
+expect = [["echo", "${x:-\\é}"], ["git", "push"]]
+
+[[case]]
+name = "mutation a nested default value"
+command = "echo ${x:-${y:-a}}; git push"
+expect = [["echo", "${x:-${y:-a}}"], ["git", "push"]]
+
+[[case]]
+name = "mutation an escaped wide letter inside backticks"
+command = "echo `echo \\é`; git push"
+expect = [["echo", "_"], ["git", "push"], ["echo", "é"]]
+
+[[case]]
+name = "mutation an escaped dollar in a heredoc runs nothing"
+command = "cat <<EOF\n\\$(git push)\nEOF"
+expect = [["cat"]]
+
+[[case]]
+name = "mutation an escaped wide letter before a substitution in a heredoc"
+command = "cat <<EOF\n\\é$(git push)\nEOF"
+expect = [["cat"], ["git", "push"]]
+
+[[case]]
+name = "mutation a backtick in a heredoc is checked"
+command = "cat <<EOF\n`git push`\nEOF"
+expect = [["cat"], ["git", "push"]]
+
+[[case]]
+name = "mutation arithmetic in a heredoc runs nothing"
+command = "cat <<EOF\n$((1+2))\nEOF"
+expect = [["cat"]]
+
+[[case]]
+name = "mutation a substitution inside arithmetic in a heredoc is checked"
+command = "cat <<EOF\n$(( $(git push) + 1 ))\nEOF"
+expect = [["cat"], ["git", "push"]]
+
+[[case]]
+name = "mutation a backtick after text in a heredoc is checked"
+command = "cat <<EOF\na `git push`\nEOF"
+expect = [["cat"], ["git", "push"]]

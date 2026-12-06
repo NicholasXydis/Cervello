@@ -82,3 +82,33 @@ fn r4_init_takes_the_guard_from_beside_the_running_program() {
         std::env::current_exe().unwrap().canonicalize().unwrap()
     );
 }
+
+#[test]
+fn a_change_shows_only_the_lines_added_and_removed() {
+    let cases: [(&str, &str, &[&str]); 11] = [
+        (
+            "c\nc\nb\nc\nc",
+            "b\na\nb",
+            &["+b", "+a", "-c", "-c", "-c", "-c"],
+        ),
+        ("a\nb\na", "b\na\nc", &["-a", "+c"]),
+        ("a\nb\nc", "a\nx\nc", &["+x", "-b"]),
+        ("a\nb\nc", "x\na\nb\nc", &["+x"]),
+        ("a\nb\nc", "a\nb", &["-c"]),
+        ("a\nb", "c\nd", &["+c", "+d", "-a", "-b"]),
+        ("a\nb\na\nb", "b\na\nb\na", &["+b", "-b"]),
+        ("x\ny\nz\nw", "y\nz", &["-x", "-w"]),
+        ("", "a\nb", &["+a", "+b"]),
+        ("a\nb", "", &["-a", "-b"]),
+        (
+            "one\ntwo\nthree\nfour",
+            "one\n2\nthree\n4\nfive",
+            &["+2", "-two", "+4", "+five", "-four"],
+        ),
+    ];
+    for (before, after, wanted) in cases {
+        let found = diff::lines(before, after, "f");
+        assert_eq!(found[..2], ["--- installed f", "+++ new f"]);
+        assert_eq!(found[2..], *wanted, "{before:?} to {after:?}");
+    }
+}

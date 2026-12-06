@@ -126,7 +126,8 @@ fn config_set_writes_the_preset_and_machine_writes_this_machine_only() {
         case.value_in(&case.home(), "helper", Table::new()).1,
         Source::Machine
     );
-    case.go(&["reset", "helper", "--machine"]).unwrap();
+    let said = case.go(&["reset", "helper", "--machine"]).unwrap();
+    assert!(said.contains("it is now opus"), "{said}");
     assert_eq!(
         case.text_in(&case.home(), "helper", Table::new()),
         ("opus".to_string(), Source::Preset)
@@ -195,4 +196,20 @@ fn config_lists_and_explains_every_setting_with_its_source() {
     let explained = case.go(&["explain", "haiku"]).unwrap();
     assert!(explained.contains("Allowed allowed, never"), "{explained}");
     assert!(explained.contains("admin password"), "{explained}");
+}
+
+#[test]
+fn listing_or_explaining_takes_no_machine_flag() {
+    let case = Case::new();
+    assert!(case.go(&["list", "--machine"]).is_err());
+    assert!(case.go(&["explain", "helper", "--machine"]).is_err());
+    assert!(case.go(&["list"]).is_ok());
+}
+
+#[test]
+fn a_missing_settings_file_is_empty_and_a_folder_in_its_place_is_an_error() {
+    let folder = tempfile::tempdir().unwrap();
+    assert_eq!(options::table(&folder.path().join("none.toml")), Ok(None));
+    let error = options::table(folder.path()).unwrap_err();
+    assert!(error.contains("cannot be read"), "{error}");
 }

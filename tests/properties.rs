@@ -99,3 +99,14 @@ proptest! {
         prop_assert_eq!(loaded.repos, registry.repos);
     }
 }
+
+#[test]
+fn a_pattern_of_many_stars_is_matched_quickly() {
+    let started = std::time::Instant::now();
+    let stars = format!("{}x", "*".repeat(400));
+    assert!(!glob::matches(&stars, "a-long-blocked-tool-name"));
+    assert!(glob::matches(&stars, "a-long-blocked-tool-namex"));
+    assert!(!glob::matches(&format!("**/{stars}"), "one/two/three"));
+    let took = started.elapsed();
+    assert!(took < std::time::Duration::from_secs(2), "{took:?}");
+}

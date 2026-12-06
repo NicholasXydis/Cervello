@@ -7,7 +7,7 @@ use cervello_core::paths::expand;
 use cervello_guard::context::{Class, Context, Event};
 use cervello_guard::decision::Kind;
 use cervello_guard::paths;
-use cervello_guard::policy::{Settings, Sites};
+use cervello_guard::policy::Settings;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -106,13 +106,16 @@ fn context(case: &Case) -> Context {
             .iter()
             .map(|pattern| expand(pattern, &values))
             .collect(),
-        sites: read::<Sites>(Path::new("policy/sites.toml"))
+        sites: cervello_guard::policy::read_sites(Path::new("policy"))
+            .expect("the site lists parse")
             .into_values()
             .flatten()
             .collect(),
         home: real(HOME),
         vault: real(&format!("{HOME}/vault")),
-        program: PROGRAM.to_string(),
+        program: get("program")
+            .and_then(|value| value.as_str().map(str::to_string))
+            .unwrap_or_else(|| PROGRAM.to_string()),
         healthy: get("healthy")
             .and_then(|value| value.as_bool())
             .unwrap_or(true),
@@ -131,7 +134,26 @@ fn context(case: &Case) -> Context {
 }
 
 pub fn run(step: &str) {
-    run_file(&fixtures().join(format!("{step}.toml")), step);
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(fixtures())
+        .expect("the guard fixtures are readable")
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| {
+            let stem = path
+                .file_stem()
+                .map(|stem| stem.to_string_lossy().to_string())
+                .unwrap_or_default();
+            path.extension().is_some_and(|ext| ext == "toml")
+                && (stem == step || stem.starts_with(&format!("{step}-")))
+        })
+        .collect();
+    paths.sort();
+    assert!(!paths.is_empty(), "no fixture file for {step}");
+    let cases: Vec<Case> = paths
+        .iter()
+        .flat_map(|path| read::<Cases>(path).case)
+        .collect();
+    check(&cases, step);
 }
 
 pub fn run_file(path: &Path, step: &str) {

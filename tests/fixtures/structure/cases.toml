@@ -47,3 +47,17 @@ check = "comments"
 tree = "rust"
 expect = ["src/lib.rs:2 comment", "src/lib.rs:4 comment", "src/lib.rs:8 comment"]
 exact = true
+
+[[case]]
+id = "T1.9"
+check = "limits"
+tree = "wide"
+expect = ["data/huge.toml:1 file has 501 lines, the limit is 500"]
+exact = true
+
+[[case]]
+id = "R3"
+check = "comments"
+tree = "wide"
+expect = [".gitignore:1 comment", ".github/workflows/ci.yml:2 comment", "settings/noisy.toml:1 comment", "settings/noisy.toml:9 comment", "settings/noisy.toml:11 comment"]
+exact = true

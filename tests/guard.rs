@@ -26,6 +26,37 @@ fn a_flood_of_braces_never_crashes_the_guard() {
 }
 
 #[test]
+fn a_copy_with_a_flood_of_braces_is_decided_quickly() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("braces.toml");
+    let commands = [
+        format!("cp a {0} {0} && git push", "{".repeat(100_000)),
+        format!("cp a {0} {0} && git push", "{a,".repeat(30_000)),
+        format!("cp {} g && git push", "{1..1023} ".repeat(300)),
+        format!(
+            "cp {} g && git push",
+            "{a,b}{c,d}{e,f}{g,h}{i,j}{k,l}{m,n}{o,p}{q,r}{s,t} ".repeat(2000)
+        ),
+        format!(
+            "cp {} g && git push",
+            format!("{} ", "{a,b}".repeat(150)).repeat(150)
+        ),
+        format!("cp {} g && git push", "x ".repeat(20_000)),
+    ];
+    for command in commands {
+        let case = format!(
+            "[[case]]\nname = \"flood\"\ntool = \"Bash\"\ninput = {{ command = {} }}\nexpect = \"deny\"\n",
+            serde_json::to_string(&command).unwrap()
+        );
+        std::fs::write(&path, case).unwrap();
+        let started = std::time::Instant::now();
+        run_file(&path, "flood");
+        let took = started.elapsed();
+        assert!(took < std::time::Duration::from_secs(2), "{took:?}");
+    }
+}
+
+#[test]
 fn g0_tool_classes() {
     run("G0");
 }

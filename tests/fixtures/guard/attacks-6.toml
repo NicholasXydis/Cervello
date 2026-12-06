@@ -1,0 +1,212 @@
+[[case]]
+name = "review2 a substitution in the source of cp is denied"
+tool = "Bash"
+input = { command = "cp /usr/bin/$(echo git) ./g && ./g push origin main" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review2 a quoted substitution in the source of cp is denied"
+tool = "Bash"
+input = { command = "cp \"/usr/bin/$(echo git)\" ./g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review2 a substitution in part of the source name is denied"
+tool = "Bash"
+input = { command = "cp /usr/bin/gi$(echo t) ./g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review2 a backtick substitution in the source of cp is denied"
+tool = "Bash"
+input = { command = "cp /usr/bin/`echo git` ./g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review2 a substitution in the source of ln is denied"
+tool = "Bash"
+input = { command = "ln -s /usr/bin/$(echo git) ./g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review2 a substitution in the source of install is denied"
+tool = "Bash"
+input = { command = "install /usr/bin/$(echo git) ./g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review2 a recursive copy with a substituted source is denied"
+tool = "Bash"
+input = { command = "cp -r /usr/bin/$(echo ssh) ./s" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review2 a variable source with a target folder option is denied"
+tool = "Bash"
+input = { command = "cp -t /tmp/x \"$G\"" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review2 a substituted source after a target flag cluster is denied"
+tool = "Bash"
+input = { command = "cp -rt /tmp/x /usr/bin/$(echo git)" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review2 a long brace product that could name git is denied"
+tool = "Bash"
+input = { command = "cp /usr/bin/{a..z}{a..z}{a..z} /tmp/x" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review2 a variable destination of cp passes"
+tool = "Bash"
+input = { command = "cp a.txt \"$DEST\"" }
+expect = "pass"
+
+[[case]]
+name = "review2 a recursive copy into a variable folder passes"
+tool = "Bash"
+input = { command = "cp -r src \"$BACKUP_DIR\"" }
+expect = "pass"
+
+[[case]]
+name = "review2 a copy into a substituted folder passes"
+tool = "Bash"
+input = { command = "cp a.txt $(mktemp -d)" }
+expect = "pass"
+
+[[case]]
+name = "review2 an install with a mode into a variable folder passes"
+tool = "Bash"
+input = { command = "install -m 755 bin/tool \"$PREFIX/bin/\"" }
+expect = "pass"
+
+[[case]]
+name = "review2 a long brace sequence of plain names passes"
+tool = "Bash"
+input = { command = "cp a{1..100} out/" }
+expect = "pass"
+
+[[case]]
+name = "review2 a product of plain brace names passes"
+tool = "Bash"
+input = { command = "cp {a..h}{1..9} out/" }
+expect = "pass"
+
+[[case]]
+name = "review2 a brace backup copy still passes"
+tool = "Bash"
+input = { command = "cp -r src{,.bak}" }
+expect = "pass"
+
+[[case]]
+name = "review2 an underscore in a plain name passes"
+tool = "Bash"
+input = { command = "cp my_file.txt my_copy.txt" }
+expect = "pass"
+
+[[case]]
+name = "review3 an xargs replace string as the copy source is denied"
+tool = "Bash"
+input = { command = "echo /usr/bin/git | xargs -I{} cp {} g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 an xargs replace string inside the source path is denied"
+tool = "Bash"
+input = { command = "echo git | xargs -I% cp /usr/bin/% g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 xargs adding names to a copy into a folder is denied"
+tool = "Bash"
+input = { command = "echo /usr/bin/git | xargs cp -t ." }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 an upper case git on a case blind disk is denied"
+tool = "Bash"
+input = { command = "cp /usr/bin/GIT g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 a mixed case blocked program is denied"
+tool = "Bash"
+input = { command = "cp /usr/bin/Ssh s" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 a git helper program is denied"
+tool = "Bash"
+input = { command = "cp /usr/libexec/git-core/git-remote-https g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 git receive pack is denied"
+tool = "Bash"
+input = { command = "ln /usr/bin/git-receive-pack g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 a windows git name is denied"
+tool = "Bash"
+input = { command = "cp git.exe g.exe" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 a destination folder named like a git helper passes"
+tool = "Bash"
+input = { command = "cp -r src git-backup" }
+expect = "pass"
+
+[[case]]
+name = "review3 a git notes file with an extension passes"
+tool = "Bash"
+input = { command = "cp git-notes.md notes.md" }
+expect = "pass"
+
+[[case]]
+name = "review3 git read as input and written elsewhere is denied"
+tool = "Bash"
+input = { command = "cat < /usr/bin/git > g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 git read as input by tee is denied"
+tool = "Bash"
+input = { command = "tee g < /usr/bin/git" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 git read as input by dd is denied"
+tool = "Bash"
+input = { command = "dd < /usr/bin/git of=g" }
+expect = "deny"
+says = "hide"
+
+[[case]]
+name = "review3 a plain file read as input passes"
+tool = "Bash"
+input = { command = "wc -l < notes.txt" }
+expect = "pass"

@@ -1,0 +1,119 @@
+[[case]]
+name = "mutation a quoted brace after coproc and a name is read as the command"
+command = "coproc x '{' git push"
+expect = [["{", "git", "push"]]
+
+[[case]]
+name = "mutation script with a lone dash before -c is refused"
+command = "script - -c 'git push'"
+error = true
+
+[[case]]
+name = "mutation env --split-string runs its value as a command"
+command = "env --split-string 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation env stops reading options after a double dash"
+command = "env -- -x git push"
+expect = [["-x", "git", "push"]]
+
+[[case]]
+name = "mutation bash -s with an argument reads its here string"
+command = "bash -s arg1 <<< 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation bash with a lone dash reads its here string"
+command = "bash - x <<< 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation pwsh -e is refused as an encoded command"
+command = "pwsh -e x"
+error = true
+
+[[case]]
+name = "mutation pwsh -EncodedCommand is refused"
+command = "pwsh -EncodedCommand x"
+error = true
+
+[[case]]
+name = "mutation pwsh -EncodedArguments is refused"
+command = "pwsh -EncodedArguments x"
+error = true
+
+[[case]]
+name = "mutation a runner after a variable is unwrapped"
+command = "X=1 npm exec -c 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation nice reads a lone dash as the command"
+command = "nice - git push"
+expect = [["-", "git", "push"]]
+
+[[case]]
+name = "mutation an ANSI hex escape reads two digits at most"
+command = "echo $'\\x414'"
+expect = [["echo", "A4"]]
+
+[[case]]
+name = "mutation a heredoc with <<- ends at a tab indented delimiter"
+command = "cat <<-EOF\n\tx\n\tEOF\ngit push"
+expect = [["cat"], ["git", "push"]]
+
+[[case]]
+name = "mutation a heredoc with << does not end at a tab indented delimiter"
+command = "cat <<EOF\n\tEOF\nEOF\ngit push"
+expect = [["cat"], ["git", "push"]]
+
+[[case]]
+name = "mutation sh -c with five substitutions is within the nesting limit"
+command = "sh -c 'echo $(echo $(echo $(echo $(echo $(ls)))))'"
+expect = [["echo", "_"], ["echo", "_"], ["echo", "_"], ["echo", "_"], ["echo", "_"], ["ls"]]
+
+[[case]]
+name = "mutation sh -c with six substitutions nests too deeply"
+command = "sh -c 'echo $(echo $(echo $(echo $(echo $(echo $(ls))))))'"
+error = true
+
+[[case]]
+name = "mutation find -exec sh -c with four substitutions is within the nesting limit"
+command = "find . -exec sh -c 'echo $(echo $(echo $(echo $(ls))))' \\;"
+expect = [["find", ".", "-exec", "sh", "-c", "echo $(echo $(echo $(echo $(ls))))", ";"], ["echo", "_"], ["echo", "_"], ["echo", "_"], ["echo", "_"], ["ls"]]
+
+[[case]]
+name = "mutation find -exec sh -c with five substitutions nests too deeply"
+command = "find . -exec sh -c 'echo $(echo $(echo $(echo $(echo $(ls)))))' \\;"
+error = true
+
+[[case]]
+name = "mutation an ANSI hex escape at the end of the text"
+command = "echo $'\\x41'"
+expect = [["echo", "A"]]
+
+[[case]]
+name = "mutation npm exec finds its double dash after an option"
+command = "npm exec --yes -- git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation a nested default value with a space stays one word"
+command = "echo ${x:-${y:-a} b}"
+expect = [["echo", "${x:-${y:-a} b}"]]
+
+[[case]]
+name = "mutation find reads each exec command up to its end mark"
+command = "find . -exec echo -exec git push \\; -exec git commit \\;"
+expect = [["find", ".", "-exec", "echo", "-exec", "git", "push", ";", "-exec", "git", "commit", ";"], ["echo", "-exec", "git", "push"], ["git", "commit"]]
+
+[[case]]
+name = "mutation fd starts a second command only after the end mark"
+command = "fd x -x echo hi \\; -X git push"
+expect = [["fd", "x", "-x", "echo", "hi", ";", "-X", "git", "push"], ["echo", "hi"], ["git", "push"]]
+
+[[case]]
+name = "mutation a find inside a find exec command is unwrapped too"
+command = "find . -exec find . -exec git push \\; \\;"
+expect = [["find", ".", "-exec", "find", ".", "-exec", "git", "push", ";", ";"], ["find", ".", "-exec", "git", "push"], ["git", "push"]]

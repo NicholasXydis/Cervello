@@ -171,7 +171,12 @@ fn v3_the_new_rules_are_checked_with_the_new_policy_before_any_change() {
     assert!(cervello::install::smoke::rules(Path::new("policy"), &layout).is_ok());
     let weak = folder.path().join("policy");
     fs::create_dir_all(&weak).unwrap();
-    for name in ["settings.toml", "sites.toml"] {
+    for name in [
+        "settings.toml",
+        "sites.toml",
+        "sites-stacks.toml",
+        "sites-languages.toml",
+    ] {
         fs::copy(Path::new("policy").join(name), weak.join(name)).unwrap();
     }
     let guard = fs::read_to_string("policy/guard.toml").unwrap();

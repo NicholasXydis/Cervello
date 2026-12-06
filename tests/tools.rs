@@ -7,7 +7,7 @@ fn listed() -> Tools {
 }
 
 #[test]
-fn the_secret_scanner_is_listed_for_every_mac_and_linux_chip_with_its_own_file() {
+fn the_secret_scanner_is_listed_for_every_system_and_chip_with_its_own_file() {
     let tools = listed();
     for platform in ["darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64"] {
         let item = tools::entry_for(&tools, "betterleaks", platform).unwrap();
@@ -16,6 +16,17 @@ fn the_secret_scanner_is_listed_for_every_mac_and_linux_chip_with_its_own_file()
         assert!(
             item.url
                 .ends_with(&format!("betterleaks_1.10.0_{name}.tar.gz")),
+            "{}",
+            item.url
+        );
+        assert_eq!(item.sha256.len(), 64);
+    }
+    for platform in ["windows-arm64", "windows-x64"] {
+        let item = tools::entry_for(&tools, "betterleaks", platform).unwrap();
+        let name = platform.replace('-', "_");
+        assert!(
+            item.url
+                .ends_with(&format!("betterleaks_1.10.0_{name}.zip")),
             "{}",
             item.url
         );
@@ -55,4 +66,29 @@ fn a_scanner_that_cannot_run_here_is_refused() {
     fs::write(&fine, "#!/bin/sh\nexit 0\n").unwrap();
     fs::set_permissions(&fine, fs::Permissions::from_mode(0o755)).unwrap();
     assert!(tools::starts(&fine).is_ok());
+}
+
+#[test]
+fn a_zip_archive_unpacks_like_a_tar_archive() {
+    let dir = tempfile::tempdir().unwrap();
+    let bundle = dir.path().join("bundle");
+    fs::create_dir_all(&bundle).unwrap();
+    fs::write(bundle.join(cervello_core::files::SCANNER), "#!/bin/sh\n").unwrap();
+    let archive = dir.path().join("scanner.zip");
+    let made = std::process::Command::new("tar")
+        .arg("-a")
+        .arg("-cf")
+        .arg(&archive)
+        .arg("-C")
+        .arg(&bundle)
+        .arg(cervello_core::files::SCANNER)
+        .status();
+    if !made.is_ok_and(|status| status.success()) {
+        return;
+    }
+    let out = dir.path().join("out");
+    fs::create_dir_all(&out).unwrap();
+    let target = tools::unpack(&archive, cervello_core::files::SCANNER, &out).unwrap();
+    assert_eq!(target, out.join(cervello_core::files::SCANNER));
+    assert_eq!(fs::read_to_string(target).unwrap(), "#!/bin/sh\n");
 }

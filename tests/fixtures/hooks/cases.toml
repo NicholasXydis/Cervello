@@ -185,3 +185,134 @@ silent = true
 name = "a broken compaction event still prints nothing"
 raw = "{\"hook_event_name\": \"PreCompact\", \"session_id\": "
 silent = true
+
+[[case]]
+name = "a hackathon past its end date is shown as own"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{home}/.cervello/private/registry.toml", text = "[repos.proj]\npath = \"{proj}\"\nclass = \"hackathon\"\nends = \"2000-01-01\"\n" }]
+says = ["class own"]
+
+[[case]]
+name = "a hackathon before its end date stays a hackathon"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{home}/.cervello/private/registry.toml", text = "[repos.proj]\npath = \"{proj}\"\nclass = \"hackathon\"\nends = \"2999-01-01\"\n" }]
+says = ["class hackathon"]
+
+[[case]]
+name = "a hackathon on its end date stays a hackathon"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{home}/.cervello/private/registry.toml", text = "[repos.proj]\npath = \"{proj}\"\nclass = \"hackathon\"\nends = \"{today}\"\n" }]
+says = ["class hackathon"]
+
+[[case]]
+name = "an own project with a past end date stays own"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{home}/.cervello/private/registry.toml", text = "[repos.proj]\npath = \"{proj}\"\nclass = \"own\"\nends = \"2000-01-01\"\n" }]
+says = ["class own"]
+
+[[case]]
+name = "a large resumed session that is new gets no warning"
+event = { hook_event_name = "SessionStart", source = "resume", transcript_path = "{home}/transcript.jsonl" }
+transcript = { bytes = 6000000, days_old = 0 }
+says = ["Cervello is on"]
+hides = ["large and old"]
+
+[[case]]
+name = "an old resumed session of exactly the size limit gets no warning"
+event = { hook_event_name = "SessionStart", source = "resume", transcript_path = "{home}/transcript.jsonl" }
+transcript = { bytes = 5000000, days_old = 3 }
+says = ["Cervello is on"]
+hides = ["large and old"]
+
+[[case]]
+name = "a large resumed session a day and a half old gets no warning"
+event = { hook_event_name = "SessionStart", source = "resume", transcript_path = "{home}/transcript.jsonl" }
+transcript = { bytes = 6000000, days_old = 1, hours_old = 12 }
+says = ["Cervello is on"]
+hides = ["large and old"]
+
+[[case]]
+name = "a healthy start records the running release by its folder name"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{home}/.cervello/releases/v0.1.0/marker", text = "x" }, { file = "{home}/.cervello/releases/current/marker", text = "x" }]
+after = [{ file = "{state}/health/s1.json", has = "\"version\":\"current\"" }]
+
+[[case]]
+name = "a failed task stop keeps the helper counted"
+event = { hook_event_name = "PostToolUseFailure", tool_name = "TaskStop", tool_input = { task_id = "a2" }, error = "refused" }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[],\"running\":[\"a2\"],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 1
+
+[[case]]
+name = "a helper call that went through keeps its reserved slot"
+event = { hook_event_name = "PostToolUse", tool_name = "Agent", tool_use_id = "t1", tool_input = { prompt = "x" } }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[\"t1\"],\"running\":[],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 1
+
+[[case]]
+name = "a shell call that went through gets no sandbox note even when its output looks blocked"
+event = { hook_event_name = "PostToolUse", tool_name = "Bash", tool_input = { command = "touch /etc/x" }, error = "touch: /etc/x: Operation not permitted" }
+silent = true
+
+[[case]]
+name = "the end of a turn with no helper left clears the count"
+event = { hook_event_name = "Stop", background_tasks = [] }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[],\"running\":[\"a1\"],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 0
+
+[[case]]
+name = "the end of a turn counts every running helper and no finished one"
+event = { hook_event_name = "Stop", background_tasks = [{ id = "a1", type = "subagent", status = "running" }, { id = "a2", type = "subagent", status = "running" }, { id = "a3", type = "subagent", status = "completed" }] }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[],\"running\":[\"a1\"],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 2
+
+[[case]]
+name = "a helper start with no agent type is not counted"
+event = { hook_event_name = "SubagentStart", agent_id = "a1" }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[],\"running\":[],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 0
+
+[[case]]
+name = "a helper stop with no agent type frees nothing"
+event = { hook_event_name = "SubagentStop", agent_id = "a1" }
+before = [{ file = "{state}/helpers/s1.json", text = "{\"kind\":\"helpers\",\"session\":\"s1\",\"pending\":[],\"running\":[\"a1\"],\"at\":\"2026-12-01T10:00:00Z\"}" }]
+helpers = 1
+
+[[status]]
+name = "a health record with the sandbox off is not a healthy guard"
+input = { context_window = { used_percentage = 10.0 } }
+before = [{ file = "{state}/health/s1.json", text = "{\"kind\":\"health\",\"session\":\"s1\",\"at\":\"2026-12-01T10:00:00Z\",\"floor\":\"ok\",\"sandbox\":\"off\",\"login\":\"subscription\",\"version\":\"x\"}" }]
+line = "ctx 10% | start check failed"
+
+[[status]]
+name = "a health record with a broken floor is not a healthy guard"
+input = { context_window = { used_percentage = 10.0 } }
+before = [{ file = "{state}/health/s1.json", text = "{\"kind\":\"health\",\"session\":\"s1\",\"at\":\"2026-12-01T10:00:00Z\",\"floor\":\"changed\",\"sandbox\":\"ok\",\"login\":\"subscription\",\"version\":\"x\"}" }]
+line = "ctx 10% | start check failed"
+
+[[case]]
+name = "a stack that is on names itself and its check at the start"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{home}/.cervello/releases/current/stacks/demo/stack.toml", text = "name = \"demo\"\nversion = \"1\"\nkind = \"stack\"\nstate = \"in\"\ndetect = [\"demo.toml\"]\npaths = [\"**/*.demo\"]\ncheck = \"demo check\"\nrules = \"rules.md\"\n" }, { file = "{home}/.cervello/releases/current/stacks/demo/rules.md", text = "# Demo\n" }, { file = "{proj}/demo.toml", text = "" }, { file = "{home}/.cervello/preset/modules.toml", text = "[modules.demo]\nversion = \"1\"\nkind = \"stack\"\nsource = \"built in\"\n" }]
+says = ["This project uses the demo stack. Its check is `demo check`."]
+hides = ["which is off"]
+
+[[case]]
+name = "a stack that fits but is off is offered to the owner"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{home}/.cervello/releases/current/stacks/demo/stack.toml", text = "name = \"demo\"\nversion = \"1\"\nkind = \"stack\"\nstate = \"in\"\ndetect = [\"demo.toml\"]\npaths = [\"**/*.demo\"]\ncheck = \"demo check\"\nrules = \"rules.md\"\n" }, { file = "{home}/.cervello/releases/current/stacks/demo/rules.md", text = "# Demo\n" }, { file = "{proj}/demo.toml", text = "" }]
+says = ["This folder fits the demo stack, which is off. The owner can turn it on with cervello add demo."]
+
+[[case]]
+name = "a broken stack that is on is named and the start goes on"
+event = { hook_event_name = "SessionStart", source = "startup" }
+before = [{ file = "{home}/.cervello/releases/current/stacks/demo/stack.toml", text = "name = 3\n" }, { file = "{home}/.cervello/preset/modules.toml", text = "[modules.demo]\nversion = \"1\"\nkind = \"stack\"\nsource = \"built in\"\n" }]
+says = ["Cervello is on. Project proj, class own.", "The stack list cannot be read", "Next write the tests"]
+after = [{ file = "{state}/health/s1.json", has = "\"floor\":\"ok\"" }]
+
+[[case]]
+name = "a folder outside the registry is never scanned for stacks"
+event = { hook_event_name = "SessionStart", source = "startup", cwd = "{home}/other" }
+before = [{ file = "{home}/.cervello/releases/current/stacks/demo/stack.toml", text = "name = \"demo\"\nversion = \"1\"\nkind = \"stack\"\nstate = \"in\"\ndetect = [\"demo.toml\"]\npaths = [\"**/*.demo\"]\ncheck = \"demo check\"\nrules = \"rules.md\"\n" }, { file = "{home}/.cervello/releases/current/stacks/demo/rules.md", text = "# Demo\n" }, { file = "{home}/other/demo.toml", text = "" }]
+says = ["not in the registry"]
+hides = ["demo stack"]

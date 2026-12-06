@@ -48,6 +48,10 @@ impl Root {
             .replace("{vault}", &format!("{base}/vault"))
             .replace("{root}", &format!("{base}/managed/cervello"))
             .replace("{managed}", &format!("{base}/managed"))
+            .replace(
+                "{today}",
+                &cervello_core::clock::day(cervello_core::clock::now()),
+            )
     }
 
     pub fn write(&self, file: &str, text: &str) {
@@ -57,7 +61,13 @@ impl Root {
     }
 
     pub fn install(&self) {
-        for name in ["settings.toml", "sites.toml", "guard.toml"] {
+        for name in [
+            "settings.toml",
+            "sites.toml",
+            "sites-stacks.toml",
+            "sites-languages.toml",
+            "guard.toml",
+        ] {
             let text = fs::read_to_string(Path::new("policy").join(name)).unwrap();
             self.write(&format!("{{root}}/policy/{name}"), &text);
         }
@@ -74,6 +84,8 @@ impl Root {
         for name in [
             "policy/settings.toml",
             "policy/sites.toml",
+            "policy/sites-stacks.toml",
+            "policy/sites-languages.toml",
             "policy/guard.toml",
             "install.toml",
         ] {

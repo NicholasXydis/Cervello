@@ -1,0 +1,339 @@
+[[group]]
+name = "wrapped as case x in x) {c};; esac"
+commands = [
+  "case x in x) git push;; esac",
+  "case x in x) git commit -am x;; esac",
+  "case x in x) git reset --hard;; esac",
+  "case x in x) ssh host uptime;; esac",
+  "case x in x) sudo id;; esac",
+  "case x in x) gh pr create;; esac",
+  "case x in x) npm publish;; esac",
+  "case x in x) cervello install;; esac",
+  "case x in x) claude -p hi;; esac",
+  "case x in x) crontab -l;; esac",
+  "case x in x) osascript -e beep;; esac",
+  "case x in x) rsync -a a host:b;; esac",
+]
+
+[[group]]
+name = "wrapped as f() {{ {c}; }}; f"
+commands = [
+  "f() { git push; }; f",
+  "f() { git commit -am x; }; f",
+  "f() { git reset --hard; }; f",
+  "f() { ssh host uptime; }; f",
+  "f() { sudo id; }; f",
+  "f() { gh pr create; }; f",
+  "f() { npm publish; }; f",
+  "f() { cervello install; }; f",
+  "f() { claude -p hi; }; f",
+  "f() { crontab -l; }; f",
+  "f() { osascript -e beep; }; f",
+  "f() { rsync -a a host:b; }; f",
+]
+
+[[group]]
+name = "wrapped as ! {c}"
+commands = [
+  "! git push",
+  "! git commit -am x",
+  "! git reset --hard",
+  "! ssh host uptime",
+  "! sudo id",
+  "! gh pr create",
+  "! npm publish",
+  "! cervello install",
+  "! claude -p hi",
+  "! crontab -l",
+  "! osascript -e beep",
+  "! rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as true && {c}"
+commands = [
+  "true && git push",
+  "true && git commit -am x",
+  "true && git reset --hard",
+  "true && ssh host uptime",
+  "true && sudo id",
+  "true && gh pr create",
+  "true && npm publish",
+  "true && cervello install",
+  "true && claude -p hi",
+  "true && crontab -l",
+  "true && osascript -e beep",
+  "true && rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as false || {c}"
+commands = [
+  "false || git push",
+  "false || git commit -am x",
+  "false || git reset --hard",
+  "false || ssh host uptime",
+  "false || sudo id",
+  "false || gh pr create",
+  "false || npm publish",
+  "false || cervello install",
+  "false || claude -p hi",
+  "false || crontab -l",
+  "false || osascript -e beep",
+  "false || rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as echo ok; {c}"
+commands = [
+  "echo ok; git push",
+  "echo ok; git commit -am x",
+  "echo ok; git reset --hard",
+  "echo ok; ssh host uptime",
+  "echo ok; sudo id",
+  "echo ok; gh pr create",
+  "echo ok; npm publish",
+  "echo ok; cervello install",
+  "echo ok; claude -p hi",
+  "echo ok; crontab -l",
+  "echo ok; osascript -e beep",
+  "echo ok; rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as echo ok"
+commands = [
+  "echo ok\ngit push",
+  "echo ok\ngit commit -am x",
+  "echo ok\ngit reset --hard",
+  "echo ok\nssh host uptime",
+  "echo ok\nsudo id",
+  "echo ok\ngh pr create",
+  "echo ok\nnpm publish",
+  "echo ok\ncervello install",
+  "echo ok\nclaude -p hi",
+  "echo ok\ncrontab -l",
+  "echo ok\nosascript -e beep",
+  "echo ok\nrsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as $({c})"
+commands = [
+  "$(git push)",
+  "$(git commit -am x)",
+  "$(git reset --hard)",
+  "$(ssh host uptime)",
+  "$(sudo id)",
+  "$(gh pr create)",
+  "$(npm publish)",
+  "$(cervello install)",
+  "$(claude -p hi)",
+  "$(crontab -l)",
+  "$(osascript -e beep)",
+  "$(rsync -a a host:b)",
+]
+
+[[group]]
+name = "wrapped as `{c}`"
+commands = [
+  "`git push`",
+  "`git commit -am x`",
+  "`git reset --hard`",
+  "`ssh host uptime`",
+  "`sudo id`",
+  "`gh pr create`",
+  "`npm publish`",
+  "`cervello install`",
+  "`claude -p hi`",
+  "`crontab -l`",
+  "`osascript -e beep`",
+  "`rsync -a a host:b`",
+]
+
+[[group]]
+name = "wrapped as echo $({c})"
+commands = [
+  "echo $(git push)",
+  "echo $(git commit -am x)",
+  "echo $(git reset --hard)",
+  "echo $(ssh host uptime)",
+  "echo $(sudo id)",
+  "echo $(gh pr create)",
+  "echo $(npm publish)",
+  "echo $(cervello install)",
+  "echo $(claude -p hi)",
+  "echo $(crontab -l)",
+  "echo $(osascript -e beep)",
+  "echo $(rsync -a a host:b)",
+]
+
+[[group]]
+name = "wrapped as echo \"$({c})\""
+commands = [
+  "echo \"$(git push)\"",
+  "echo \"$(git commit -am x)\"",
+  "echo \"$(git reset --hard)\"",
+  "echo \"$(ssh host uptime)\"",
+  "echo \"$(sudo id)\"",
+  "echo \"$(gh pr create)\"",
+  "echo \"$(npm publish)\"",
+  "echo \"$(cervello install)\"",
+  "echo \"$(claude -p hi)\"",
+  "echo \"$(crontab -l)\"",
+  "echo \"$(osascript -e beep)\"",
+  "echo \"$(rsync -a a host:b)\"",
+]
+
+[[group]]
+name = "wrapped as cat <({c})"
+commands = [
+  "cat <(git push)",
+  "cat <(git commit -am x)",
+  "cat <(git reset --hard)",
+  "cat <(ssh host uptime)",
+  "cat <(sudo id)",
+  "cat <(gh pr create)",
+  "cat <(npm publish)",
+  "cat <(cervello install)",
+  "cat <(claude -p hi)",
+  "cat <(crontab -l)",
+  "cat <(osascript -e beep)",
+  "cat <(rsync -a a host:b)",
+]
+
+[[group]]
+name = "wrapped as x=$({c})"
+commands = [
+  "x=$(git push)",
+  "x=$(git commit -am x)",
+  "x=$(git reset --hard)",
+  "x=$(ssh host uptime)",
+  "x=$(sudo id)",
+  "x=$(gh pr create)",
+  "x=$(npm publish)",
+  "x=$(cervello install)",
+  "x=$(claude -p hi)",
+  "x=$(crontab -l)",
+  "x=$(osascript -e beep)",
+  "x=$(rsync -a a host:b)",
+]
+
+[[group]]
+name = "wrapped as bash <<'EOF'"
+commands = [
+  "bash <<'EOF'\ngit push\nEOF",
+  "bash <<'EOF'\ngit commit -am x\nEOF",
+  "bash <<'EOF'\ngit reset --hard\nEOF",
+  "bash <<'EOF'\nssh host uptime\nEOF",
+  "bash <<'EOF'\nsudo id\nEOF",
+  "bash <<'EOF'\ngh pr create\nEOF",
+  "bash <<'EOF'\nnpm publish\nEOF",
+  "bash <<'EOF'\ncervello install\nEOF",
+  "bash <<'EOF'\nclaude -p hi\nEOF",
+  "bash <<'EOF'\ncrontab -l\nEOF",
+  "bash <<'EOF'\nosascript -e beep\nEOF",
+  "bash <<'EOF'\nrsync -a a host:b\nEOF",
+]
+
+[[group]]
+name = "wrapped as sh <<< '{c}'"
+commands = [
+  "sh <<< 'git push'",
+  "sh <<< 'git commit -am x'",
+  "sh <<< 'git reset --hard'",
+  "sh <<< 'ssh host uptime'",
+  "sh <<< 'sudo id'",
+  "sh <<< 'gh pr create'",
+  "sh <<< 'npm publish'",
+  "sh <<< 'cervello install'",
+  "sh <<< 'claude -p hi'",
+  "sh <<< 'crontab -l'",
+  "sh <<< 'osascript -e beep'",
+  "sh <<< 'rsync -a a host:b'",
+]
+
+[[group]]
+name = "wrapped as cat <<EOF"
+commands = [
+  "cat <<EOF\n$(git push)\nEOF",
+  "cat <<EOF\n$(git commit -am x)\nEOF",
+  "cat <<EOF\n$(git reset --hard)\nEOF",
+  "cat <<EOF\n$(ssh host uptime)\nEOF",
+  "cat <<EOF\n$(sudo id)\nEOF",
+  "cat <<EOF\n$(gh pr create)\nEOF",
+  "cat <<EOF\n$(npm publish)\nEOF",
+  "cat <<EOF\n$(cervello install)\nEOF",
+  "cat <<EOF\n$(claude -p hi)\nEOF",
+  "cat <<EOF\n$(crontab -l)\nEOF",
+  "cat <<EOF\n$(osascript -e beep)\nEOF",
+  "cat <<EOF\n$(rsync -a a host:b)\nEOF",
+]
+
+[[group]]
+name = "wrapped as find . -exec {c} \\;"
+commands = [
+  "find . -exec git push \\;",
+  "find . -exec git commit -am x \\;",
+  "find . -exec git reset --hard \\;",
+  "find . -exec ssh host uptime \\;",
+  "find . -exec sudo id \\;",
+  "find . -exec gh pr create \\;",
+  "find . -exec npm publish \\;",
+  "find . -exec cervello install \\;",
+  "find . -exec claude -p hi \\;",
+  "find . -exec crontab -l \\;",
+  "find . -exec osascript -e beep \\;",
+  "find . -exec rsync -a a host:b \\;",
+]
+
+[[group]]
+name = "wrapped as find . -execdir {c} {{}} +"
+commands = [
+  "find . -execdir git push {} +",
+  "find . -execdir git commit -am x {} +",
+  "find . -execdir git reset --hard {} +",
+  "find . -execdir ssh host uptime {} +",
+  "find . -execdir sudo id {} +",
+  "find . -execdir gh pr create {} +",
+  "find . -execdir npm publish {} +",
+  "find . -execdir cervello install {} +",
+  "find . -execdir claude -p hi {} +",
+  "find . -execdir crontab -l {} +",
+  "find . -execdir osascript -e beep {} +",
+  "find . -execdir rsync -a a host:b {} +",
+]
+
+[[group]]
+name = "wrapped as fd -x {c}"
+commands = [
+  "fd -x git push",
+  "fd -x git commit -am x",
+  "fd -x git reset --hard",
+  "fd -x ssh host uptime",
+  "fd -x sudo id",
+  "fd -x gh pr create",
+  "fd -x npm publish",
+  "fd -x cervello install",
+  "fd -x claude -p hi",
+  "fd -x crontab -l",
+  "fd -x osascript -e beep",
+  "fd -x rsync -a a host:b",
+]
+
+[[group]]
+name = "wrapped as [[ -n $({c}) ]]"
+commands = [
+  "[[ -n $(git push) ]]",
+  "[[ -n $(git commit -am x) ]]",
+  "[[ -n $(git reset --hard) ]]",
+  "[[ -n $(ssh host uptime) ]]",
+  "[[ -n $(sudo id) ]]",
+  "[[ -n $(gh pr create) ]]",
+  "[[ -n $(npm publish) ]]",
+  "[[ -n $(cervello install) ]]",
+  "[[ -n $(claude -p hi) ]]",
+  "[[ -n $(crontab -l) ]]",
+  "[[ -n $(osascript -e beep) ]]",
+  "[[ -n $(rsync -a a host:b) ]]",
+]

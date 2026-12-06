@@ -6,7 +6,7 @@ use cervello_core::paths::expand;
 use cervello_guard::context::{Class, Context, Event};
 use cervello_guard::decision::Kind;
 use cervello_guard::paths;
-use cervello_guard::policy::{Settings, Sites};
+use cervello_guard::policy::Settings;
 use serde::Deserialize;
 use serde_json::json;
 
@@ -73,7 +73,8 @@ fn context() -> Context {
             .iter()
             .map(|pattern| expand(pattern, &values))
             .collect(),
-        sites: read::<Sites>("policy/sites.toml")
+        sites: cervello_guard::policy::read_sites(std::path::Path::new("policy"))
+            .expect("the site lists parse")
             .into_values()
             .flatten()
             .collect(),
@@ -109,10 +110,17 @@ fn decide(command: &str, ctx: &Context) -> Option<Kind> {
 }
 
 fn forms() -> Vec<(String, String)> {
-    let bypass: Bypass = read("tests/fixtures/stress/bypass.toml");
-    bypass
-        .group
-        .into_iter()
+    let mut paths: Vec<_> = std::fs::read_dir("tests/fixtures/stress/bypass")
+        .expect("the bypass forms are readable")
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "toml"))
+        .collect();
+    paths.sort();
+    assert!(!paths.is_empty(), "no bypass form file");
+    paths
+        .iter()
+        .flat_map(|path| read::<Bypass>(&path.to_string_lossy()).group)
         .flat_map(|group| {
             group
                 .commands

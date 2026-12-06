@@ -20,6 +20,7 @@ fn read<T: for<'de> Deserialize<'de>>(path: &Path) -> T {
 fn fixture_limits() -> Limits {
     Limits {
         code_file: 300,
+        other_file: 500,
         function: 50,
         pack: 60,
         files: BTreeMap::new(),

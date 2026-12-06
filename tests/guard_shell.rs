@@ -23,11 +23,23 @@ struct Case {
 }
 
 fn cases() -> Vec<Case> {
-    let path = PathBuf::from("tests/fixtures/guard/shell.toml");
-    let text = std::fs::read_to_string(&path).expect("shell.toml is readable");
-    toml::from_str::<Cases>(&text)
-        .expect("shell.toml parses")
-        .case
+    let mut paths: Vec<PathBuf> = std::fs::read_dir("tests/fixtures/guard/shell")
+        .expect("the shell fixtures are readable")
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "toml"))
+        .collect();
+    paths.sort();
+    assert!(!paths.is_empty(), "no shell fixture file");
+    paths
+        .iter()
+        .flat_map(|path| {
+            let text = std::fs::read_to_string(path).expect("a shell fixture is readable");
+            toml::from_str::<Cases>(&text)
+                .expect("a shell fixture parses")
+                .case
+        })
+        .collect()
 }
 
 #[test]
@@ -66,4 +78,17 @@ fn g3_commands_are_split_and_unwrapped() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn a_long_command_of_nested_exec_flags_is_read_quickly() {
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/guard/slow/nested-exec.bin");
+    let one = String::from_utf8(std::fs::read(path).unwrap()).unwrap();
+    let text = [one.as_str(); 4].join(" ");
+    let started = std::time::Instant::now();
+    let _ = shell::split(&text);
+    let _ = shell::split_nested(&text, 0);
+    let took = started.elapsed();
+    assert!(took < std::time::Duration::from_secs(2), "{took:?}");
 }

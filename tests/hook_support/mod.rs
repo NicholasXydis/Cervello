@@ -35,7 +35,13 @@ pub fn install(root: &Path) {
     let managed = root.join("managed").join("cervello");
     fs::create_dir_all(managed.join("policy")).unwrap();
     fs::create_dir_all(managed.join("bin")).unwrap();
-    for name in ["guard.toml", "settings.toml", "sites.toml"] {
+    for name in [
+        "guard.toml",
+        "settings.toml",
+        "sites.toml",
+        "sites-stacks.toml",
+        "sites-languages.toml",
+    ] {
         fs::copy(
             Path::new("policy").join(name),
             managed.join("policy").join(name),

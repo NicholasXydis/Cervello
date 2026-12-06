@@ -1,0 +1,214 @@
+[[case]]
+name = "mutation nice ends its options at a double dash"
+command = "nice -- git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation env -C becomes a change of folder"
+command = "env -C /tmp git push"
+expect = [["cd", "/tmp"], ["git", "push"]]
+
+[[case]]
+name = "mutation env -C keeps a quote in the folder name"
+command = "env -C \"/tmp/it's\" git push"
+expect = [["cd", "/tmp/it's"], ["git", "push"]]
+
+[[case]]
+name = "mutation env --chdir= becomes a change of folder"
+command = "env --chdir=/tmp git push"
+expect = [["cd", "/tmp"], ["git", "push"]]
+
+[[case]]
+name = "mutation env -C joined becomes a change of folder"
+command = "env -C/tmp git push"
+expect = [["cd", "/tmp"], ["git", "push"]]
+
+[[case]]
+name = "mutation env ends its options at a double dash"
+command = "env -- git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation env -u skips the name it unsets"
+command = "env -u HOME git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation env --unset skips the name it unsets"
+command = "env --unset HOME git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation env -P skips its search path"
+command = "env -P /bin git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation env - clears the environment"
+command = "env - git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation env skips an assignment with a dotted name"
+command = "env a.b=1 git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation env skips an assignment with no name"
+command = "env =1 git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation env --split-string= splits its string"
+command = "env --split-string='git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation env -S joined splits its string"
+command = "env -Sgit push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation script -c is unwrapped"
+command = "script -q -c 'git push' out.log"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation script --command= is unwrapped"
+command = "script -q --command='git push' out.log"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation script --command is unwrapped"
+command = "script --command 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation script runs the words after its file"
+command = "script -q out.log git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation script -F takes no value"
+command = "script -F pipe git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation script runs the words after a double dash"
+command = "script out.log -- git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation script -t joined takes its value"
+command = "script -t5 out.log git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation script -o skips its value"
+command = "script -o 100 out.log git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation script ends its options at a double dash"
+command = "script -q -- out.log git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation xcrun is unwrapped"
+command = "xcrun git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation xcrun --sdk skips its value"
+command = "xcrun --sdk macosx git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation xcrun -f only finds a program"
+command = "xcrun -f git"
+expect = [["xcrun", "-f", "git"]]
+
+[[case]]
+name = "mutation xcrun --find only finds a program"
+command = "xcrun --find git"
+expect = [["xcrun", "--find", "git"]]
+
+[[case]]
+name = "mutation eval skips a double dash"
+command = "eval -- git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation flock -c is unwrapped"
+command = "flock /tmp/l -c 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation flock runs the words after its file"
+command = "flock -w 5 /tmp/l git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation flock with a number only locks"
+command = "flock 9"
+expect = [["flock", "9"]]
+
+[[case]]
+name = "mutation bash -o skips its value"
+command = "bash -o pipefail -c 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation bash -c after another flag is unwrapped"
+command = "bash -e -c 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation bash +e then -c is unwrapped"
+command = "bash +e -c 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation bash --norc then -c is unwrapped"
+command = "bash --norc -c 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation bash --command= is unwrapped"
+command = "bash --command='git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation bash -s reads a here string"
+command = "bash -s <<< 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation bash reads a here string"
+command = "bash <<< 'git push'"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation command -p is unwrapped"
+command = "command -p git push"
+expect = [["git", "push"]]
+
+[[case]]
+name = "mutation command -v only names a program"
+command = "command -v git"
+expect = [["command", "-v", "git"]]
+
+[[case]]
+name = "mutation bash -c with nothing after does not parse"
+command = "bash -c"
+error = true
+
+[[case]]
+name = "mutation script -c after its file does not parse"
+command = "script out.log -c 'git push'"
+error = true
+
+[[case]]
+name = "mutation script with a bare -t does not parse"
+command = "script -t 5 out.log git push"
+error = true

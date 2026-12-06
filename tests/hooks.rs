@@ -20,6 +20,8 @@ struct Cases {
 struct Transcript {
     bytes: usize,
     days_old: u64,
+    #[serde(default)]
+    hours_old: u64,
 }
 
 #[derive(Deserialize)]
@@ -37,6 +39,8 @@ struct Case {
     transcript: Option<Transcript>,
     #[serde(default)]
     says: Vec<String>,
+    #[serde(default)]
+    hides: Vec<String>,
     #[serde(default)]
     silent: bool,
     #[serde(default)]
@@ -88,7 +92,8 @@ fn prepare(root: &Root, case: &Case) {
     if let Some(transcript) = &case.transcript {
         let path = root.path("{home}/transcript.jsonl");
         fs::write(&path, vec![b'x'; transcript.bytes]).unwrap();
-        let old = SystemTime::now() - Duration::from_secs(transcript.days_old * 86_400);
+        let old = SystemTime::now()
+            - Duration::from_secs(transcript.days_old * 86_400 + transcript.hours_old * 3_600);
         fs::File::options()
             .write(true)
             .open(&path)
@@ -133,6 +138,11 @@ fn hook_cases(wanted: impl Fn(&str) -> bool) {
         for text in &case.says {
             if !output.contains(text.as_str()) {
                 wrong.push(format!("output lacks {text:?}"));
+            }
+        }
+        for text in &case.hides {
+            if output.contains(text.as_str()) {
+                wrong.push(format!("output shows {text:?}"));
             }
         }
         if case.silent && !output.is_empty() {
@@ -201,4 +211,36 @@ fn status_cases(wanted: impl Fn(&str) -> bool) {
         }
     }
     assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+}
+
+fn hook_stderr(root: &std::path::Path, input: &str) -> String {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new(env!("CARGO_BIN_EXE_cervello"))
+        .arg("hook")
+        .env_clear()
+        .env("CERVELLO_TEST_ROOT", root)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    let output = child.wait_with_output().unwrap();
+    String::from_utf8_lossy(&output.stderr).to_string()
+}
+
+#[test]
+fn a_hook_error_goes_to_the_log_and_to_the_screen_only_without_one() {
+    let root = Root::new();
+    assert_eq!(hook_stderr(root.base(), "not json"), "");
+    let folder = tempfile::tempdir().unwrap();
+    let blocked = folder.path().join("a file, not a folder");
+    fs::write(&blocked, "x").unwrap();
+    assert!(hook_stderr(&blocked, "not json").contains("cervello hook error"));
 }
