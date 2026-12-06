@@ -30,7 +30,21 @@ fn skipped(relative: &str) -> bool {
         })
 }
 
-fn walk(root: &Path, relative: &str, files: &mut Vec<String>, folders: &mut Vec<String>) {
+fn skipped_wide(relative: &str) -> bool {
+    relative.starts_with("tests/fixtures/structure/")
+        || generated(relative)
+        || relative.split('/').any(|part| {
+            (SKIP_DIRS.contains(&part) && part != ".github") || part.ends_with(".egg-info")
+        })
+}
+
+fn walk(
+    root: &Path,
+    relative: &str,
+    files: &mut Vec<String>,
+    folders: &mut Vec<String>,
+    skip: fn(&str) -> bool,
+) {
     let Ok(entries) = fs::read_dir(root.join(relative)) else {
         return;
     };
@@ -50,11 +64,11 @@ fn walk(root: &Path, relative: &str, files: &mut Vec<String>, folders: &mut Vec<
             format!("{relative}/{name}")
         };
         if folder {
-            if !skipped(&format!("{path}/")) {
+            if !skip(&format!("{path}/")) {
                 folders.push(format!("{path}/"));
-                walk(root, &path, files, folders);
+                walk(root, &path, files, folders, skip);
             }
-        } else if !skipped(&path) {
+        } else if !skip(&path) {
             files.push(path);
         }
     }
@@ -62,13 +76,19 @@ fn walk(root: &Path, relative: &str, files: &mut Vec<String>, folders: &mut Vec<
 
 pub fn files(root: &Path) -> Vec<String> {
     let mut files = Vec::new();
-    walk(root, "", &mut files, &mut Vec::new());
+    walk(root, "", &mut files, &mut Vec::new(), skipped);
+    files
+}
+
+pub fn every_file(root: &Path) -> Vec<String> {
+    let mut files = Vec::new();
+    walk(root, "", &mut files, &mut Vec::new(), skipped_wide);
     files
 }
 
 pub fn folders(root: &Path) -> Vec<String> {
     let mut folders = Vec::new();
-    walk(root, "", &mut Vec::new(), &mut folders);
+    walk(root, "", &mut Vec::new(), &mut folders, skipped);
     folders
 }
 

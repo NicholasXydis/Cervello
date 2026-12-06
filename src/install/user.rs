@@ -145,7 +145,17 @@ pub fn plan(layout: &Layout, release: &Path, import: &str) -> Changes {
 }
 
 pub fn describe(changes: &Changes, home: &Path) -> String {
-    let shown = |path: &Path| format!("~/{}", path.strip_prefix(home).unwrap_or(path).display());
+    let shown = |path: &Path| match path.strip_prefix(home) {
+        Ok(relative) => format!(
+            "~/{}",
+            relative
+                .components()
+                .map(|part| part.as_os_str().to_string_lossy())
+                .collect::<Vec<_>>()
+                .join("/")
+        ),
+        Err(_) => path.display().to_string(),
+    };
     let mut lines: Vec<String> = changes
         .writes
         .iter()

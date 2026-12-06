@@ -16,8 +16,32 @@ fn file_limit(relative: &str, limits: &Limits) -> Option<usize> {
     matches("rules/packs/*.md", relative).then_some(limits.pack)
 }
 
+fn other_files(root: &Path, limits: &Limits) -> Vec<Problem> {
+    tree::every_file(root)
+        .into_iter()
+        .filter(|relative| {
+            !relative.ends_with(".md")
+                && !relative.ends_with("Cargo.lock")
+                && file_limit(relative, limits).is_none()
+        })
+        .filter_map(|relative| {
+            let size = tree::read(root, &relative)?.lines().count();
+            (size > limits.other_file).then(|| {
+                Problem::new(
+                    relative.clone(),
+                    1,
+                    format!(
+                        "file has {size} lines, the limit is {}, split it by job",
+                        limits.other_file
+                    ),
+                )
+            })
+        })
+        .collect()
+}
+
 pub fn check(root: &Path, limits: &Limits) -> Vec<Problem> {
-    let mut found = Vec::new();
+    let mut found = other_files(root, limits);
     for relative in tree::files(root) {
         let Some(text) = tree::read(root, &relative) else {
             continue;

@@ -82,6 +82,11 @@ fn install(words: &[&str]) -> Option<(u8, String, Shown)> {
         ["rules", rest @ ..] => shown(cervello::install::verbs::rules(rest)),
         ["lessons", rest @ ..] => shown(cervello::install::verbs::lessons(rest)),
         ["preset", "use", name] => shown(cervello::install::verbs::preset_use(name)),
+        ["list", rest @ ..] => shown(cervello::install::module_verbs::list(rest)),
+        ["setup", rest @ ..] => shown(cervello::install::module_verbs::setup(rest)),
+        [verb @ ("add" | "remove" | "update" | "sync"), rest @ ..] => {
+            shown(cervello::install::module_verbs::change(verb, rest))
+        }
         _ => return None,
     };
     Some(found)

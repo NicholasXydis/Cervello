@@ -80,6 +80,9 @@ pub fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
         }
         return Ok(());
     }
+    if !meta.is_file() {
+        return Ok(());
+    }
     if let Some(parent) = to.parent() {
         fs::create_dir_all(parent)
             .map_err(|error| format!("{} cannot be made, {error}", parent.display()))?;

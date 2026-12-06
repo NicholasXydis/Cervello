@@ -53,6 +53,9 @@ fn greeting(event: &Value, layout: &Layout, now: u64) -> String {
             "This folder is not in the registry, so only file reads run here. To register it, the owner runs cervello repo add \"{cwd}\" --class own, or another class, in their own terminal."
         ));
     }
+    if class != "unknown" {
+        lines.extend(stacks(layout, cwd));
+    }
     if let Some(notes) = handoff(layout, &name) {
         lines.push("Handoff from the last session".to_string());
         lines.push(notes);
@@ -72,6 +75,34 @@ fn greeting(event: &Value, layout: &Layout, now: u64) -> String {
         lines.push(warning);
     }
     lines.join("\n")
+}
+
+fn stacks(layout: &Layout, cwd: &str) -> Vec<String> {
+    let found = crate::modules::record::read(layout).and_then(|list| {
+        crate::modules::available(layout, &layout.current(), &list).map(|all| (all, list))
+    });
+    let (all, list) = match found {
+        Ok(both) => both,
+        Err(error) => {
+            return vec![format!(
+                "The stack list cannot be read, {error}. The owner runs cervello list to see why."
+            )];
+        }
+    };
+    crate::modules::detect::found(std::path::Path::new(cwd), &all)
+        .into_iter()
+        .map(|module| {
+            let name = &module.manifest.name;
+            if list.modules.contains_key(name) {
+                let check = module.manifest.check.as_deref().unwrap_or("not set");
+                format!("This project uses the {name} stack. Its check is `{check}`.")
+            } else {
+                format!(
+                    "This folder fits the {name} stack, which is off. The owner can turn it on with cervello add {name}."
+                )
+            }
+        })
+        .collect()
 }
 
 fn release(layout: &Layout) -> String {

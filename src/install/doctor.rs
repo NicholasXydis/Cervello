@@ -121,7 +121,10 @@ fn versions(layout: &Layout) -> Vec<Problem> {
 }
 
 fn scanner(layout: &Layout) -> Option<Problem> {
-    let path = layout.cervello_root().join("bin").join("betterleaks");
+    let path = layout
+        .cervello_root()
+        .join("bin")
+        .join(cervello_core::files::SCANNER);
     let found = if !path.exists() {
         "the secret scanner is missing, run cervello init"
     } else if super::tools::starts(&path).is_err() {
@@ -132,11 +135,42 @@ fn scanner(layout: &Layout) -> Option<Problem> {
     Some(Problem::new(path.display().to_string(), 1, found))
 }
 
+fn drift(layout: &Layout) -> Option<Problem> {
+    use crate::modules::{available, record, sync};
+    if !record::path(layout).exists() && !sync::shared_rules(layout).exists() {
+        return None;
+    }
+    let release = layout.current();
+    let planned = record::read(layout).and_then(|list| {
+        let modules = available(layout, &release, &list)?;
+        sync::plan(layout, &release, &list, &modules)
+    });
+    let place = sync::rules_folder(layout).display().to_string();
+    match planned {
+        Ok(plan) => {
+            let count = plan.changes.writes.len() + plan.changes.removes.len();
+            (count > 0).then(|| {
+                Problem::new(
+                    place,
+                    1,
+                    format!("{count} files Cervello writes for agents changed or are missing. Run cervello sync"),
+                )
+            })
+        }
+        Err(error) => Some(Problem::new(
+            place,
+            1,
+            format!("the module list cannot be read, {error}"),
+        )),
+    }
+}
+
 pub fn run(layout: &Layout, lookup: impl Fn(&str) -> Option<String>, now: u64) -> Vec<Problem> {
     let mut found = checks::quick(layout, lookup);
     found.extend(token(layout, now));
     found.extend(versions(layout));
     found.extend(scanner(layout));
+    found.extend(drift(layout));
     found
 }
 

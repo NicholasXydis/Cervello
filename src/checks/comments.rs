@@ -16,8 +16,48 @@ fn shell(text: &str) -> Vec<usize> {
         .collect()
 }
 
-pub fn check(root: &Path) -> Vec<Problem> {
+const SETTINGS: [&str; 5] = [".toml", ".yml", ".yaml", ".gitignore", ".gitattributes"];
+
+fn settings(text: &str) -> Vec<usize> {
+    let mut inside = None;
     let mut found = Vec::new();
+    for (index, line) in text.lines().enumerate() {
+        if inside.is_none() && line.trim_start().starts_with('#') {
+            found.push(index + 1);
+            continue;
+        }
+        for quote in ["\"\"\"", "'''"] {
+            for _ in 0..line.matches(quote).count() {
+                inside = match inside {
+                    None => Some(quote),
+                    Some(open) if open == quote => None,
+                    other => other,
+                };
+            }
+        }
+    }
+    found
+}
+
+fn settings_comments(root: &Path) -> Vec<Problem> {
+    tree::every_file(root)
+        .into_iter()
+        .filter(|relative| SETTINGS.iter().any(|ending| relative.ends_with(ending)))
+        .filter_map(|relative| {
+            let text = tree::read(root, &relative)?;
+            Some(
+                settings(&text)
+                    .into_iter()
+                    .map(|line| Problem::new(relative.clone(), line, COMMENT))
+                    .collect::<Vec<_>>(),
+            )
+        })
+        .flatten()
+        .collect()
+}
+
+pub fn check(root: &Path) -> Vec<Problem> {
+    let mut found = settings_comments(root);
     for relative in tree::files(root) {
         let Some(text) = tree::read(root, &relative) else {
             continue;

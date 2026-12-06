@@ -9,6 +9,7 @@ pub mod generate;
 pub mod init;
 pub mod learned;
 pub mod lock;
+pub mod module_verbs;
 pub mod options;
 pub mod places;
 pub mod preflight;

@@ -111,7 +111,7 @@ fn read<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
 
 fn staged(policy: &Path, layout: &Layout) -> Result<Context, String> {
     let settings: Settings = read(&policy.join("settings.toml"))?;
-    let sites: Sites = read(&policy.join("sites.toml"))?;
+    let sites: Sites = cervello_guard::policy::read_sites(policy)?;
     let home = cervello_guard::paths::real(&layout.home);
     let vault = cervello_guard::paths::real(&layout.vault);
     let values = vec![

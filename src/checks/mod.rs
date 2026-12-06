@@ -24,6 +24,7 @@ use serde::Deserialize;
 #[derive(Debug, Clone, Deserialize)]
 pub struct Limits {
     pub code_file: usize,
+    pub other_file: usize,
     pub function: usize,
     pub pack: usize,
     #[serde(default)]

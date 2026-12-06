@@ -4,9 +4,10 @@ use cervello_core::models::Problem;
 
 use super::{matches, tree};
 
-const WRITTEN: [&str; 5] = [
+const WRITTEN: [&str; 6] = [
     "docs/*.md",
     "rules/*.md",
+    "stacks/*/rules.md",
     "agents/*.md",
     "skills/*/SKILL.md",
     "MAP.md",

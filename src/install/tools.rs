@@ -132,8 +132,9 @@ pub fn unpack(archive: &Path, member: &str, folder: &Path) -> Result<PathBuf, St
     let scratch = folder.join(".unpack");
     let _ = fs::remove_dir_all(&scratch);
     fs::create_dir_all(&scratch).map_err(|error| error.to_string())?;
+    let zipped = archive.extension().is_some_and(|kind| kind == "zip");
     let status = Command::new("tar")
-        .arg("-xzf")
+        .arg(if zipped { "-xf" } else { "-xzf" })
         .arg(archive)
         .arg("-C")
         .arg(&scratch)
@@ -177,12 +178,16 @@ pub fn betterleaks(
     let folder = base
         .join("tools")
         .join(format!("betterleaks-{}-{}", item.version, here()));
-    let archive = folder.join("betterleaks.tar.gz");
+    let archive = folder.join(if item.url.ends_with(".zip") {
+        "betterleaks.zip"
+    } else {
+        "betterleaks.tar.gz"
+    });
     if !archive.exists() {
         fetch(&item.url, &archive)?;
     }
     verify(&archive, &item.sha256)?;
-    let program = unpack(&archive, "betterleaks", &folder)?;
+    let program = unpack(&archive, cervello_core::files::SCANNER, &folder)?;
     starts(&program)?;
     Ok(program)
 }

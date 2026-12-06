@@ -7,7 +7,13 @@ use serde::Serialize;
 
 use super::{diff, tools};
 
-const POLICY: [&str; 3] = ["settings.toml", "sites.toml", "guard.toml"];
+const POLICY: [&str; 5] = [
+    "settings.toml",
+    "sites.toml",
+    "sites-stacks.toml",
+    "sites-languages.toml",
+    "guard.toml",
+];
 pub const TOP: [&str; 2] = ["managed-settings.json", "CLAUDE.md"];
 
 pub struct Sources<'a> {
@@ -120,9 +126,12 @@ pub fn stage(
     for name in POLICY {
         copy(&sources.policy.join(name), &root.join("policy").join(name))?;
     }
-    copy(sources.scanner, &root.join("bin").join("betterleaks"))?;
+    copy(
+        sources.scanner,
+        &root.join("bin").join(cervello_core::files::SCANNER),
+    )?;
     copy(sources.guard, &root.join("bin").join("cervello-guard"))?;
-    tools::executable(&root.join("bin").join("betterleaks"))?;
+    tools::executable(&root.join("bin").join(cervello_core::files::SCANNER))?;
     tools::executable(&root.join("bin").join("cervello-guard"))?;
     let (home, vault, release) = install;
     let record = toml::to_string(&InstallFile {

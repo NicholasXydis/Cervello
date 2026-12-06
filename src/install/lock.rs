@@ -26,7 +26,7 @@ pub fn exclusive<T>(home: &Path, work: impl FnOnce() -> Result<T, String>) -> Re
         Ok(()) => {}
         Err(TryLockError::WouldBlock) => {
             return Err(
-                "another cervello init, upgrade, rollback or uninstall is running. Let it finish, then try again"
+                "another cervello command that changes your setup is running. Let it finish, then try again"
                     .to_string(),
             );
         }

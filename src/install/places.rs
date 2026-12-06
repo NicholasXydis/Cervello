@@ -33,7 +33,10 @@ fn floor(layout: &Layout) -> Vec<Place> {
         ),
         now(layout.managed.join("CLAUDE.md"), "the hard rules"),
         now(root.join("bin").join("cervello-guard"), "the guard program"),
-        now(root.join("bin").join("betterleaks"), "the secret scanner"),
+        now(
+            root.join("bin").join(cervello_core::files::SCANNER),
+            "the secret scanner",
+        ),
         now(root.join("policy"), "the policy copy"),
         now(root.join("hashes.json"), "the hash list"),
         now(root.join("version"), "the version file"),
